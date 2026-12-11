@@ -152,7 +152,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 <div id="help" class="ov dim hide"><div class="box"><h2>게임 방법</h2><ul>
   <li><b>주사위</b>를 굴린 숫자만큼 덱을 셔플해. 셔플할 때마다 특수 카드가 1장씩 섞여 들어가.</li>
-  <li>카드 <b>10장</b>을 뽑아서 기물을 아래쪽 내 판에 놓기. 같은 기물 위에 놓으면 <b>별이 오르고</b>, 다른 기물 위에 놓으면 교체되고 원래 기물은 별 그대로 손패로 돌아와.</li>
+  <li>카드 <b>10장</b>을 뽑아서 기물을 아래쪽 내 판에 놓기. 같은 기물 위에 놓으면 <b>합성</b>되고, 다른 기물 위에 놓으면 교체되고 원래 기물은 별 그대로 손패로 돌아와.</li>
   <li><b>레벨업·복사·축복</b> 카드는 판 위 기물에 써. 마음에 안 드는 카드는 라운드마다 3번 리롤.</li>
   <li>기물을 누르고 다른 칸을 누르면 자리 이동. 같은 종족·직업을 모으면 <b>시너지</b>가 켜져.</li>
   <li>전투는 자동. 마나가 차면 스킬이 나가. 스테이지 10까지 버티면 승리.</li>
@@ -955,7 +955,7 @@ function hlTiles(t){
   for(let i=10;i<20;i++){
     const [X,Z]=tilePos(i),b=G.board[i];let c=null;
     if(card){if(U[card.k])c=!b?'#f3cf6b':b.k==card.k?'#7dffa0':'#ffa03a';else if(b)c='#c98bff'}
-    else if(G.selTile>=0&&i!=G.selTile)c='#f3cf6b';
+    else if(G.selTile>=0&&i!=G.selTile){const a=G.board[G.selTile];c=a&&b&&a.k==b.k&&a.lv==b.lv&&b.lv<5?'#7dffa0':'#f3cf6b'}
     if(!c)continue;
     const pts=hexPts(X,Z,RAD*.9),pl=G.hover==i?.75:.35+Math.sin(t*5)*.15;
     ctx.globalAlpha=pl;ctx.fillStyle=c;poly(ctx,pts);ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=2;ctx.strokeStyle=c;poly(ctx,pts);ctx.stroke();
@@ -1126,7 +1126,7 @@ async function roll(){
   G.phase='draw';G.rr=3;G.sel=-1;G.selTile=-1;G.warned=0;
   handHTML(true);btns();hud();
   const sp=G.hand.filter(c=>!U[c.k]).length;
-  tip(`<span class="t1">카드 10장 뽑음 · 특수 카드 <b class="gd">${sp}장</b></span><span>카드를 누르고 빛나는 칸을 눌러. 초록 칸은 별 업, 주황 칸은 교체.</span>`);
+  tip(`<span class="t1">카드 10장 뽑음 · 특수 카드 <b class="gd">${sp}장</b></span><span>카드를 누르고 빛나는 칸을 눌러. 초록 칸은 합성, 주황 칸은 교체.</span>`);
 }
 function openDice(){G.phase='roll';G.hand=[];handHTML();btns();hud();$('#dl').textContent='';$('#diceOv').classList.remove('hide');tip('')}
 
@@ -1141,7 +1141,7 @@ function tapTile(i){
     const cd=G.hand[G.sel],k=cd.k,clv=cd.lv||1,cb=cd.b||0;
     if(U[k]){
       if(!b){G.board[i]={k,lv:clv,b:cb};return useCard(`<span class="t1"><b>${U[k].n}</b> 배치 완료</span><span>${U[k].sk}: ${U[k].sd}</span>`)}
-      if(b.k==k){if(b.lv>=5)return tip('이미 ★5야');b.lv=Math.min(5,Math.max(b.lv,clv)+1);b.b=Math.max(b.b,cb);burst(...tilePos(i),'#7dffa0',14);return useCard(`<span class="t1"><b>${U[k].n}</b> 별 업! <span class="gd">${'★'.repeat(b.lv)}</span></span>`)}
+      if(b.k==k){if(b.lv>=5)return tip('이미 ★5야');b.lv=Math.min(5,Math.max(b.lv,clv)+1);b.b=Math.max(b.b,cb);burst(...tilePos(i),'#7dffa0',14);return useCard(`<span class="t1"><b>${U[k].n}</b> 합성 <span class="gd">${'★'.repeat(b.lv)}</span></span>`)}
       const old={k:b.k,lv:b.lv,b:b.b,id:G.uid++};G.board[i]={k,lv:clv,b:cb};
       G.hand.splice(G.sel,1);G.hand.push(old);G.sel=-1;handHTML();sync();hud();
       const nc=document.querySelectorAll('.card');nc[nc.length-1]&&nc[nc.length-1].classList.add('deal');
@@ -1153,10 +1153,10 @@ function tapTile(i){
     if(k=='bl'){G.board.forEach((x,j)=>{if(x){x.b++;ring(...tilePos(j),.7,'#fff2a0')}});return useCard('<span class="t1">아군 전체 <b class="gd">축복</b>!</span><span>최대 체력 +20%</span>')}
   }
   if(G.selTile>=0){
-    if(G.selTile!=i){const a=G.board[G.selTile];G.board[G.selTile]=b;G.board[i]=a;G.selTile=-1;sync();tip('자리 이동 완료');return}
+    if(G.selTile!=i){const f=G.selTile;G.selTile=-1;moveOrMerge(f,i);return}
     G.selTile=-1;tip('');return;
   }
-  if(b){G.selTile=i;unitTip(b,'me');tip($('#tip').innerHTML+'<span class="gd">다른 칸을 누르면 자리 이동</span>')}
+  if(b){G.selTile=i;unitTip(b,'me');tip($('#tip').innerHTML+'<span class="gd">같은 별 같은 기물에 놓으면 합성, 다른 칸이면 자리 이동</span>')}
 }
 function tileAt(cx,cy){
   const r=cv.getBoundingClientRect(),x=cx-r.left,y=cy-r.top;
@@ -1175,11 +1175,20 @@ cv.addEventListener('pointermove',e=>{
   if(!DR.on&&Math.hypot(DR.x-DR.x0,DR.y-DR.y0)>8&&G.phase=='draw'&&DR.t>=10&&G.board[DR.t]){DR.on=true;G.sel=-1;G.selTile=DR.t;document.querySelectorAll('.card').forEach(c=>c.classList.remove('sel'))}
   if(DR.on)G.hover=tileAt(DR.x,DR.y);
 });
+function moveOrMerge(f,t){
+  const a=G.board[f],b=G.board[t];
+  if(a&&b&&a.k==b.k&&a.lv==b.lv&&b.lv<5){
+    b.lv++;b.b=Math.max(a.b||0,b.b||0);G.board[f]=null;sync();hud();
+    const [x,z]=tilePos(t);burst(x,z,'#ffe48a',18);ring(x,z,.9,'#ffe48a',.6);
+    return tip(`<span class="t1"><b>${U[b.k].n}</b> 합성 <span class="gd">${'★'.repeat(b.lv)}</span></span>`);
+  }
+  G.board[f]=b;G.board[t]=a;sync();tip('<span class="t1">자리 이동 완료</span>');
+}
 function endUnitDrag(e){
   if(!DR||DR.kind!='unit')return;const d=DR;DR=null;G.hover=-1;
   if(!d.on){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<10&&d.t>=0)tapTile(d.t);return}
   const to=tileAt(e.clientX,e.clientY);G.selTile=-1;
-  if(to>=10&&to!=d.t){const a=G.board[d.t];G.board[d.t]=G.board[to];G.board[to]=a;sync();tip('<span class="t1">자리 이동 완료</span>')}else{sync();tip('')}
+  if(to>=10&&to!=d.t)moveOrMerge(d.t,to);else{sync();tip('')}
 }
 cv.addEventListener('pointerup',endUnitDrag);
 cv.addEventListener('pointercancel',()=>{DR=null;G.hover=-1;G.selTile=-1});
@@ -1211,7 +1220,7 @@ function tapCard(i){
   document.querySelectorAll('.card').forEach((c,j)=>c.classList.toggle('sel',j==G.sel));
   if(G.sel<0)return tip('');
   const k=G.hand[i].k,u=U[k];
-  if(u){const hc=G.hand[i];unitTip({k,lv:hc.lv||1,b:hc.b||0},'me');tip($('#tip').innerHTML+`<span class="gd">${TIER[u.c]} · 빈 칸에 배치 · 같은 기물 위면 별 업 · 다른 기물 위면 교체</span>`)}
+  if(u){const hc=G.hand[i];unitTip({k,lv:hc.lv||1,b:hc.b||0},'me');tip($('#tip').innerHTML+`<span class="gd">${TIER[u.c]} · 빈 칸에 배치 · 같은 기물 위면 합성 · 다른 기물 위면 교체</span>`)}
   else tip(`<span class="t1"><b class="gd">${SP[k].n}</b> 카드</span><span>${SP[k].d}. 빛나는 기물을 눌러 사용</span>`);
 }
 function reroll(){
