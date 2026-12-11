@@ -317,7 +317,7 @@ for(const k in DRAW){
 
 /* ---------- 경기장 (원근) ---------- */
 const cv=$('#cv'),ctx=cv.getContext('2d');
-let W=0,H=0,DPR=1,PP=1,HG=1,YH=0,CX=0,TILT=1;const CZ=8,RAD=.577;
+let W=0,H=0,DPR=1,PP=1,HG=1,YH=0,CX=0,TILT=1;const CZ=11,RAD=.577;
 const ROWZ=[3.464,2.598,1.732,.866,0];
 function tileRow(i){const r=Math.floor(i/5);return i<10?r:r+1}
 function tilePos(i){const dr=tileRow(i),q=i%5;return [(q-2)+(dr%2?.5:0)-.25,ROWZ[dr]]}
@@ -326,9 +326,9 @@ let bg=null;
 function layout(){
   const r=$('#stage').getBoundingClientRect();W=r.width;H=r.height;DPR=Math.min(2,devicePixelRatio||1);
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
-  const zN=-.75,zF=4.2,base=CZ*(1/(CZ+zN)-1/(CZ+zF)),spr=1.1/(CZ+ROWZ[0]);
-  TILT=.95;
-  PP=Math.min(W*.97*(CZ+zN)/6.8,(H*.9)/(TILT*base+spr));
+  const zN=-.75,zF=4.2,base=CZ*(1/(CZ+zN)-1/(CZ+zF)),spr=.9/(CZ+ROWZ[0]);
+  TILT=.86;
+  PP=Math.min(W*.86*(CZ+zN)/6.8,(H*.8)/(TILT*base+spr));
   HG=TILT*PP*CZ;CX=W/2;
   const bot=HG/(CZ+zN),top=HG/(CZ+zF)-spr*PP;
   YH=(H-(bot+top))/2+.02*H;
@@ -517,10 +517,10 @@ const hpSum=s=>G.ents.filter(e=>e.alive&&e.side==s).reduce((t,e)=>t+e.hp/e.mhp,0
 function drawUnit(u,t){
   const [sx,sy,k]=pr(u.x,u.z);let a=1,sink=0;
   if(!u.alive){a=Math.max(0,1-u.death/.45);sink=u.death*.5;if(a<=0)return}
-  ctx.globalAlpha=a*.45;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(sx,sy,.26*k,.26*k*TILT*.55,0,0,TAU);ctx.fill();
-  ctx.globalAlpha=a;ctx.lineWidth=Math.max(1.5,.05*k);ctx.strokeStyle=u.side=='me'?'#43d6ffcc':'#ff5547cc';ctx.beginPath();ctx.ellipse(sx,sy,.28*k,.28*k*TILT*.55,0,0,TAU);ctx.stroke();
+  ctx.globalAlpha=a*.45;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(sx,sy,.22*k,.22*k*TILT*.6,0,0,TAU);ctx.fill();
+  ctx.globalAlpha=a;ctx.lineWidth=Math.max(1.5,.05*k);ctx.strokeStyle=u.side=='me'?'#43d6ffcc':'#ff5547cc';ctx.beginPath();ctx.ellipse(sx,sy,.25*k,.25*k*TILT*.6,0,0,TAU);ctx.stroke();
   if(G.selTile==u.tile&&G.phase=='draw'&&u.side=='me'){ctx.strokeStyle='#f3cf6b';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(sx,sy,.44*k,.44*k*TILT*.55,0,0,TAU);ctx.stroke()}
-  const ph=.8*k*(u.k=='golem'||u.k=='dragon'?1.1:1),pw=ph*.8;
+  const ph=.62*k*(u.k=='golem'||u.k=='dragon'?1.12:1),pw=ph*.8;
   let ox=0,oy=Math.sin(t*3+u.seed)*.025*k,sq=1;
   const at=(G.bt-u.at);if(at>=0&&at<.25){const s=Math.sin(at/.25*Math.PI);const tg=u.tg;if(tg&&u.rng<=1.2){const [tx,ty]=pr(tg.x,tg.z);const dx=tx-sx,dy=ty-sy,l=Math.hypot(dx,dy)||1;ox=dx/l*s*.22*k;oy+=dy/l*s*.22*k}else sq=1-s*.08}
   if(u.mv&&G.bt-u.mv<.1)oy-=Math.abs(Math.sin(t*14+u.seed))*.06*k;
@@ -537,7 +537,7 @@ function drawUnit(u,t){
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
 function drawBars(u){
   if(!u.alive)return;
-  const k=u._k,w=Math.max(28,.56*k),h=Math.max(4,.075*k),x=u._sx-w/2,y=u._top-h*2.4;
+  const k=u._k,w=Math.max(26,.5*k),h=Math.max(3.5,.068*k),x=u._sx-w/2,y=u._top-h*2.4;
   ctx.fillStyle='#0b0f18e6';rr(x-1.5,y-1.5,w+3,h*1.6+4,3);ctx.fill();
   const tot=u.mhp+u.sh,hp=Math.max(0,u.hp);
   ctx.fillStyle=u.side=='me'?'#3ddc6a':'#e8453a';ctx.fillRect(x,y,w*hp/tot,h);
@@ -569,7 +569,7 @@ function drawFx(dt){
 }
 function drawNums(dt){
   ctx.textAlign='center';
-  for(const f of G.fx){if(f.t!='num')continue;f.age+=dt;const p=f.age/f.dur,[sx,sy,k]=pr(f.x+f.dx,f.z);const y=sy-.95*k-p*.5*k,sc=p<.15?1+(.15-p)*4:1;
+  for(const f of G.fx){if(f.t!='num')continue;f.age+=dt;const p=f.age/f.dur,[sx,sy,k]=pr(f.x+f.dx,f.z);const y=sy-.8*k-p*.45*k,sc=p<.15?1+(.15-p)*4:1;
     ctx.globalAlpha=p>.6?1-(p-.6)/.4:1;ctx.font=`${Math.round(f.size*sc)}px "Black Han Sans"`;ctx.lineWidth=4;ctx.strokeStyle='#000c';ctx.strokeText(f.txt,sx,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,sx,y);ctx.globalAlpha=1}
   G.fx=G.fx.filter(f=>f.age<f.dur);
 }
