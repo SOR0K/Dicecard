@@ -78,6 +78,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .card .cn{font:13px/1 "Black Han Sans";padding:5px 2px 2px;text-align:center;background:linear-gradient(#0e1626,#141f33)}
 .card .ct{font-size:9.5px;color:var(--dim);text-align:center;padding:0 2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#141f33}
 .card.sel{transform:translateY(-10px);box-shadow:0 0 0 2px #fff,0 0 18px var(--rc)}
+.card{touch-action:none}.card img{-webkit-user-drag:none;pointer-events:none}.card.lift{opacity:.35}
+#ghost{position:fixed;left:0;top:0;width:60px;height:76px;pointer-events:none;z-index:20;display:none;filter:drop-shadow(0 8px 10px #000a)}#ghost img{width:100%;height:100%;object-fit:contain}
 .card.deal{animation:deal .45s backwards cubic-bezier(.2,.9,.3,1.2)}
 @keyframes deal{from{transform:translateY(-260px) scale(.4) rotate(-20deg);opacity:0}}
 #btns{display:flex;flex-direction:column;gap:8px}
@@ -386,7 +388,7 @@ function torches(t){
 }
 
 /* ---------- 게임 상태 ---------- */
-let G={phase:'lobby',stage:1,hp:100,board:Array(20).fill(null),foe:Array(20).fill(null),hand:[],deck:[],rr:3,sel:-1,selTile:-1,speed:1,ents:[],proj:[],fx:[],bt:0,uid:0};
+let G={hover:-1,phase:'lobby',stage:1,hp:100,board:Array(20).fill(null),foe:Array(20).fill(null),hand:[],deck:[],rr:3,sel:-1,selTile:-1,speed:1,ents:[],proj:[],fx:[],bt:0,uid:0};
 const lvM=lv=>1.4**(lv-1);
 function buildDeck(n){
   const d=[],add=(k,c)=>{for(let i=0;i<c;i++)d.push(k)};
@@ -554,7 +556,7 @@ function hlTiles(t){
     if(card){if(U[card.k])c=!b?'#f3cf6b':b.k==card.k?'#7dffa0':'#ff8a7a';else if(b)c='#c98bff'}
     else if(G.selTile>=0&&i!=G.selTile)c='#f3cf6b';
     if(!c)continue;
-    const pts=hexPts(X,Z,RAD*.9),pl=.35+Math.sin(t*5)*.15;
+    const pts=hexPts(X,Z,RAD*.9),pl=G.hover==i?.75:.35+Math.sin(t*5)*.15;
     ctx.globalAlpha=pl;ctx.fillStyle=c;poly(ctx,pts);ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=2;ctx.strokeStyle=c;poly(ctx,pts);ctx.stroke();
   }
 }
@@ -595,10 +597,11 @@ function frame(now){
   torches(TT);hlTiles(TT);
   drawFx(dt);
   const list=[...G.ents].sort((a,b)=>b.z-a.z);
-  for(const u of list)drawUnit(u,TT);
+  for(const u of list){if(DR&&DR.kind=='unit'&&DR.on&&u.side=='me'&&u.tile==DR.t)continue;drawUnit(u,TT)}
   drawProj();
   for(const u of list)drawBars(u);
   drawNums(dt);
+  if(DR&&DR.kind=='unit'&&DR.on){const r=cv.getBoundingClientRect(),b=G.board[DR.t];if(b){const k=pr(0,1.7)[2]*1.1,ph=.62*k*1.15,pw=ph*.8;ctx.globalAlpha=.4;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(DR.x-r.left,DR.y-r.top+8,.25*k,.25*k*TILT*.6,0,0,TAU);ctx.fill();ctx.globalAlpha=1;ctx.drawImage(SPR[b.k],DR.x-r.left-pw/2,DR.y-r.top-ph-10,pw,ph)}}
   requestAnimationFrame(frame);
 }
 
@@ -620,7 +623,7 @@ function unitTip(d,side){
 function handHTML(deal){
   $('#hand').innerHTML=G.hand.map((c,i)=>{
     const u=U[c.k],sp=!u,col=sp?'#9b6cf0':RC[u.c];
-    return `<button class="card ${i==G.sel?'sel':''} ${deal?'deal':''}" data-c="${i}" style="--rc:${col};--rg:${col}55;animation-delay:${i*55}ms"><div class="in"><div class="pt"><img src="${IMG[c.k]}" alt=""></div><div class="cn">${sp?SP[c.k].n:u.n}</div><div class="ct">${sp?'특수 카드':u.tr.map(t=>TR[t].n).join('·')}</div></div></button>`;
+    return `<button class="card ${i==G.sel?'sel':''} ${deal?'deal':''}" data-c="${i}" style="--rc:${col};--rg:${col}55;animation-delay:${i*55}ms"><div class="in"><div class="pt"><img src="${IMG[c.k]}" alt="" draggable="false"></div><div class="cn">${sp?SP[c.k].n:u.n}</div><div class="ct">${sp?'특수 카드':u.tr.map(t=>TR[t].n).join('·')}</div></div></button>`;
   }).join('');
 }
 function btns(){
@@ -692,11 +695,53 @@ function tapTile(i){
   }
   if(b){G.selTile=i;unitTip(b,'me');tip($('#tip').innerHTML+'<span class="gd">다른 칸을 누르면 자리 이동</span>')}
 }
-cv.addEventListener('click',e=>{
-  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+function tileAt(cx,cy){
+  const r=cv.getBoundingClientRect(),x=cx-r.left,y=cy-r.top;
   let best=-1,bd=1e9;
-  for(let i=0;i<20;i++){const [X,Z]=tilePos(i),[sx,sy,k]=pr(X,Z);const d=Math.hypot((x-sx)/k,(y-sy+.25*k)/(k*TILT*.8));if(d<bd){bd=d;best=i}}
-  if(bd<.75)tapTile(best);
+  for(let i=0;i<20;i++){const [X,Z]=tilePos(i),[sx,sy,k]=pr(X,Z);const d=Math.hypot((x-sx)/k,(y-sy+.15*k)/(k*TILT*.8));if(d<bd){bd=d;best=i}}
+  return bd<.75?best:-1;
+}
+let DR=null,eatClick=0;
+cv.addEventListener('pointerdown',e=>{
+  const t=tileAt(e.clientX,e.clientY);
+  DR={kind:'unit',t,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,on:false};
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+});
+cv.addEventListener('pointermove',e=>{
+  if(!DR||DR.kind!='unit')return;DR.x=e.clientX;DR.y=e.clientY;
+  if(!DR.on&&Math.hypot(DR.x-DR.x0,DR.y-DR.y0)>8&&G.phase=='draw'&&DR.t>=10&&G.board[DR.t]){DR.on=true;G.sel=-1;G.selTile=DR.t;document.querySelectorAll('.card').forEach(c=>c.classList.remove('sel'))}
+  if(DR.on)G.hover=tileAt(DR.x,DR.y);
+});
+function endUnitDrag(e){
+  if(!DR||DR.kind!='unit')return;const d=DR;DR=null;G.hover=-1;
+  if(!d.on){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<10&&d.t>=0)tapTile(d.t);return}
+  const to=tileAt(e.clientX,e.clientY);G.selTile=-1;
+  if(to>=10&&to!=d.t){const a=G.board[d.t];G.board[d.t]=G.board[to];G.board[to]=a;sync();tip('<span class="t1">자리 이동 완료</span>')}else{sync();tip('')}
+}
+cv.addEventListener('pointerup',endUnitDrag);
+cv.addEventListener('pointercancel',()=>{DR=null;G.hover=-1;G.selTile=-1});
+/* 카드 끌어서 놓기 */
+const ghost=document.createElement('div');ghost.id='ghost';document.body.appendChild(ghost);
+$('#hand').addEventListener('pointerdown',e=>{
+  const c=e.target.closest('[data-c]');if(!c||G.phase!='draw')return;
+  e.preventDefault();DR={kind:'card',i:+c.dataset.c,el:c,x0:e.clientX,y0:e.clientY,on:false};
+  try{c.setPointerCapture(e.pointerId)}catch(_){}
+});
+document.addEventListener('pointermove',e=>{
+  if(!DR||DR.kind!='card')return;
+  if(!DR.on&&Math.hypot(e.clientX-DR.x0,e.clientY-DR.y0)>10){
+    DR.on=true;G.selTile=-1;G.sel=DR.i;document.querySelectorAll('.card').forEach((c,j)=>c.classList.toggle('sel',j==DR.i));
+    DR.el.classList.add('lift');ghost.innerHTML=`<img src="${IMG[G.hand[DR.i].k]}" alt="">`;ghost.style.display='block';
+  }
+  if(DR.on){ghost.style.transform=`translate(${e.clientX-30}px,${e.clientY-60}px)`;G.hover=tileAt(e.clientX,e.clientY)}
+});
+document.addEventListener('dragstart',e=>e.preventDefault());
+document.addEventListener('pointercancel',()=>{if(DR&&DR.kind=='card'){DR.el.classList.remove('lift');ghost.style.display='none';DR=null;G.hover=-1}});
+document.addEventListener('pointerup',e=>{
+  if(!DR||DR.kind!='card')return;const d=DR;DR=null;G.hover=-1;ghost.style.display='none';d.el.classList.remove('lift');
+  if(!d.on)return;eatClick=1;setTimeout(()=>eatClick=0,50);
+  const to=tileAt(e.clientX,e.clientY);
+  if(to>=0){G.sel=d.i;tapTile(to)}else{G.sel=-1;document.querySelectorAll('.card').forEach(c=>c.classList.remove('sel'))}
 });
 function tapCard(i){
   G.selTile=-1;G.sel=G.sel==i?-1:i;
@@ -756,7 +801,7 @@ document.addEventListener('click',e=>{
     else if(k=='next'){$('#res').classList.add('hide');G.fx=[];G.proj=[];sync();openDice()}
     else if(k=='lobby')lobby();
     else if(k=='spd2'){G.speed=G.speed==1?2:1;hud();btns()}
-  }else if(c&&G.phase=='draw')tapCard(+c.dataset.c);
+  }else if(c&&G.phase=='draw'&&!eatClick)tapCard(+c.dataset.c);
 });
 $('#spd').addEventListener('click',()=>{G.speed=G.speed==1?2:1;hud()});
 new ResizeObserver(layout).observe($('#stage'));
