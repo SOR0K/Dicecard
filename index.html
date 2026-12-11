@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
+<meta name="color-scheme" content="dark">
 <title>DICECARD 주사위 기물전</title>
 <meta name="claude:search" content="폰용 판타지 오토배틀러 카드 게임. 주사위를 굴려 셔플 횟수를 정하고 카드 10장을 뽑아 기사·궁수·마법사·드래곤 같은 기물을 육각형 판에 배치한 뒤 자동으로 싸운다. 롤토체스(전략적 팀 전투)처럼 기울어진 경기장, 시너지 패널, 체력·마나 바, 스킬 이펙트가 있다. 덱빌딩, 오토체스 느낌.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -60,7 +61,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <button id="spd" class="hide">1배속</button>
   <div id="banner"></div>
 </div>
-<aside id="side"><div id="tip"></div><div id="btns"></div></aside>
+<aside id="side"><div id="btns"></div></aside>
+<div id="tip"></div>
 
 <style>
 #tip:empty{display:none}
@@ -162,6 +164,23 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 <div id="res" class="ov dim hide"><div class="box" id="resBox"></div></div>
 <div id="rot" class="ov"><div class="box"><div class="phone"></div><h2>가로로 돌려 줘</h2><p>DICECARD는 가로 화면 전용이야</p><button class="btn go" data-a="land">전체 화면으로 하기</button></div></div>
 
+<style>
+/* 롤체식 전체 화면 배치 */
+#app{display:block;max-width:none;margin:0;padding:0}
+#stage{position:absolute;inset:0;border-radius:0}
+#hud{position:absolute;z-index:5;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(520px,58vw);padding:0;background:none;gap:6px}
+#hud .hpbox{height:24px}#hud .pill{padding:3px 10px}#hud .pill b{font-size:17px}
+#traits{top:calc(max(6px,env(safe-area-inset-top)) + 4px);left:max(8px,env(safe-area-inset-left))}
+#side{position:absolute;z-index:6;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));width:116px;padding:0;display:block}
+#btns{gap:6px}#btns .btn{width:100%;min-height:42px;font-size:17px}
+#tip{position:absolute;z-index:5;left:50%;top:calc(max(6px,env(safe-area-inset-top)) + 36px);transform:translateX(-50%);width:max-content;max-width:min(520px,64vw);margin:0;padding:5px 12px;border-radius:10px;font-size:12px;pointer-events:none;transition:opacity .5s;text-align:center;flex:none;overflow:visible}
+#tip span{margin:0}#tip .t1{font-size:13px}
+#tip.fade{opacity:0}
+#tip .vs{flex-direction:row;align-items:baseline;gap:12px;font-size:14px}#tip .vs b{font-size:22px;margin-left:3px}#tip .vs .t{font-size:11.5px}
+#dock{position:absolute;z-index:4;left:0;right:0;bottom:0;height:var(--bar,108px);padding:0 max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) calc(132px + env(safe-area-inset-left));background:linear-gradient(#0b122000,#0b1220d9 28%,#0b1220f2);box-shadow:inset 0 1px 0 #c9a14a44}
+#hand{height:100%;min-height:0;padding:10px 0 0;align-items:flex-end;justify-content:flex-start}
+.card{max-width:78px}.card .pt{height:44px}.card .pt img{width:40px;height:50px}.card .ct{padding:2px 2px 4px}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -642,12 +661,14 @@ let bg=null;
 function layout(){
   const r=$('#stage').getBoundingClientRect();W=r.width;H=r.height;DPR=Math.min(2,devicePixelRatio||1);
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
-  const zN=-.75,zF=4.2,base=CZ*(1/(CZ+zN)-1/(CZ+zF)),spr=.9/(CZ+ROWZ[0]);
-  TILT=.86;
-  PP=Math.min(W*.86*(CZ+zN)/6.8,(H*.8)/(TILT*base+spr));
+  const zN=-.4,zF=4.2,base=CZ*(1/(CZ+zN)-1/(CZ+zF)),spr=.95/(CZ+ROWZ[0]);
+  const bar=Math.round(Math.max(92,Math.min(118,H*.27)));document.documentElement.style.setProperty('--bar',bar+'px');
+  const topM=38,botM=bar+4,Ha=H-topM-botM;
+  TILT=.8;
+  PP=Math.min(W*.82*(CZ+zN)/6.8,Ha/(TILT*base+spr));if(G.phase=='battle'||G.phase=='end'){}
   HG=TILT*PP*CZ;CX=W/2;
   const bot=HG/(CZ+zN),top=HG/(CZ+zF)-spr*PP;
-  YH=(H-(bot+top))/2+.02*H;
+  YH=topM+(Ha-(bot+top))/2;
   buildBg();
 }
 function poly(g,pts){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()}
@@ -930,7 +951,7 @@ function hud(){
   $('#traits').innerHTML=Object.keys(tc).sort((a,b)=>tc[b].lv-tc[a].lv||tc[b].n-tc[a].n).map(t=>{const o=tc[t],L=TR[t].lv;
     return `<div class="tr ${o.lv?'on':''} ${o.lv>=2?'on2':''}"><span class="hx">${o.n}</span><span>${TR[t].n}<br><small>${L.map(x=>o.n>=x?`<b>${x}</b>`:x).join(' › ')}</small></span></div>`}).join('');
 }
-const tip=h=>{$('#tip').innerHTML=h};
+let tipT=0;const tip=h=>{const t=$('#tip');t.innerHTML=h;t.classList.remove('fade');clearTimeout(tipT);if(h&&G.phase!='battle')tipT=setTimeout(()=>t.classList.add('fade'),4000)};
 function unitTip(d,side){
   const u=U[d.k],m=lvM(d.lv);
   tip(`<span class="t1"><b>${side=='foe'?'적 ':''}${u.n}</b> <span class="gd">${'★'.repeat(d.lv)}</span> · ${u.tr.map(t=>TR[t].n).join(' · ')}</span><span>체력 ${Math.round(u.hp*m*(1+.2*(d.b||0)))} · 공격 ${Math.round(u.atk*m)} · 사거리 ${u.rng>1.2?'원거리':'근접'} · <span class="gd">${u.sk}</span>: ${u.sd}</span>`);
@@ -950,8 +971,8 @@ function btns(){
 function battleInfo(){
   if(!(G.phase=='battle'||G.phase=='end'))return;
   const m=G.ents.filter(e=>e.alive&&e.side=='me').length,f=G.ents.filter(e=>e.alive&&e.side=='foe').length;
-  const h=`<div class="vs"><span class="t">자동 전투 · ${Math.floor(G.bt)}초</span><span class="a">아군 <b>${m}</b></span><span class="f">적 <b>${f}</b></span><span class="t">마나가 차면 스킬 발동</span></div>`;
-  if($('#tip').innerHTML!=h)$('#tip').innerHTML=h;
+  const h=`<div class="vs"><span class="t">자동 전투 · ${Math.floor(G.bt)}초</span><span class="a">아군 <b>${m}</b></span><span class="f">적 <b>${f}</b></span></div>`;
+  if($('#tip').innerHTML!=h){$('#tip').innerHTML=h;$('#tip').classList.remove('fade')}
 }
 setInterval(battleInfo,250);
 function banner(t,col='#fff'){const b=$('#banner');b.textContent=t;b.style.color=col;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
