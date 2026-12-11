@@ -71,14 +71,17 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #dock{grid-column:1/-1;grid-row:3;padding:0 0 4px}
 #hand{display:flex;justify-content:center;gap:6px;overflow-x:auto;padding:12px 2px 2px;scroll-snap-type:x proximity;scrollbar-width:none;min-height:104px}
 #hand::-webkit-scrollbar{display:none}
-.card{flex:1 1 0;min-width:56px;max-width:84px;border-radius:9px;padding:2px;background:var(--rc);box-shadow:0 4px 10px #0009;position:relative;transition:transform .15s;scroll-snap-align:start}
-.card .in{border-radius:7px;background:#0e1626;overflow:hidden;display:flex;flex-direction:column}
-.card .pt{height:50px;background:radial-gradient(70% 80% at 50% 70%,var(--rg),#0e1626);display:grid;place-items:end center}
-.card .pt img{width:46px;height:58px;object-fit:contain;margin-bottom:-4px}
-.card .cn{font:13px/1 "Black Han Sans";padding:5px 2px 2px;text-align:center;background:linear-gradient(#0e1626,#141f33)}
-.card .cs{position:absolute;top:4px;left:0;right:0;text-align:center;font:900 11px 'Noto Sans KR';color:#ffd54a;text-shadow:0 1px 2px #000,0 0 4px #000}
-.card .ct{font-size:9.5px;color:var(--dim);text-align:center;padding:0 2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#141f33}
-.card.sel{transform:translateY(-10px);box-shadow:0 0 0 2px #fff,0 0 18px var(--rc)}
+.card{flex:1 1 0;min-width:56px;max-width:84px;border-radius:16px;padding:3px;background:linear-gradient(160deg,#fff,var(--rc) 45%);box-shadow:0 5px 0 var(--rd),0 8px 14px #0008;position:relative;transition:transform .2s cubic-bezier(.3,1.6,.5,1);scroll-snap-align:start}
+.card .in{position:relative;border-radius:13px;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 38%,#fffdf6 0 28%,var(--rp) 75%);}
+.card .in::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ffffffaa 1.2px,transparent 1.6px) 0 0/11px 11px;opacity:.55;pointer-events:none}
+.card .pt{position:relative;height:52px;display:grid;place-items:end center}
+.card .pt img{width:48px;height:60px;object-fit:contain;margin-bottom:-3px;animation:bob 2.4s ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-2deg)}}
+.card .cn{position:relative;margin:0 5px;padding:4px 2px 3px;border-radius:999px;background:#fff;color:#3b2d4f;font:13px/1 "Black Han Sans";text-align:center;box-shadow:0 2px 0 var(--rd)}
+.card .tg{position:absolute;top:4px;left:4px;width:17px;height:17px;border-radius:50%;background:var(--rd);color:#fff;font:11px/17px "Black Han Sans";text-align:center;box-shadow:0 0 0 2px #fff}
+.card .cs{position:absolute;top:3px;right:4px;font:900 10px 'Noto Sans KR';color:#ffb300;text-shadow:0 0 2px #fff,0 0 2px #fff,0 1px 0 #fff}
+.card .ct{position:relative;font-size:9.5px;color:#6b5a80;text-align:center;padding:3px 2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.sel{transform:translateY(-12px) scale(1.06) rotate(-2deg);box-shadow:0 0 0 3px #fff,0 5px 0 var(--rd),0 0 22px var(--rc)}
 .card{touch-action:none}.card img{-webkit-user-drag:none;pointer-events:none}.card.lift{opacity:.35}
 #ghost{position:fixed;left:0;top:0;width:60px;height:76px;pointer-events:none;z-index:20;display:none;filter:drop-shadow(0 8px 10px #000a)}#ghost img{width:100%;height:100%;object-fit:contain}
 .card.deal{animation:deal .45s backwards cubic-bezier(.2,.9,.3,1.2)}
@@ -188,6 +191,7 @@ const TR={
 const SP={lv:{n:'레벨업',d:'기물 하나의 별 +1 (최대 ★5)'},cp:{n:'복사',d:'기물 하나를 빈 칸에 똑같이 복사'},bl:{n:'축복',d:'모든 아군 최대 체력 +20% (계속 유지)'}};
 const RC=['','#8d98a6','#2fb866','#3a8ce6','#b25cf0','#f2b630'];
 const TIER=['','1코','2코','3코','4코','5코'];
+const PAST={1:['#c9d4e2','#8c9db3','#eef2f7'],2:['#9fe6b8','#3fbf72','#dcf8e6'],3:['#a9d0ff','#4b93ee','#ddecff'],4:['#dcb8ff','#a45ee8','#f1e4ff'],5:['#ffe08a','#e8a21e','#fff3cc'],6:['#ffc3e6','#e865b0','#ffe6f4']};
 
 /* ---------- 스프라이트 ---------- */
 function P(g,d,fill,lw=3,st='#1b1426'){const p=new Path2D(d);if(fill){g.fillStyle=fill;g.fill(p)}if(lw){g.lineWidth=lw;g.strokeStyle=st;g.stroke(p)}}
@@ -623,8 +627,8 @@ function unitTip(d,side){
 }
 function handHTML(deal){
   $('#hand').innerHTML=G.hand.map((c,i)=>{
-    const u=U[c.k],sp=!u,col=sp?'#9b6cf0':RC[u.c];
-    return `<button class="card ${i==G.sel?'sel':''} ${deal?'deal':''}" data-c="${i}" style="--rc:${col};--rg:${col}55;animation-delay:${i*55}ms"><div class="in"><div class="pt"><img src="${IMG[c.k]}" alt="" draggable="false"></div><div class="cn">${sp?SP[c.k].n:u.n}</div>${!sp&&(c.lv>1||c.b)?`<div class="cs">${'★'.repeat(c.lv||1)}${c.b?' ✦'+c.b:''}</div>`:''}<div class="ct">${sp?'특수 카드':u.tr.map(t=>TR[t].n).join('·')}</div></div></button>`;
+    const u=U[c.k],sp=!u,t=sp?6:u.c,P=PAST[t];
+    return `<button class="card ${i==G.sel?'sel':''} ${deal?'deal':''}" data-c="${i}" style="--rc:${P[0]};--rd:${P[1]};--rp:${P[2]};--dl:${-i*.37}s;animation-delay:${i*55}ms"><div class="in"><div class="pt"><img src="${IMG[c.k]}" alt="" draggable="false"></div><div class="cn">${sp?SP[c.k].n:u.n}</div><div class="ct">${sp?'특수 카드':u.tr.map(t=>TR[t].n).join('·')}</div><span class="tg">${sp?'✦':u.c}</span>${!sp&&(c.lv>1||c.b)?`<span class="cs">${'★'.repeat(c.lv||1)}</span>`:''}</div></button>`;
   }).join('');
 }
 function btns(){
