@@ -124,7 +124,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 /* dice */
 #diceOv{background:radial-gradient(#0b1220aa,#05080fd9);grid-template-rows:auto auto auto;gap:14px;align-content:center}
 .dz{display:flex;align-items:center;justify-content:center;gap:84px}
-.scene{--ds:92px;width:var(--ds);height:var(--ds);perspective:520px}
+.scene{width:var(--ds);height:var(--ds);perspective:520px}
 .tilt{width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(20deg)}
 .cube{width:100%;height:100%;position:relative;transform-style:preserve-3d}
 .face{position:absolute;inset:0;border-radius:16px;background:linear-gradient(145deg,#fffdf5,#e6dcc4);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15px;box-shadow:inset 0 0 0 2px #d4c6a6,inset 0 -6px 12px #0001;backface-visibility:hidden}
@@ -213,14 +213,20 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .tr .hx svg{width:13px;height:13px}.tr .cnt{color:var(--gold);font-weight:900}.tr:not(.on) .cnt{color:#cfd8e6}
 #dock{background:radial-gradient(#ffffff0c 1px,transparent 1.6px) 0 0/9px 9px,linear-gradient(#3a4458,#222a3c 35%,#161c29)!important;box-shadow:inset 0 2px 0 #c9a14a99,0 -8px 18px #0009!important}
 #diceOv{background:radial-gradient(circle at 50% 46%,#fff4c833 0,#0b122033 38%,#0b122088 100%)!important;gap:12px!important}
-.tray{padding:24px 40px;border-radius:22px;background:radial-gradient(ellipse at 50% 40%,#3a9466,#1f6142 75%);box-shadow:inset 0 0 0 6px #8a5a33,inset 0 0 0 8px #5e3a1f,inset 0 0 24px #0006,0 14px 30px #000a}
-.dz{gap:64px!important}
-.deck{width:62px;height:86px}
+.tray{padding:calc(var(--ds)*.48) calc(var(--ds)*.8);border-radius:22px;background:radial-gradient(ellipse at 50% 40%,#3a9466,#1f6142 75%);box-shadow:inset 0 0 0 6px #8a5a33,inset 0 0 0 8px #5e3a1f,inset 0 0 24px #0006,0 14px 30px #000a}
+.dz{gap:calc(var(--ds)*1.1)!important}
+#diceOv{--ds:clamp(72px,16vmin,150px)}
+.dlabel{font-size:calc(var(--ds)*.7)!important;min-height:calc(var(--ds)*.7)!important}
+.deck{width:calc(var(--ds)*.68);height:calc(var(--ds)*.95)}
 .deck i:nth-child(1){transform:translate(-6px,6px)}.deck i:nth-child(2){transform:translate(-4.5px,4.5px)}.deck i:nth-child(3){transform:translate(-3px,3px)}.deck i:nth-child(4){transform:translate(-1.5px,1.5px)}
-.deck.sh i:nth-child(odd){animation:rl .4s ease-in-out}.deck.sh i:nth-child(even){animation:rr .4s ease-in-out}
-.deck.sh i:nth-child(3){animation-delay:.03s}.deck.sh i:nth-child(4){animation-delay:.05s}.deck.sh i:nth-child(5){animation-delay:.07s}
-@keyframes rl{45%{transform:translate(-44px,-8px) rotate(-16deg)}}
-@keyframes rr{45%{transform:translate(44px,-8px) rotate(16deg)}}
+.deck.sh i:nth-child(1){animation:f1 .55s ease-in-out}.deck.sh i:nth-child(2){animation:f2 .55s ease-in-out}.deck.sh i:nth-child(3){animation:f3 .55s ease-in-out}.deck.sh i:nth-child(4){animation:f4 .55s ease-in-out}.deck.sh i:nth-child(5){animation:f5 .55s ease-in-out}
+
+@keyframes f1{45%{transform:translate(calc(var(--ds)*-.5),calc(var(--ds)*.04)) rotate(-28deg)}}
+@keyframes f2{45%{transform:translate(calc(var(--ds)*-.26),calc(var(--ds)*-.06)) rotate(-14deg)}}
+@keyframes f3{45%{transform:translate(0,calc(var(--ds)*-.1)) rotate(0)}}
+@keyframes f4{45%{transform:translate(calc(var(--ds)*.26),calc(var(--ds)*-.06)) rotate(14deg)}}
+@keyframes f5{45%{transform:translate(calc(var(--ds)*.5),calc(var(--ds)*.04)) rotate(28deg)}}
+.deck i{transform-origin:50% 100%}
 .scene.pop{animation:dpop .5s}@keyframes dpop{0%{filter:drop-shadow(0 0 0 #fff0)}30%{filter:drop-shadow(0 0 24px #fff6c0)}100%{filter:drop-shadow(0 0 0 #fff0)}}
 .dlabel{text-shadow:0 0 18px #f3cf6b88,0 3px 10px #000!important}
 .dlabel.pop{animation:npop .5s cubic-bezier(.3,1.8,.5,1)}@keyframes npop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -243,7 +249,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   #tip{top:calc(max(6px,env(safe-area-inset-top)) + 28px)}
   .stl{display:none}.bi{width:14px;height:14px}.hpbox .heart{width:15px;height:13px}.hpbox span{font-size:13px!important}
   .tr .hx svg{width:11px;height:11px}
-  .tray{padding:18px 30px}.scene{--ds:74px}
+  .tray{}
 }
 </style>
 <script>
@@ -954,7 +960,7 @@ function hlTiles(t){
   const card=G.sel>=0?G.hand[G.sel]:null;
   for(let i=10;i<20;i++){
     const [X,Z]=tilePos(i),b=G.board[i];let c=null;
-    if(card){if(U[card.k])c=!b?'#f3cf6b':b.k==card.k?'#7dffa0':'#ffa03a';else if(b)c='#c98bff'}
+    if(card){if(U[card.k]){const cl=card.lv||1;c=!b?'#f3cf6b':b.k==card.k?(b.lv==cl&&b.lv<5?'#7dffa0':null):'#ffa03a'}else if(b)c='#c98bff'}
     else if(G.selTile>=0&&i!=G.selTile){const a=G.board[G.selTile];c=a&&b&&a.k==b.k&&a.lv==b.lv&&b.lv<5?'#7dffa0':'#f3cf6b'}
     if(!c)continue;
     const pts=hexPts(X,Z,RAD*.9),pl=G.hover==i?.75:.35+Math.sin(t*5)*.15;
@@ -1119,7 +1125,7 @@ async function roll(){
   $('#dl').textContent=v;const dl=$('#dl'),sc=$('#scene');[dl,sc].forEach(e=>{e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')});
   await sleep(600);
   const dk=$('#deck');
-  for(let i=1;i<=v;i++){dk.classList.remove('sh');void dk.offsetWidth;dk.classList.add('sh');await sleep(420)}
+  for(let i=1;i<=v;i++){dk.classList.remove('sh');void dk.offsetWidth;dk.classList.add('sh');await sleep(600)}
   G.deck=buildDeck(v);G.hand=[];for(let i=0;i<10;i++)G.hand.push({k:draw1(),id:G.uid++});
   await sleep(250);
   $('#diceOv').classList.add('hide');G.busy=0;$('#rollBtn').disabled=false;
@@ -1141,7 +1147,7 @@ function tapTile(i){
     const cd=G.hand[G.sel],k=cd.k,clv=cd.lv||1,cb=cd.b||0;
     if(U[k]){
       if(!b){G.board[i]={k,lv:clv,b:cb};return useCard(`<span class="t1"><b>${U[k].n}</b> 배치 완료</span><span>${U[k].sk}: ${U[k].sd}</span>`)}
-      if(b.k==k){if(b.lv>=5)return tip('이미 ★5야');b.lv=Math.min(5,Math.max(b.lv,clv)+1);b.b=Math.max(b.b,cb);burst(...tilePos(i),'#7dffa0',14);return useCard(`<span class="t1"><b>${U[k].n}</b> 합성 <span class="gd">${'★'.repeat(b.lv)}</span></span>`)}
+      if(b.k==k){if(b.lv>=5)return tip('이미 ★5야');if(b.lv!=clv)return tip(`<span class="t1">같은 별끼리만 합성할 수 있어</span><span>카드 ${'★'.repeat(clv)} · 판 ${'★'.repeat(b.lv)}</span>`);b.lv++;b.b=Math.max(b.b,cb);burst(...tilePos(i),'#7dffa0',14);return useCard(`<span class="t1"><b>${U[k].n}</b> 합성 <span class="gd">${'★'.repeat(b.lv)}</span></span>`)}
       const old={k:b.k,lv:b.lv,b:b.b,id:G.uid++};G.board[i]={k,lv:clv,b:cb};
       G.hand.splice(G.sel,1);G.hand.push(old);G.sel=-1;handHTML();sync();hud();
       const nc=document.querySelectorAll('.card');nc[nc.length-1]&&nc[nc.length-1].classList.add('deal');
