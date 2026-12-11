@@ -51,9 +51,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </style>
 <div id="app">
 <header id="hud">
-  <div class="pill">스테이지 <b id="hSt">1</b><i>/10</i></div>
-  <div class="hpbox"><div class="hpfill" id="hHp"></div><span id="hHpT">100</span></div>
-  <div class="pill" id="hRrBox">리롤 <b id="hRr">3</b></div>
+  <div class="pill fr st"><span class="stl">스테이지</span><span class="dots" id="hDots"></span></div>
+  <div class="hpbox fr"><svg class="heart" viewBox="0 0 20 18"><path d="M10 17S1 11.5 1 5.6A4.6 4.6 0 0 1 10 3.4a4.6 4.6 0 0 1 9 2.2C19 11.5 10 17 10 17z"/></svg><div class="hpbar"><div class="hplag" id="hLag"></div><div class="hpfill" id="hHp"></div><div class="tick"></div></div><span id="hHpT">100</span></div>
+  <div class="pill fr" id="hRrBox"><svg class="ic" viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" rx="4"/><circle cx="7" cy="7" r="1.6" fill="#0b1220"/><circle cx="13" cy="13" r="1.6" fill="#0b1220"/><circle cx="13" cy="7" r="1.6" fill="#0b1220"/><circle cx="7" cy="13" r="1.6" fill="#0b1220"/></svg><b id="hRr">3</b></div>
 </header>
 <div id="stage">
   <canvas id="cv"></canvas>
@@ -157,7 +157,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <li>전투는 자동. 마나가 차면 스킬이 나가. 스테이지 10까지 버티면 승리.</li>
 </ul><button class="btn go" data-a="closehelp">확인</button></div></div>
 <div id="diceOv" class="ov hide">
-  <div class="dz"><div class="scene"><div class="tilt"><div class="cube" id="cube"></div></div></div><div class="deck" id="deck"><i></i><i></i><i></i></div></div>
+  <div class="tray"><div class="dz"><div class="scene" id="scene"><div class="tilt"><div class="cube" id="cube"></div></div></div><div class="deck" id="deck"><i></i><i></i><i></i><i></i><i></i></div></div></div>
   <div class="dlabel" id="dl"></div>
   <button class="btn go" id="rollBtn" data-a="roll">주사위 굴리기</button>
 </div>
@@ -180,6 +180,49 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #dock{position:absolute;z-index:4;left:0;right:0;bottom:0;height:var(--bar,108px);padding:0 max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) calc(132px + env(safe-area-inset-left));background:linear-gradient(#0b122000,#0b1220d9 28%,#0b1220f2);box-shadow:inset 0 1px 0 #c9a14a44}
 #hand{height:100%;min-height:0;padding:10px 0 0;align-items:flex-end;justify-content:flex-start}
 .card{max-width:78px}.card .pt{height:44px}.card .pt img{width:40px;height:50px}.card .ct{padding:2px 2px 4px}
+/* 다듬은 UI */
+.fr{background:
+ linear-gradient(var(--gold),var(--gold)) top left/9px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) top left/2px 9px no-repeat,
+ linear-gradient(var(--gold),var(--gold)) top right/9px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) top right/2px 9px no-repeat,
+ linear-gradient(var(--gold),var(--gold)) bottom left/9px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) bottom left/2px 9px no-repeat,
+ linear-gradient(var(--gold),var(--gold)) bottom right/9px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) bottom right/2px 9px no-repeat,
+ linear-gradient(#141f33f0,#0b1220f0)!important;box-shadow:inset 0 0 0 1px #c9a14a44!important}
+#tip{background:
+ linear-gradient(var(--gold),var(--gold)) top left/9px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) top left/2px 9px no-repeat,
+ linear-gradient(var(--gold),var(--gold)) top right/9px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) top right/2px 9px no-repeat,
+ linear-gradient(var(--gold),var(--gold)) bottom left/9px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) bottom left/2px 9px no-repeat,
+ linear-gradient(var(--gold),var(--gold)) bottom right/9px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) bottom right/2px 9px no-repeat,
+ linear-gradient(#141f33f0,#0b1220f0);box-shadow:inset 0 0 0 1px #c9a14a44,0 6px 16px #0008}
+.st{align-items:center;gap:7px}.stl{font-size:11.5px}
+.dots{display:flex;gap:3px}.dots i{width:7px;height:7px;transform:rotate(45deg);background:#2a3548;box-shadow:inset 0 0 0 1px #4a5a74}
+.dots i.done{background:var(--gold);box-shadow:none}.dots i.cur{background:#fff;box-shadow:0 0 6px #fff;animation:cur 1.2s ease-in-out infinite}
+@keyframes cur{50%{transform:rotate(45deg) scale(1.35)}}
+.hpbox{display:flex!important;align-items:center;gap:6px;padding:0 10px 0 6px;overflow:visible!important}
+.hpbox .heart{width:18px;height:16px;fill:#ff5a6a;filter:drop-shadow(0 0 4px #ff5a6a88);flex:none}
+.hpbar{position:relative;flex:1;height:10px;border-radius:5px;background:#1b0f14;overflow:hidden;box-shadow:inset 0 0 0 1px #0008}
+.hpbar .hpfill,.hpbar .hplag{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:5px}
+.hplag{background:#ff4a4a;transition:width .8s ease-out}
+.hpbar .hpfill{background:linear-gradient(#7df09a,#2fb158);transition:width .3s}
+.tick{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#0b122099 calc(10% - 1px) 10%)}
+.hpbox span{position:static!important;display:block!important;font:15px/1 "Black Han Sans"!important;min-width:26px;text-align:right}
+#hRrBox{align-items:center;gap:5px}.ic{width:15px;height:15px;fill:var(--gold)}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .08s,filter .15s}
+.btn:active{transform:translateY(2px) scale(.98);filter:brightness(.92)}
+.bi{width:17px;height:17px;flex:none}
+.tr .hx svg{width:13px;height:13px}.tr .cnt{color:var(--gold);font-weight:900}.tr:not(.on) .cnt{color:#cfd8e6}
+#dock{background:radial-gradient(#ffffff0c 1px,transparent 1.6px) 0 0/9px 9px,linear-gradient(#3a4458,#222a3c 35%,#161c29)!important;box-shadow:inset 0 2px 0 #c9a14a99,0 -8px 18px #0009!important}
+#diceOv{background:radial-gradient(circle at 50% 46%,#fff4c833 0,#0b122033 38%,#0b122088 100%)!important;gap:12px!important}
+.tray{padding:24px 40px;border-radius:22px;background:radial-gradient(ellipse at 50% 40%,#3a9466,#1f6142 75%);box-shadow:inset 0 0 0 6px #8a5a33,inset 0 0 0 8px #5e3a1f,inset 0 0 24px #0006,0 14px 30px #000a}
+.dz{gap:64px!important}
+.deck{width:62px;height:86px}
+.deck i:nth-child(1){transform:translate(-6px,6px)}.deck i:nth-child(2){transform:translate(-4.5px,4.5px)}.deck i:nth-child(3){transform:translate(-3px,3px)}.deck i:nth-child(4){transform:translate(-1.5px,1.5px)}
+.deck.sh i:nth-child(odd){animation:rl .4s ease-in-out}.deck.sh i:nth-child(even){animation:rr .4s ease-in-out}
+.deck.sh i:nth-child(3){animation-delay:.03s}.deck.sh i:nth-child(4){animation-delay:.05s}.deck.sh i:nth-child(5){animation-delay:.07s}
+@keyframes rl{45%{transform:translate(-44px,-8px) rotate(-16deg)}}
+@keyframes rr{45%{transform:translate(44px,-8px) rotate(16deg)}}
+.scene.pop{animation:dpop .5s}@keyframes dpop{0%{filter:drop-shadow(0 0 0 #fff0)}30%{filter:drop-shadow(0 0 24px #fff6c0)}100%{filter:drop-shadow(0 0 0 #fff0)}}
+.dlabel{text-shadow:0 0 18px #f3cf6b88,0 3px 10px #000!important}
+.dlabel.pop{animation:npop .5s cubic-bezier(.3,1.8,.5,1)}@keyframes npop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
 @media (max-height:520px){
   #dock{padding-left:calc(100px + env(safe-area-inset-left))}
   #hand{padding-top:6px;gap:5px}
@@ -197,6 +240,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   #traits{gap:3px}
   #hud .hpbox{height:20px}#hud .hpbox span{font-size:14px}#hud .pill b{font-size:15px}
   #tip{top:calc(max(6px,env(safe-area-inset-top)) + 28px)}
+  .stl{display:none}.bi{width:14px;height:14px}.hpbox .heart{width:15px;height:13px}.hpbox span{font-size:13px!important}
+  .tr .hx svg{width:11px;height:11px}
+  .tray{padding:20px 30px}
 }
 </style>
 <script>
@@ -962,12 +1008,13 @@ function frame(now){
 /* ---------- UI ---------- */
 function hud(){
   $('#dock').classList.toggle('hide',G.phase!='draw');
-  $('#hSt').textContent=Math.min(G.stage,10);$('#hHp').style.width=G.hp+'%';$('#hHpT').textContent=G.hp;
+  $('#hDots').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i+1<G.stage?'done':i+1==G.stage?'cur':''}"></i>`).join('');
+  $('#hHp').style.width=G.hp+'%';$('#hHpT').textContent=G.hp;setTimeout(()=>{$('#hLag').style.width=G.hp+'%'},450);
   $('#hRr').textContent=G.rr;$('#hRrBox').classList.toggle('hide',G.phase!='draw');
   $('#spd').classList.toggle('hide',!(G.phase=='battle'||G.phase=='end'));$('#spd').textContent=G.speed==1?'1배속':'2배속';
   const tc=traitCount(G.board.filter(Boolean));
   $('#traits').innerHTML=Object.keys(tc).sort((a,b)=>tc[b].lv-tc[a].lv||tc[b].n-tc[a].n).map(t=>{const o=tc[t],L=TR[t].lv;
-    return `<div class="tr ${o.lv?'on':''} ${o.lv>=2?'on2':''}"><span class="hx">${o.n}</span><span>${TR[t].n}<br><small>${L.map(x=>o.n>=x?`<b>${x}</b>`:x).join(' › ')}</small></span></div>`}).join('');
+    return `<div class="tr ${o.lv?'on':''} ${o.lv>=2?'on2':''}"><span class="hx">${ICO[t]}</span><span><b class="cnt">${o.n}</b> ${TR[t].n}<br><small>${L.map(x=>o.n>=x?`<b>${x}</b>`:x).join(' › ')}</small></span></div>`}).join('');
 }
 let tipT=0;const tip=h=>{const t=$('#tip');t.innerHTML=h;t.classList.remove('fade');clearTimeout(tipT);if(h&&G.phase!='battle')tipT=setTimeout(()=>t.classList.add('fade'),4000)};
 function unitTip(d,side){
@@ -980,10 +1027,20 @@ function handHTML(deal){
     return `<button class="card ${i==G.sel?'sel':''} ${deal?'deal':''}" data-c="${i}" style="--rc:${P[0]};--rd:${P[1]};--rp:${P[2]};--dl:${-i*.37}s;animation-delay:${i*55}ms"><div class="in"><div class="pt"><img src="${IMG[c.k]}" alt="" draggable="false"></div><div class="cn">${sp?SP[c.k].n:u.n}</div><div class="ct">${sp?'특수 카드':u.tr.map(t=>TR[t].n).join('·')}</div><span class="tg">${sp?'✦':u.c}</span>${!sp&&(c.lv>1||c.b)?`<span class="cs">${'★'.repeat(c.lv||1)}</span>`:''}</div></button>`;
   }).join('');
 }
+const ICO={
+  dice:'<svg class="bi" viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" rx="4" fill="currentColor"/><circle cx="7" cy="7" r="1.6" fill="#141e31"/><circle cx="13" cy="13" r="1.6" fill="#141e31"/><circle cx="10" cy="10" r="1.6" fill="#141e31"/></svg>',
+  sword:'<svg class="bi" viewBox="0 0 20 20" fill="currentColor"><path d="M17 2l1 1-9.2 9.2 1.4 1.4-1.4 1.4-1.4-1.4L5 16l1 1-1.4 1.4-3-3L3 14l1 1 2.4-2.4L5 11.2l1.4-1.4 1.4 1.4L17 2z"/></svg>',
+  fast:'<svg class="bi" viewBox="0 0 20 20" fill="currentColor"><path d="M2 4l8 6-8 6zM10 4l8 6-8 6z"/></svg>',
+  human:'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 1l7 3v5c0 5-3.2 8.3-7 10-3.8-1.7-7-5-7-10V4z"/></svg>',
+  elf:'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M17 2C8 2 3 7 3 13c0 2 .5 3.5 1 4l1.2-1.2C5 15 5 14 5.4 12.8 9 12 13 9 14 6c-1 3-4 6.5-8 7.6C8 17 15 15 17 2z"/></svg>',
+  guard:'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 8V3h3v2h2V3h2v2h2V3h2v2h2V3h3v5l-1.5 1.5V18h-13V9.5z"/></svg>',
+  mage:'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 1l2.2 6.8L19 10l-6.8 2.2L10 19l-2.2-6.8L1 10l6.8-2.2z"/></svg>',
+  brawler:'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 8V5.5a1.5 1.5 0 0 1 3 0V8h.5V4.5a1.5 1.5 0 0 1 3 0V8h.5V5.5a1.5 1.5 0 0 1 3 0V8a1.5 1.5 0 0 1 2.5 1.1V12c0 3.3-2.7 6-6 6h-1A6.5 6.5 0 0 1 4 11.5V9.5A1.5 1.5 0 0 1 5 8z"/></svg>'
+};
 function btns(){
   const b=$('#btns');
-  if(G.phase=='draw')b.innerHTML=`<button class="btn" data-a="rr" ${G.rr<1?'disabled':''}>리롤<small>${G.rr}/3</small></button><button class="btn go" data-a="fight">전투 시작</button>`;
-  else if(G.phase=='battle'||G.phase=='end')b.innerHTML=`<button class="btn" data-a="spd2">${G.speed==1?'2배속으로':'1배속으로'}</button>`;
+  if(G.phase=='draw')b.innerHTML=`<button class="btn" data-a="rr" ${G.rr<1?'disabled':''}>${ICO.dice}리롤<small>${G.rr}/3</small></button><button class="btn go" data-a="fight">${ICO.sword}전투 시작</button>`;
+  else if(G.phase=='battle'||G.phase=='end')b.innerHTML=`<button class="btn" data-a="spd2">${ICO.fast}${G.speed==1?'2배속':'1배속'}</button>`;
   else b.innerHTML='';
 }
 function battleInfo(){
@@ -1010,10 +1067,10 @@ async function roll(){
   $('#dl').textContent='';
   await anim(1300,p=>{const e=1-(1-p)**3;setCube(from[0]+(tx-from[0])*e,from[1]+(ty-from[1])*e)});
   cubeR=[tx,ty];
-  $('#dl').textContent=v;
-  await sleep(500);
+  $('#dl').textContent=v;const dl=$('#dl'),sc=$('#scene');[dl,sc].forEach(e=>{e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')});
+  await sleep(600);
   const dk=$('#deck');
-  for(let i=1;i<=v;i++){dk.classList.remove('sh');void dk.offsetWidth;dk.classList.add('sh');await sleep(360)}
+  for(let i=1;i<=v;i++){dk.classList.remove('sh');void dk.offsetWidth;dk.classList.add('sh');await sleep(420)}
   G.deck=buildDeck(v);G.hand=[];for(let i=0;i<10;i++)G.hand.push({k:draw1(),id:G.uid++});
   await sleep(250);
   $('#diceOv').classList.add('hide');G.busy=0;$('#rollBtn').disabled=false;
@@ -1022,7 +1079,7 @@ async function roll(){
   const sp=G.hand.filter(c=>!U[c.k]).length;
   tip(`<span class="t1">카드 10장 뽑음 · 특수 카드 <b class="gd">${sp}장</b></span><span>카드를 누르고 빛나는 칸을 눌러. 초록 칸은 별 업, 주황 칸은 교체.</span>`);
 }
-function openDice(){G.phase='roll';G.hand=[];handHTML();btns();hud();$('#dl').textContent='';$('#diceOv').classList.remove('hide');tip(`<span class="t1">스테이지 <b>${G.stage}</b> 준비</span><span>적 기물 ${G.foe.filter(Boolean).length}개가 기다리는 중</span>`)}
+function openDice(){G.phase='roll';G.hand=[];handHTML();btns();hud();$('#dl').textContent='';$('#diceOv').classList.remove('hide');tip('')}
 
 /* 입력 */
 function emptyNear(i){const [x0,z0]=tilePos(i);let b=-1,bd=1e9;for(let j=10;j<20;j++)if(!G.board[j]){const [x,z]=tilePos(j),d=Math.hypot(x-x0,z-z0);if(d<bd){bd=d;b=j}}return b}
