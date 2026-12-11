@@ -180,6 +180,24 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #dock{position:absolute;z-index:4;left:0;right:0;bottom:0;height:var(--bar,108px);padding:0 max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) calc(132px + env(safe-area-inset-left));background:linear-gradient(#0b122000,#0b1220d9 28%,#0b1220f2);box-shadow:inset 0 1px 0 #c9a14a44}
 #hand{height:100%;min-height:0;padding:10px 0 0;align-items:flex-end;justify-content:flex-start}
 .card{max-width:78px}.card .pt{height:44px}.card .pt img{width:40px;height:50px}.card .ct{padding:2px 2px 4px}
+@media (max-height:520px){
+  #dock{padding-left:calc(100px + env(safe-area-inset-left))}
+  #hand{padding-top:6px;gap:5px}
+  .card{max-width:54px;min-width:44px;border-radius:12px;padding:2px;box-shadow:0 3px 0 var(--rd),0 5px 8px #0008}
+  .card .in{border-radius:10px}
+  .card .pt{height:32px}.card .pt img{width:28px;height:35px}
+  .card .cn{margin:0 3px 4px;padding:3px 1px 2px;font-size:10.5px}
+  .card .ct{display:none}
+  .card .tg{width:13px;height:13px;font-size:9px;line-height:13px;top:3px;left:3px}
+  .card .cs{font-size:8px}
+  .card.sel{transform:translateY(-7px) scale(1.05) rotate(-2deg)}
+  #side{width:88px}
+  #btns{gap:5px}#btns .btn{min-height:32px;font-size:14px;border-radius:9px}#btns .btn small{display:none}
+  .tr{padding:2px 7px 2px 2px;font-size:10.5px;gap:5px}.tr .hx{width:19px;height:21px;font-size:11px}.tr small,.tr br{display:none}
+  #traits{gap:3px}
+  #hud .hpbox{height:20px}#hud .hpbox span{font-size:14px}#hud .pill b{font-size:15px}
+  #tip{top:calc(max(6px,env(safe-area-inset-top)) + 28px)}
+}
 </style>
 <script>
 {
@@ -662,8 +680,8 @@ function layout(){
   const r=$('#stage').getBoundingClientRect();W=r.width;H=r.height;DPR=Math.min(2,devicePixelRatio||1);
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   const zN=-.4,zF=4.2,base=CZ*(1/(CZ+zN)-1/(CZ+zF)),spr=.95/(CZ+ROWZ[0]);
-  const bar=Math.round(Math.max(92,Math.min(118,H*.27)));document.documentElement.style.setProperty('--bar',bar+'px');
-  const topM=38,botM=bar+4,Ha=H-topM-botM;
+  const bar=H<=520?Math.round(Math.max(64,Math.min(74,H*.19))):Math.round(Math.max(92,Math.min(118,H*.27)));document.documentElement.style.setProperty('--bar',bar+'px');
+  const topM=H<=520?30:38,botM=bar+4,Ha=H-topM-botM;
   TILT=.8;
   PP=Math.min(W*.82*(CZ+zN)/6.8,Ha/(TILT*base+spr));if(G.phase=='battle'||G.phase=='end'){}
   HG=TILT*PP*CZ;CX=W/2;
