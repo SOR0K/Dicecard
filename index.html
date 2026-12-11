@@ -76,6 +76,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .card .pt{height:50px;background:radial-gradient(70% 80% at 50% 70%,var(--rg),#0e1626);display:grid;place-items:end center}
 .card .pt img{width:46px;height:58px;object-fit:contain;margin-bottom:-4px}
 .card .cn{font:13px/1 "Black Han Sans";padding:5px 2px 2px;text-align:center;background:linear-gradient(#0e1626,#141f33)}
+.card .cs{position:absolute;top:4px;left:0;right:0;text-align:center;font:900 11px 'Noto Sans KR';color:#ffd54a;text-shadow:0 1px 2px #000,0 0 4px #000}
 .card .ct{font-size:9.5px;color:var(--dim);text-align:center;padding:0 2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#141f33}
 .card.sel{transform:translateY(-10px);box-shadow:0 0 0 2px #fff,0 0 18px var(--rc)}
 .card{touch-action:none}.card img{-webkit-user-drag:none;pointer-events:none}.card.lift{opacity:.35}
@@ -145,7 +146,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 <div id="help" class="ov dim hide"><div class="box"><h2>게임 방법</h2><ul>
   <li><b>주사위</b>를 굴린 숫자만큼 덱을 셔플해. 셔플할 때마다 특수 카드가 1장씩 섞여 들어가.</li>
-  <li>카드 <b>10장</b>을 뽑아서 기물을 아래쪽 내 판에 놓기. 같은 기물 위에 놓으면 <b>별이 오르고</b>, 다른 기물 위에 놓으면 교체돼.</li>
+  <li>카드 <b>10장</b>을 뽑아서 기물을 아래쪽 내 판에 놓기. 같은 기물 위에 놓으면 <b>별이 오르고</b>, 다른 기물 위에 놓으면 교체되고 원래 기물은 별 그대로 손패로 돌아와.</li>
   <li><b>레벨업·복사·축복</b> 카드는 판 위 기물에 써. 마음에 안 드는 카드는 라운드마다 3번 리롤.</li>
   <li>기물을 누르고 다른 칸을 누르면 자리 이동. 같은 종족·직업을 모으면 <b>시너지</b>가 켜져.</li>
   <li>전투는 자동. 마나가 차면 스킬이 나가. 스테이지 10까지 버티면 승리.</li>
@@ -553,7 +554,7 @@ function hlTiles(t){
   const card=G.sel>=0?G.hand[G.sel]:null;
   for(let i=10;i<20;i++){
     const [X,Z]=tilePos(i),b=G.board[i];let c=null;
-    if(card){if(U[card.k])c=!b?'#f3cf6b':b.k==card.k?'#7dffa0':'#ff8a7a';else if(b)c='#c98bff'}
+    if(card){if(U[card.k])c=!b?'#f3cf6b':b.k==card.k?'#7dffa0':'#ffa03a';else if(b)c='#c98bff'}
     else if(G.selTile>=0&&i!=G.selTile)c='#f3cf6b';
     if(!c)continue;
     const pts=hexPts(X,Z,RAD*.9),pl=G.hover==i?.75:.35+Math.sin(t*5)*.15;
@@ -623,7 +624,7 @@ function unitTip(d,side){
 function handHTML(deal){
   $('#hand').innerHTML=G.hand.map((c,i)=>{
     const u=U[c.k],sp=!u,col=sp?'#9b6cf0':RC[u.c];
-    return `<button class="card ${i==G.sel?'sel':''} ${deal?'deal':''}" data-c="${i}" style="--rc:${col};--rg:${col}55;animation-delay:${i*55}ms"><div class="in"><div class="pt"><img src="${IMG[c.k]}" alt="" draggable="false"></div><div class="cn">${sp?SP[c.k].n:u.n}</div><div class="ct">${sp?'특수 카드':u.tr.map(t=>TR[t].n).join('·')}</div></div></button>`;
+    return `<button class="card ${i==G.sel?'sel':''} ${deal?'deal':''}" data-c="${i}" style="--rc:${col};--rg:${col}55;animation-delay:${i*55}ms"><div class="in"><div class="pt"><img src="${IMG[c.k]}" alt="" draggable="false"></div><div class="cn">${sp?SP[c.k].n:u.n}</div>${!sp&&(c.lv>1||c.b)?`<div class="cs">${'★'.repeat(c.lv||1)}${c.b?' ✦'+c.b:''}</div>`:''}<div class="ct">${sp?'특수 카드':u.tr.map(t=>TR[t].n).join('·')}</div></div></button>`;
   }).join('');
 }
 function btns(){
@@ -663,10 +664,10 @@ async function roll(){
   G.deck=buildDeck(v);G.hand=[];for(let i=0;i<10;i++)G.hand.push({k:draw1(),id:G.uid++});
   await sleep(250);
   $('#diceOv').classList.add('hide');G.busy=0;$('#rollBtn').disabled=false;
-  G.phase='draw';G.rr=3;G.sel=-1;G.selTile=-1;
+  G.phase='draw';G.rr=3;G.sel=-1;G.selTile=-1;G.warned=0;
   handHTML(true);btns();hud();
   const sp=G.hand.filter(c=>!U[c.k]).length;
-  tip(`<span class="t1">카드 10장 뽑음 · 특수 카드 <b class="gd">${sp}장</b></span><span>카드를 누르고 빛나는 칸을 눌러. 초록 칸은 별 업, 빨간 칸은 교체.</span>`);
+  tip(`<span class="t1">카드 10장 뽑음 · 특수 카드 <b class="gd">${sp}장</b></span><span>카드를 누르고 빛나는 칸을 눌러. 초록 칸은 별 업, 주황 칸은 교체.</span>`);
 }
 function openDice(){G.phase='roll';G.hand=[];handHTML();btns();hud();$('#dl').textContent='';$('#diceOv').classList.remove('hide');tip(`<span class="t1">스테이지 <b>${G.stage}</b> 준비</span><span>적 기물 ${G.foe.filter(Boolean).length}개가 기다리는 중</span>`)}
 
@@ -678,11 +679,14 @@ function tapTile(i){
   if(i<10){if(G.foe[i])unitTip(G.foe[i],'foe');return}
   const b=G.board[i];
   if(G.sel>=0){
-    const k=G.hand[G.sel].k;
+    const cd=G.hand[G.sel],k=cd.k,clv=cd.lv||1,cb=cd.b||0;
     if(U[k]){
-      if(!b){G.board[i]={k,lv:1,b:0};return useCard(`<span class="t1"><b>${U[k].n}</b> 배치 완료</span><span>${U[k].sk}: ${U[k].sd}</span>`)}
-      if(b.k==k){if(b.lv>=5)return tip('이미 ★5야');b.lv++;burst(...tilePos(i),'#7dffa0',14);return useCard(`<span class="t1"><b>${U[k].n}</b> 별 업! <span class="gd">${'★'.repeat(b.lv)}</span></span>`)}
-      const old=U[b.k].n;G.board[i]={k,lv:1,b:0};return useCard(`<span class="t1"><b>${old}</b> 빼고 <b>${U[k].n}</b> 배치</span>`);
+      if(!b){G.board[i]={k,lv:clv,b:cb};return useCard(`<span class="t1"><b>${U[k].n}</b> 배치 완료</span><span>${U[k].sk}: ${U[k].sd}</span>`)}
+      if(b.k==k){if(b.lv>=5)return tip('이미 ★5야');b.lv=Math.min(5,Math.max(b.lv,clv)+1);b.b=Math.max(b.b,cb);burst(...tilePos(i),'#7dffa0',14);return useCard(`<span class="t1"><b>${U[k].n}</b> 별 업! <span class="gd">${'★'.repeat(b.lv)}</span></span>`)}
+      const old={k:b.k,lv:b.lv,b:b.b,id:G.uid++};G.board[i]={k,lv:clv,b:cb};
+      G.hand.splice(G.sel,1);G.hand.push(old);G.sel=-1;handHTML();sync();hud();
+      const nc=document.querySelectorAll('.card');nc[nc.length-1]&&nc[nc.length-1].classList.add('deal');
+      return tip(`<span class="t1"><b>${U[k].n}</b> 배치 · <b>${U[old.k].n} ${'★'.repeat(old.lv)}</b> 손패로 돌아옴</span><span>돌아온 카드는 별·축복 그대로 유지</span>`);
     }
     if(!b)return tip('기물이 있는 칸을 골라 줘');
     if(k=='lv'){if(b.lv>=5)return tip('이미 ★5야');b.lv++;ring(...tilePos(i),.8,'#ffe48a');return useCard(`<span class="t1"><b>${U[b.k].n}</b> 레벨업 <span class="gd">${'★'.repeat(b.lv)}</span></span>`)}
@@ -748,7 +752,7 @@ function tapCard(i){
   document.querySelectorAll('.card').forEach((c,j)=>c.classList.toggle('sel',j==G.sel));
   if(G.sel<0)return tip('');
   const k=G.hand[i].k,u=U[k];
-  if(u){unitTip({k,lv:1},'me');tip($('#tip').innerHTML+`<span class="gd">${TIER[u.c]} · 빈 칸에 배치, 같은 기물 위에 놓으면 별 업</span>`)}
+  if(u){const hc=G.hand[i];unitTip({k,lv:hc.lv||1,b:hc.b||0},'me');tip($('#tip').innerHTML+`<span class="gd">${TIER[u.c]} · 빈 칸에 배치 · 같은 기물 위면 별 업 · 다른 기물 위면 교체</span>`)}
   else tip(`<span class="t1"><b class="gd">${SP[k].n}</b> 카드</span><span>${SP[k].d}. 빛나는 기물을 눌러 사용</span>`);
 }
 function reroll(){
@@ -759,6 +763,7 @@ function reroll(){
 }
 function fight(){
   if(!G.board.some(Boolean))return tip('기물을 하나 이상 배치해 줘');
+  if(!G.warned&&G.hand.some(c=>U[c.k]&&c.id!=null&&(c.lv>1||c.b))){G.warned=1;return tip('<span class="t1"><b class="gd">손패로 돌아온 기물이 있어</b></span><span>전투 시작하면 버려져. 그래도 시작하려면 한 번 더 눌러</span>')}
   G.hand=[];G.sel=-1;G.selTile=-1;handHTML();
   sync();applyTraits('me');applyTraits('foe');
   for(const u of G.ents)if(u.k=='rogue'){const fs=foesOf(u);if(!fs.length)continue;const far=fs.reduce((a,b)=>u.side=='me'?(b.z>a.z?b:a):(b.z<a.z?b:a));burst(u.x,u.z,'#c98bff',10);u.x=far.x;u.z=far.z+(u.side=='me'?.75:-.75);burst(u.x,u.z,'#c98bff',10)}
