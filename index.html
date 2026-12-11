@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>주사위 기물전</title>
+<meta name="claude:search" content="폰용 판타지 카드 자동전투 게임. 주사위를 굴려 셔플 횟수를 정하고, 카드 10장을 뽑아 기사·궁수·마법사·드래곤 같은 기물을 판에 설치한 뒤 레벨업·복사·축복 카드로 강화해서 자동으로 싸운다. 초록 펠트 테이블 위 양피지 카드와 체스 말 같은 기물 그림. 오토배틀러, 덱빌딩, 보드게임 느낌.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 느긋한 보드게임 테이블, 장난스럽지만 정돈된 판타지
+   IDEA: 초록 펠트 위에 놓인 체스판 + 양피지 카드 덱
+   PICTURE: 5x4 판 위의 기물 실루엣, 그 아래 손패
+   COLOUR and TYPE: 펠트 초록 / 양피지 / 아군 청록 · 적 진홍 · 금색 강조, Do Hyeon + Noto Sans KR
+   LAYOUT: 위 상태줄, 판, 안내 한 줄, 손패, 하단 버튼 (세로 폰 기준) */
+:root{color-scheme:dark;--felt:#1b3d2f;--felt2:#0e261c;--paper:#efe4c9;--ink:#1d1812;--me:#6fd6c0;--foe:#ea5a4c;--gold:#efc75e;--txt:#f2eee3;--dim:#a9bdb2}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 80% at 50% 30%,var(--felt),var(--felt2));color:var(--txt);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;user-select:none}
+.app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+h1,h2,.num,.big{font-family:"Do Hyeon",sans-serif;font-weight:400}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.top h1{margin:0;font-size:26px;line-height:1;color:var(--gold)}
+#st{display:flex;gap:10px;font-size:13px;color:var(--dim)}
+#st b{font-family:"Do Hyeon";font-size:19px;color:var(--txt);font-weight:400;margin-left:2px}
+#st .hp b{color:#ff8f84}
+</style>
+<header class="top"><h1>주사위 기물전</h1><div id="st"></div></header>
+
+<style>
+.bw{position:relative;background:linear-gradient(#0c1f17,#0a1a13);border-radius:14px;padding:8px;box-shadow:inset 0 0 0 1px #2c5a45,0 8px 24px #0006}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.mid{grid-column:1/-1;height:2px;margin:3px 0;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.5}
+.cell{position:relative;aspect-ratio:1;border-radius:9px;display:grid;place-items:center;transition:transform .12s}
+.s-foe{background:#3a1d1a66;box-shadow:inset 0 0 0 1px #6b302a55}
+.s-me{background:#1d4a3c66;box-shadow:inset 0 0 0 1px #3f8a7155}
+.cell svg{width:80%;height:80%;filter:drop-shadow(0 3px 2px #0008)}
+.cell.hl{box-shadow:inset 0 0 0 2px var(--gold);animation:pl 1s infinite}
+@keyframes pl{50%{background:#efc75e33}}
+.cell.hit svg{filter:brightness(2.4) drop-shadow(0 0 4px #fff)}
+.s-me.lg{transform:translateY(-6px)}.s-foe.lg{transform:translateY(6px)}
+.lvb{position:absolute;top:2px;left:3px;font:12px/1 "Do Hyeon";color:var(--gold);text-shadow:0 1px 2px #000}
+.bb{position:absolute;top:2px;right:3px;font-size:10px;color:#ffe9a6}
+.hpb{position:absolute;left:12%;right:12%;bottom:4px;height:4px;border-radius:2px;background:#0009;overflow:hidden}
+.hpb i{display:block;height:100%}
+.s-me .hpb i{background:var(--me)}.s-foe .hpb i{background:var(--foe)}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.pj{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;box-shadow:0 0 8px currentColor;background:currentColor}
+.fn{position:absolute;transform:translate(-50%,-50%);font:18px/1 "Do Hyeon";text-shadow:0 2px 3px #000;animation:up .8s forwards}
+.fn.d{color:#fff}.fn.h{color:#8ef0a8}
+@keyframes up{to{transform:translate(-50%,-160%);opacity:0}}
+.pf{position:absolute;width:40px;height:40px;margin:-20px;border-radius:50%;border:3px solid #fff;animation:pf .45s forwards}
+@keyframes pf{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.msg{min-height:44px;margin:8px 2px 4px;font-size:13.5px;color:var(--dim)}
+.msg b{color:var(--txt)}
+</style>
+<div class="bw" id="bw"><div class="board" id="board"></div><div id="fx"></div></div>
+<p class="msg" id="msg"></p>
+
+<style>
+#zone{flex:1;min-height:150px}
+.hand{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 8px;scroll-snap-type:x proximity}
+.card{flex:none;width:78px;height:112px;border:0;border-radius:10px;background:linear-gradient(170deg,#f6edd6,var(--paper) 60%,#dccca6);color:var(--ink);padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 10px #0007;transition:transform .15s;scroll-snap-align:start;position:relative}
+.card svg{width:52px;height:52px}
+.card .nm{font:15px/1.1 "Do Hyeon"}
+.card .sb{font-size:10.5px;color:#5d5243}
+.card .gm{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%}
+.card.sp{background:linear-gradient(170deg,#efe6ff,#d9c9f5 60%,#bba6e6)}
+.card.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--gold),0 10px 16px #0009}
+.dz{display:flex;align-items:center;justify-content:center;gap:36px;padding:18px 0}
+.die{width:84px;height:84px;border-radius:16px;background:#fbf7ec;box-shadow:inset 0 -5px 0 #d8ceb5,0 8px 16px #0008;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:12px;transition:transform .07s}
+.die i{width:14px;height:14px;border-radius:50%;background:#2a2018;place-self:center;visibility:hidden}
+.die i.on{visibility:visible}
+.die.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.2)}}
+.deck{position:relative;width:70px;height:98px}
+.deck i{position:absolute;inset:0;border-radius:9px;background:repeating-linear-gradient(45deg,#6a2f2a 0 6px,#7d3a33 6px 12px);border:3px solid var(--paper);box-shadow:0 3px 6px #0007}
+.deck i:nth-child(1){transform:translate(-4px,4px)}.deck i:nth-child(2){transform:translate(-2px,2px)}
+.deck span{position:absolute;top:104px;left:50%;transform:translateX(-50%);white-space:nowrap;font:16px "Do Hyeon";color:var(--gold)}
+.deck.sh i:nth-child(3){animation:sh .35s}.deck.sh i:nth-child(2){animation:sh2 .35s}
+@keyframes sh{40%{transform:translate(30px,-8px) rotate(12deg)}}
+@keyframes sh2{40%{transform:translate(-28px,-4px) rotate(-10deg)}}
+.bt{text-align:center;padding:26px 0;font:22px "Do Hyeon";color:var(--gold)}
+</style>
+<section id="zone"></section>
+
+<style>
+.bar{display:flex;gap:8px;padding-top:8px}
+.btn{flex:1;min-height:52px;border:0;border-radius:12px;background:#2c5a47;font:19px "Do Hyeon";box-shadow:inset 0 -4px 0 #0004}
+.btn.go{background:var(--gold);color:#2a1d08}
+.btn:disabled{opacity:.4}
+.btn:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ov{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:20px;z-index:9}
+.ov[hidden]{display:none}
+.pn{max-width:380px;background:linear-gradient(170deg,#f6edd6,var(--paper));color:var(--ink);border-radius:16px;padding:22px 20px 18px;box-shadow:0 20px 40px #000a}
+.pn h2{margin:0 0 8px;font-size:34px;line-height:1.05;color:#7a2d22}
+.pn p{margin:0 0 16px;font-size:14.5px}
+.pn .btn{width:100%;background:#1b3d2f;color:var(--txt)}
+</style>
+<div class="bar" id="bar"></div>
+</div>
+<div class="ov" id="ov"><div class="pn" id="pn"></div></div>
+
+<script>
+{
+const $=q=>document.querySelector(q);
+const rnd=n=>Math.floor(Math.random()*n);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const T={
+  knight:{n:'기사',role:'melee',hp:120,atk:14,cd:1.0,r:0,d:'근접 · 단단한 앞줄'},
+  spear:{n:'창병',role:'melee',hp:90,atk:18,cd:0.9,r:0,d:'근접 · 공격 위주'},
+  archer:{n:'궁수',role:'ranged',hp:60,atk:12,cd:0.8,r:0,d:'원거리 · 빠른 연사'},
+  mage:{n:'마법사',role:'ranged',hp:55,atk:22,cd:1.6,r:1,splash:1,d:'원거리 · 옆 칸까지 폭발'},
+  priest:{n:'성직자',role:'heal',hp:75,atk:15,cd:1.3,r:1,d:'회복 · 다친 아군 치료'},
+  golem:{n:'골렘',role:'melee',hp:230,atk:10,cd:1.5,r:1,d:'근접 · 엄청난 체력'},
+  dragon:{n:'드래곤',role:'ranged',hp:170,atk:28,cd:1.2,r:2,splash:1,d:'원거리 · 화염 범위 공격'}
+};
+const SP={
+  lv:{n:'레벨업',d:'기물 1개 레벨 +1 (최대 5)'},
+  cp:{n:'복사',d:'기물 1개를 빈 칸에 똑같이 복사'},
+  bl:{n:'축복',d:'모든 아군 최대 체력 +20% (계속 유지)'}
+};
+const RC=['#9aa6ad','#4f9fe0','#e0a92a'],RN=['일반','레어','전설'];
+const BODY='<path d="M14 30l2-11h8l2 11z"/>';
+const SH={
+  knight:BODY+'<circle cx="20" cy="14" r="5"/><path d="M17 9l3-5 3 5z"/>',
+  spear:BODY+'<circle cx="20" cy="14" r="4.5"/><path d="M31 31V8" fill="none" stroke-width="2.2"/><path d="M31 3l3 6h-6z"/>',
+  archer:BODY+'<circle cx="20" cy="14" r="4.5"/><path d="M9 7q-6 11 0 22" fill="none" stroke-width="2.2"/><path d="M9 7v22" fill="none" stroke-width=".8"/>',
+  mage:'<path d="M13 30l3-12h8l3 12z"/><circle cx="20" cy="16" r="4"/><path d="M13 14l7-12 7 12z"/>',
+  priest:BODY+'<circle cx="20" cy="14" r="4.5"/><path d="M30 9v13M26 13h8" fill="none" stroke-width="2.6"/>',
+  golem:'<rect x="10" y="16" width="20" height="14" rx="3"/><rect x="15" y="8" width="10" height="9" rx="2"/><rect x="4" y="17" width="6" height="10" rx="2"/><rect x="30" y="17" width="6" height="10" rx="2"/>',
+  dragon:'<path d="M20 31c-5 0-7-4-6-9L4 15l10 1 6-10 6 10 10-1-10 7c1 5-1 9-6 9z"/><circle cx="20" cy="14" r="3"/>',
+  lv:'<path d="M20 5l11 13h-7v14h-8V18H9z"/>',
+  cp:'<rect x="8" y="6" width="16" height="20" rx="3"/><rect x="16" y="14" width="16" height="20" rx="3"/>',
+  bl:'<circle cx="20" cy="20" r="7"/><path d="M20 4v6M20 30v6M4 20h6M30 20h6M9 9l4 4M27 27l4 4M31 9l-4 4M13 27l-4 4" fill="none" stroke-width="2.4"/>'
+};
+function svg(k,col){
+  const base=T[k]?'<path d="M9 35h22l-2-5H11z"/>':'';
+  return `<svg viewBox="0 0 40 40" fill="${col}" stroke="#10140f" stroke-width="1.5" stroke-linejoin="round">${base}${SH[k]}</svg>`;
+}
+const mul=u=>1.35**(u.lv-1);
+const maxHp=u=>Math.round(T[u.k].hp*mul(u)*(1+.2*u.b));
+const atk=u=>Math.round(T[u.k].atk*mul(u));
+function mk(k,lv=1,b=0){const u={k,lv,b};u.hp=maxHp(u);return u}
+let S,uid=0;
+
+function buildDeck(n){
+  const d=[],add=(k,c)=>{for(let i=0;i<c;i++)d.push(k)};
+  add('knight',5);add('spear',5);add('archer',5);add('mage',3);add('priest',3);add('golem',3);add('dragon',1);
+  for(let i=0;i<n;i++)d.push(['lv','cp','bl'][rnd(3)]);
+  for(let i=d.length-1;i>0;i--){const j=rnd(i+1);[d[i],d[j]]=[d[j],d[i]]}
+  return d;
+}
+const draw1=()=>{if(!S.deck.length)S.deck=buildDeck(0);return S.deck.shift()};
+
+function genFoe(st){
+  const a=Array(10).fill(null),n=Math.min(10,2+st);
+  const pool=['knight','spear','archer','mage','priest','golem','knight','archer'].concat(st>=6?['dragon']:[]);
+  const fr=[],bk=[],order=[2,1,3,0,4],fs=[...order],bs=[...order];
+  for(let k=0;k<n;k++){
+    const key=pool[rnd(pool.length)];
+    const lv=Math.min(5,1+Math.floor((st-1)/3)+(Math.random()<.25?1:0));
+    (T[key].role=='melee'?fr:bk).push(mk(key,lv));
+  }
+  for(const u of fr){if(fs.length)a[fs.shift()]=u;else a[5+bs.shift()]=u}
+  for(const u of bk){if(bs.length)a[5+bs.shift()]=u;else a[fs.shift()]=u}
+  return a;
+}
+
+function newGame(){
+  S={stage:1,hp:20,me:Array(10).fill(null),foe:genFoe(1),hand:[],deck:[],rr:3,sel:-1,phase:'roll',speed:1,die:6,time:0};
+  render();setMsg('<b>주사위를 굴려</b> 셔플 횟수를 정해 봐. 셔플할 때마다 특수 카드가 1장씩 덱에 섞여.');
+}
+const setMsg=h=>{$('#msg').innerHTML=h};
+function setPhase(p){S.phase=p;render()}
+
+function render(){renderTop();renderBoard();renderZone();renderBar()}
+function renderTop(){
+  $('#st').innerHTML=`<span>스테이지<b>${Math.min(S.stage,10)}</b>/10</span><span class="hp">체력<b>${S.hp}</b></span>`+(S.phase=='draw'?`<span>리롤<b>${S.rr}</b></span>`:'');
+}
+function targets(){
+  if(S.phase!='draw'||S.sel<0)return ()=>false;
+  const k=S.hand[S.sel].k;
+  return T[k]?(s,i)=>s=='me'&&!S.me[i]:(s,i)=>s=='me'&&!!S.me[i];
+}
+function cell(s,i,hl){
+  const u=S[s][i];let c='cell s-'+s+(hl(s,i)?' hl':'');
+  if(!u)return `<div class="${c}" data-s="${s}" data-i="${i}"></div>`;
+  if(u.fl!=null&&S.time-u.fl<.18)c+=' hit';
+  if(u.lg!=null&&S.time-u.lg<.15)c+=' lg';
+  const p=Math.max(0,u.hp/maxHp(u))*100;
+  return `<div class="${c}" data-s="${s}" data-i="${i}">${svg(u.k,s=='me'?'#7fe0ca':'#ef6b5c')}${u.lv>1?`<span class="lvb">★${u.lv}</span>`:''}${u.b?`<span class="bb">✦${u.b}</span>`:''}<span class="hpb"><i style="width:${p}%"></i></span></div>`;
+}
+function renderBoard(){
+  const hl=targets();let h='';
+  for(const [s,r] of [['foe',1],['foe',0],['me',0],['me',1]]){
+    if(s=='me'&&r==0)h+='<div class="mid"></div>';
+    for(let c=0;c<5;c++)h+=cell(s,r*5+c,hl);
+  }
+  $('#board').innerHTML=h;
+}
+function face(v){
+  const on={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v];
+  return Array.from({length:9},(_,i)=>`<i class="${on.includes(i)?'on':''}"></i>`).join('');
+}
+function renderZone(){
+  const z=$('#zone');
+  if(S.phase=='roll')z.innerHTML=`<div class="dz"><div class="die" id="die">${face(S.die)}</div><div class="deck" id="deck"><i></i><i></i><i></i><span id="shc"></span></div></div>`;
+  else if(S.phase=='draw')z.innerHTML='<div class="hand">'+S.hand.map((c,i)=>{
+    const t=T[c.k],sp=!t;
+    return `<button class="card${sp?' sp':''}${i==S.sel?' sel':''}" data-c="${i}">${sp?'':`<span class="gm" style="background:${RC[t.r]}"></span>`}${svg(c.k,sp?'#7a5bc4':'#3d6b5e')}<span class="nm">${sp?SP[c.k].n:t.n}</span><span class="sb">${sp?'특수':RN[t.r]}</span></button>`;
+  }).join('')+'</div>';
+  else z.innerHTML='<div class="bt">자동 전투 중</div>';
+}
+function renderBar(){
+  const b=$('#bar');
+  if(S.phase=='roll')b.innerHTML=`<button class="btn go" data-a="roll" ${S.busy?'disabled':''}>주사위 굴리기</button>`;
+  else if(S.phase=='draw')b.innerHTML=`<button class="btn" data-a="rr" ${S.rr<1?'disabled':''}>리롤 ${S.rr}</button><button class="btn go" data-a="fight">전투 시작</button>`;
+  else b.innerHTML=`<button class="btn" data-a="spd">${S.speed==1?'2배속':'1배속'}</button>`;
+}
+
+async function roll(){
+  if(S.busy)return;S.busy=true;renderBar();
+  const die=$('#die');
+  for(let k=0;k<12;k++){die.innerHTML=face(1+rnd(6));die.style.transform=`rotate(${rnd(50)-25}deg)`;await wait(70)}
+  const v=1+rnd(6);S.die=v;die.innerHTML=face(v);die.style.transform='';die.classList.add('pop');
+  setMsg(`<b>${v}</b> 나왔다! 셔플 ${v}번 간다`);await wait(450);
+  const dk=$('#deck'),sc=$('#shc');
+  for(let k=1;k<=v;k++){sc.textContent=`셔플 ${k}/${v}`;dk.classList.remove('sh');void dk.offsetWidth;dk.classList.add('sh');await wait(380)}
+  S.deck=buildDeck(v);S.hand=[];
+  for(let k=0;k<10;k++)S.hand.push({k:draw1(),id:uid++});
+  S.rr=3;S.sel=-1;S.busy=false;
+  const sp=S.hand.filter(c=>!T[c.k]).length;
+  setPhase('draw');
+  setMsg(`카드 10장 뽑음 · 특수 카드 <b>${sp}장</b>. 카드를 누르고 판을 눌러서 설치해. 안 쓴 카드는 전투 때 버려져.`);
+}
+function info(u,s){
+  const t=T[u.k];
+  setMsg(`${s=='foe'?'적 ':''}<b>${t.n} ★${u.lv}</b> · ${t.d} · 체력 ${Math.max(0,Math.round(u.hp))}/${maxHp(u)} · ${t.role=='heal'?'회복':'공격'} ${atk(u)}`);
+}
+function emptySlot(i){
+  const row=i<5?0:1,col=i%5;
+  for(const r of [row,1-row]){
+    const c=[0,1,2,3,4].sort((a,b)=>Math.abs(a-col)-Math.abs(b-col)).find(c=>!S.me[r*5+c]);
+    if(c!=null)return r*5+c;
+  }
+  return -1;
+}
+function use(m){S.hand.splice(S.sel,1);S.sel=-1;render();setMsg(m||'')}
+function tapCell(s,i){
+  const u=S[s][i];
+  if(S.phase!='draw'||S.sel<0||s!='me'){if(u)info(u,s);return}
+  const k=S.hand[S.sel].k;
+  if(T[k]){if(u)return setMsg('빈 칸에만 설치할 수 있어');S.me[i]=mk(k);return use(`<b>${T[k].n}</b> 설치 완료. ${i<5?'앞줄':'뒷줄'}에 놨어.`)}
+  if(!u)return setMsg('기물이 있는 칸을 골라 줘');
+  if(k=='lv'){if(u.lv>=5)return setMsg('이미 최고 레벨이야');u.lv++;u.hp=maxHp(u);return use(`<b>${T[u.k].n}</b> ★${u.lv}로 레벨업!`)}
+  if(k=='cp'){const e=emptySlot(i);if(e<0)return setMsg('복사할 빈 칸이 없어');S.me[e]=mk(u.k,u.lv,u.b);return use(`<b>${T[u.k].n} ★${u.lv}</b> 복사 완료`)}
+  if(k=='bl'){S.me.forEach(x=>{if(x){x.b++;x.hp=maxHp(x)}});return use('아군 전체에 <b>축복</b>! 최대 체력이 올랐어.')}
+}
+function tapCard(i){
+  S.sel=S.sel==i?-1:i;render();
+  if(S.sel<0)return setMsg('');
+  const k=S.hand[i].k,t=T[k];
+  setMsg(t?`<b>${t.n}</b> (${RN[t.r]}) · ${t.d} · 체력 ${t.hp} · ${t.role=='heal'?'회복':'공격'} ${t.atk}. 빛나는 빈 칸을 눌러 설치.`:`<b>${SP[k].n}</b> · ${SP[k].d}. 빛나는 기물을 눌러 사용.`);
+}
+function reroll(){
+  if(S.sel<0)return setMsg('리롤할 카드를 먼저 골라 줘');
+  if(S.rr<1)return;
+  S.hand[S.sel]={k:draw1(),id:uid++};S.rr--;const i=S.sel;S.sel=-1;tapCard(i);
+}
+
+function fight(){
+  if(!S.me.some(x=>x))return setMsg('기물을 하나 이상 설치해 줘');
+  S.hand=[];S.sel=-1;S.time=0;
+  for(const s of ['me','foe'])S[s].forEach(u=>{if(u){u.hp=maxHp(u);u.t=T[u.k].cd*(.3+Math.random()*.7);u.fl=u.lg=null}});
+  setPhase('battle');setMsg('앞줄이 뒷줄을 지켜. 근접 기물은 앞줄에서만 싸울 수 있어.');
+  clearInterval(S.iv);
+  S.iv=setInterval(()=>{for(let k=0;k<S.speed&&S.phase=='battle';k++){step(.1);checkEnd()}renderBoard()},100);
+}
+function ctr(s,i){
+  const el=$(`[data-s="${s}"][data-i="${i}"]`),w=$('#bw').getBoundingClientRect();
+  if(!el)return [0,0];const r=el.getBoundingClientRect();
+  return [r.left-w.left+r.width/2,r.top-w.top+r.height/2];
+}
+function addFx(cls,x,y,txt,ms){
+  const e=document.createElement('div');e.className=cls;e.style.left=x+'px';e.style.top=y+'px';
+  if(txt)e.textContent=txt;$('#fx').appendChild(e);setTimeout(()=>e.remove(),ms);return e;
+}
+function proj(a,b,col){
+  const e=addFx('pj',a[0],a[1],'',400);e.style.color=col;
+  const d=220/S.speed;e.style.transition=`transform ${d}ms linear`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.transform=`translate(${b[0]-a[0]}px,${b[1]-a[1]}px)`}));
+}
+function target(B,col){
+  let idx=[0,1,2,3,4].filter(i=>B[i]);
+  if(!idx.length)idx=[5,6,7,8,9].filter(i=>B[i]);
+  if(!idx.length)return -1;
+  idx.sort((a,b)=>Math.abs(a%5-col)-Math.abs(b%5-col)||Math.random()-.5);
+  return idx[0];
+}
+function dmg(s,i,o,j,d,kind){
+  const v=S[o][j];if(!v)return;
+  const a=ctr(s,i),b=ctr(o,j);
+  v.hp-=d;v.fl=S.time;
+  if(kind=='melee'){const u=S[s][i];if(u)u.lg=S.time}
+  else proj(a,b,kind);
+  setTimeout(()=>addFx('fn d',b[0],b[1],'-'+d,800),kind=='melee'?0:200/S.speed);
+  if(v.hp<=0){S[o][j]=null;setTimeout(()=>addFx('pf',b[0],b[1],'',450),150)}
+}
+function act(s,o,u,i){
+  const t=T[u.k],A=S[s],B=S[o],col=i%5;
+  if(t.role=='heal'){
+    let best=-1,br=.95;
+    A.forEach((a,j)=>{if(a){const r=a.hp/maxHp(a);if(r<br){br=r;best=j}}});
+    if(best>=0){const a=A[best],h=atk(u);a.hp=Math.min(maxHp(a),a.hp+h);const p=ctr(s,best);addFx('fn h',p[0],p[1],'+'+h,800);return}
+    const j=target(B,col);if(j>=0)dmg(s,i,o,j,Math.round(atk(u)*.5),'#fff3b0');return;
+  }
+  if(t.role=='melee'&&i>=5){
+    const f=[0,1,2,3,4].sort((a,b)=>Math.abs(a-col)-Math.abs(b-col)).find(c=>!A[c]);
+    if(f!=null){A[f]=u;A[i]=null}
+    return;
+  }
+  const j=target(B,col);if(j<0)return;
+  if(t.role=='melee')return dmg(s,i,o,j,atk(u),'melee');
+  const pc=u.k=='dragon'?'#ff8a2a':u.k=='mage'?'#b98cff':'#ffe08a';
+  dmg(s,i,o,j,atk(u),pc);
+  if(t.splash)for(const n of [j-1,j+1])if(Math.floor(n/5)==Math.floor(j/5)&&B[n])dmg(s,i,o,n,Math.round(atk(u)*.5),pc);
+}
+function step(dt){
+  S.time+=dt;
+  for(const s of ['me','foe']){
+    const o=s=='me'?'foe':'me';
+    for(let i=0;i<10;i++){
+      const u=S[s][i];if(!u||u.hp<=0||u.done==S.time)continue;
+      u.done=S.time;u.t-=dt;if(u.t>0)continue;
+      u.t=T[u.k].cd;act(s,o,u,i);
+    }
+  }
+}
+const ratio=A=>A.reduce((t,u)=>t+(u?u.hp/maxHp(u):0),0);
+function checkEnd(){
+  const a=S.me.some(x=>x),b=S.foe.some(x=>x);
+  let r=null;
+  if(!b)r='win';else if(!a)r='lose';else if(S.time>=60)r=ratio(S.me)>ratio(S.foe)?'win':'lose';
+  if(!r)return;
+  S.phase='end';clearInterval(S.iv);setTimeout(()=>result(r),700);
+}
+function show(h,p,btn,act){$('#pn').innerHTML=`<h2>${h}</h2><p>${p}</p><button class="btn" data-a="${act}">${btn}</button>`;$('#ov').hidden=false}
+function result(r){
+  renderBoard();
+  if(r=='win'){
+    S.stage++;
+    if(S.stage>10)return show('전부 클리어!','스테이지 10까지 다 깼어. 네 기물 군단이 최강이야.','처음부터 다시','new');
+    S.foe=genFoe(S.stage);
+    return show('승리!',`살아남은 기물은 다음 라운드에도 그대로 남아. 다음은 스테이지 ${S.stage}.`,'다음 라운드','next');
+  }
+  const n=S.foe.filter(x=>x).length,d=2+n*2;
+  S.hp=Math.max(0,S.hp-d);
+  if(S.hp<=0)return show('패배…','체력이 다 떨어졌어. 앞줄을 더 단단하게 세워 보자.','다시 하기','new');
+  S.foe=genFoe(S.stage);
+  show('졌다',`남은 적 ${n}마리 때문에 체력 -${d}. 같은 스테이지 다시 도전.`,'다음 라운드','next');
+}
+
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-a]'),c=e.target.closest('[data-c]'),x=e.target.closest('.cell');
+  if(a){
+    const k=a.dataset.a;
+    if(k=='roll')roll();
+    else if(k=='rr')reroll();
+    else if(k=='fight')fight();
+    else if(k=='spd'){S.speed=S.speed==1?2:1;renderBar()}
+    else if(k=='new'){$('#ov').hidden=true;newGame()}
+    else if(k=='next'){$('#ov').hidden=true;S.me.forEach(u=>{if(u)u.hp=maxHp(u)});S.time=0;setPhase('roll');setMsg('다음 라운드. <b>주사위를 굴려</b> 카드를 새로 뽑자.')}
+  }else if(c)tapCard(+c.dataset.c);
+  else if(x)tapCell(x.dataset.s,+x.dataset.i);
+});
+
+newGame();
+show('주사위 기물전','주사위를 굴린 숫자만큼 셔플하고, 셔플할 때마다 특수 카드가 덱에 1장씩 섞여. 카드 10장을 뽑아 기물은 아래쪽 내 판에 설치하고, 레벨업·복사·축복 카드는 기물에 써. 마음에 안 드는 카드는 라운드마다 3번까지 리롤. 전투는 자동이고, 앞줄이 뒷줄을 지켜 줘.','시작','new');
+}
+</script>
+</body>
+</html>
