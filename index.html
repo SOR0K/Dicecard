@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f2a1e">
 <meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
 <title>DICECARD</title>
 <meta name="claude:search" content="폰과 태블릿용 트럼프 카드 게임. 도트 그림 몬스터 AI 3명과 둘러앉아 앞사람보다 높은 카드를 내며 손패를 먼저 터는 게임. 7은 건너뛰기, 포카드는 혁명, K는 카드 뺏기, 조커는 만능. 판이 끝나면 코인으로 룰 카드를 사서 나만의 반칙 규칙을 모으고 8스테이지와 보스를 버틴다. 대통령 게임과 발라트로를 섞은 느낌.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,6 +51,7 @@ img.px{image-rendering:pixelated}
   <div class="pill">스테이지 <b id="tSt"></b></div>
   <div class="pill lv">목숨 <b id="tLv"></b></div>
   <div class="pill cn">🪙 <b id="tCn"></b></div>
+  <div class="pill rv hide" id="tRev">🔄 혁명 중 · 낮은 숫자가 셈</div>
   <div id="rules"></div>
   <button class="pill" id="helpBtn">❔ 규칙</button>
   <button class="pill" id="sndBtn" aria-label="소리">🔊</button>
@@ -202,6 +204,12 @@ img.px{image-rendering:pixelated}
 .rcard{border-radius:18px;background:linear-gradient(#2a2058,#16123a)}
 .ava img{filter:drop-shadow(0 6px 0 #0008) drop-shadow(0 0 10px #e9c46a33)}
 .seat .bub{border-radius:999px}
+.pc{background:none!important;box-shadow:0 4px 10px #000a!important;border-radius:calc(var(--cw)*.13)}
+.pc img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+#hand .pc.sel{box-shadow:0 0 0 3px var(--gold),0 8px 18px #000c!important}
+.seat .bk i{background:var(--back) center/100% 100%!important;box-shadow:0 2px 4px #000a!important;border-radius:5px}
+#table.rev::before{background:radial-gradient(ellipse at 50% 40%,#5a2a8a 0%,#45206e 45%,#2e1350 80%,#200c3a 100%)}
+.pill.rv{background:#5a1a3a;box-shadow:inset 0 0 0 1px #ff8aa8;color:#ffd0dc;font-weight:900;animation:revp 1s infinite alternate}
 </style>
 <div id="rot"><div>📱↻<br>가로로 돌려서 플레이해줘!</div></div>
 
@@ -356,11 +364,40 @@ const face=r=>FACE[r]||String(r);
 // r: 3..15 (3 가장 약함, 2 가장 셈). 조커 r=0
 let CID=1;
 function newDeck(extraJ=0){const d=[];for(const s of SUITS)for(let r=3;r<=15;r++)d.push({r,s,id:CID++});for(let i=0;i<2+extraJ;i++)d.push({r:0,s:"J",id:CID++,j:1});return shuffle(d)}
+/* 카드 그림은 캔버스로 그려서 이미지로 씀 (폰 다크 모드가 색을 못 바꾸게) */
+const CIMG={};
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function suit(g,s,x,y,z,col){g.save();g.translate(x,y);g.scale(z/100,z/100);g.fillStyle=col;g.beginPath();
+  if(s==="◆"){g.moveTo(0,-50);g.lineTo(38,0);g.lineTo(0,50);g.lineTo(-38,0);g.closePath();g.fill()}
+  else if(s==="♥"){g.moveTo(0,42);g.bezierCurveTo(-60,0,-50,-48,-24,-48);g.bezierCurveTo(-8,-48,0,-34,0,-24);g.bezierCurveTo(0,-34,8,-48,24,-48);g.bezierCurveTo(50,-48,60,0,0,42);g.fill()}
+  else if(s==="♠"){g.moveTo(0,-48);g.bezierCurveTo(-60,-4,-50,36,-22,36);g.bezierCurveTo(-10,36,-4,28,-2,22);g.lineTo(-14,50);g.lineTo(14,50);g.lineTo(2,22);g.bezierCurveTo(4,28,10,36,22,36);g.bezierCurveTo(50,36,60,-4,0,-48);g.fill()}
+  else{g.arc(0,-22,22,0,Math.PI*2);g.fill();g.beginPath();g.arc(-24,10,22,0,Math.PI*2);g.fill();g.beginPath();g.arc(24,10,22,0,Math.PI*2);g.fill();g.beginPath();g.moveTo(-4,8);g.lineTo(-14,50);g.lineTo(14,50);g.lineTo(4,8);g.fill()}
+  g.restore()}
+function cardImg(c){
+  const key=c.j?"J":c.r+c.s;if(CIMG[key])return CIMG[key];
+  const W=140,H=200,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+  rr(g,1,1,W-2,H-2,18);
+  if(c.j){const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,"#ffe36b");gr.addColorStop(.5,"#ff7ab6");gr.addColorStop(1,"#7ac8ff");g.fillStyle=gr;g.fill();
+    g.strokeStyle="#ffffffcc";g.lineWidth=4;rr(g,8,8,W-16,H-16,13);g.stroke();
+    g.fillStyle="#2a1040";g.font="900 30px 'Noto Sans KR',sans-serif";g.textAlign="center";g.fillText("★",28,40);
+    g.save();g.translate(W/2+6,H/2);g.rotate(Math.PI/2);g.font="400 34px 'Black Han Sans','Noto Sans KR',sans-serif";g.fillText("JOKER",0,12);g.restore()}
+  else{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#fffaf0");gr.addColorStop(1,"#efe2c4");g.fillStyle=gr;g.fill();
+    g.strokeStyle="#d9b25a";g.lineWidth=3;rr(g,7,7,W-14,H-14,13);g.stroke();
+    const col=RED(c.s)?"#c4283a":"#1d1d24";g.fillStyle=col;g.textAlign="center";
+    g.font="400 48px 'Black Han Sans','Noto Sans KR',sans-serif";g.fillText(face(c.r),34,56);
+    suit(g,c.s,34,82,28,col);suit(g,c.s,W-44,H-(c.r===7||c.r===13?62:44),58,col);
+    if(c.r===7||c.r===13){g.save();rr(g,1,1,W-2,H-2,18);g.clip();g.fillStyle=c.r===7?"#2a6ad0":"#c9302a";g.fillRect(0,H-32,W,32);
+      g.fillStyle="#fff";g.font="900 20px 'Noto Sans KR',sans-serif";g.fillText(c.r===7?"건너뛰기":"뺏기",W/2,H-10);g.restore()}}
+  return CIMG[key]=cv.toDataURL();
+}
+let BACK="";
+function backImg(){const W=70,H=100,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+  rr(g,1,1,W-2,H-2,9);const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#26348a");gr.addColorStop(1,"#141c52");g.fillStyle=gr;g.fill();
+  g.save();g.clip();g.fillStyle="#e9c46a";for(let y=6;y<H;y+=9)for(let x=(y/9|0)%2?6:10.5;x<W;x+=9){g.beginPath();g.arc(x,y,1.6,0,Math.PI*2);g.fill()}g.restore();
+  g.strokeStyle="#e9c46a";g.lineWidth=3;rr(g,2,2,W-4,H-4,8);g.stroke();return cv.toDataURL()}
 function cardEl(c){
-  const el=document.createElement("div");el.dataset.id=c.id;
-  if(c.j){el.className="pc jk";el.innerHTML=`<span class="js">★</span><span class="jt">JOKER</span>`;return el}
-  el.className="pc"+(RED(c.s)?" rd":"")+(c.r===7?" sp7":c.r===13?" spK":"");
-  el.innerHTML=`<span class="co"><b>${face(c.r)}</b><i>${c.s}</i></span><span class="ce">${c.s}</span>`+(c.r===7?`<span class="tg">건너뛰기</span>`:c.r===13?`<span class="tg">뺏기</span>`:"");
+  const el=document.createElement("div");el.dataset.id=c.id;el.className="pc";
+  el.innerHTML=`<img src="${cardImg(c)}" alt="${c.j?"조커":face(c.r)+c.s}" draggable="false">`;
   return el;
 }
 
@@ -428,7 +465,7 @@ let META={runs:0,wins:0,best:0};try{const m=JSON.parse(localStorage.getItem("dc2
 const saveMeta=()=>{try{localStorage.setItem("dc2_meta",JSON.stringify(META))}catch(e){}};
 const saveRun=()=>{try{RUN?localStorage.setItem("dc2_run",JSON.stringify(RUN)):localStorage.removeItem("dc2_run")}catch(e){}};
 const has=k=>RUN&&RUN.rules.includes(k);
-function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("hide",s.id!==id);$("#top").classList.toggle("hide",id==="title"||!RUN);if(RUN)topbar()}
+function show(id){if($("#tRev")&&id!=="table")$("#tRev").classList.add("hide");for(const s of document.querySelectorAll(".screen"))s.classList.toggle("hide",s.id!==id);$("#top").classList.toggle("hide",id==="title"||!RUN);if(RUN)topbar()}
 function topbar(){$("#tSt").textContent=`${Math.min(RUN.stage,STAGES)}/${STAGES}`;$("#tLv").textContent="♥".repeat(RUN.lives)+"♡".repeat(Math.max(0,3-RUN.lives));$("#tCn").textContent=RUN.coins;
   $("#rules").innerHTML=RUN.rules.map(k=>`<button class="rc" data-k="${k}"><img src="${ICO[RULES[k].ic]}" alt="">${RULES[k].n}</button>`).join("");
   for(const b of $("#rules").children)b.onclick=()=>msg(RULES[b.dataset.k].n,RULES[b.dataset.k].d)}
@@ -586,7 +623,7 @@ function render(){
   // 판
   const pile=$("#pile");pile.innerHTML="";if(G.cur)for(const c of G.cur.cards)pile.appendChild(cardEl(c));
   $("#pileLab").textContent=G.cur?`${G.P[G.curBy].n}: ${TN[G.cur.type]} → 같은 개수로 더 센 걸 내기`:(G.turn===0?"내가 새로 시작! 아무 조합이나 내기":"새로 시작할 차례");
-  $("#rev").classList.toggle("hide",!G.rev);$("#log").textContent=G.log;
+  $("#rev").classList.add("hide");$("#tRev").classList.toggle("hide",!G.rev);$("#table").classList.toggle("rev",G.rev);$("#log").textContent=G.log;
   // 손패
   const H=$("#hand");H.innerHTML="";
   for(const c of G.P[0].hand){const el=cardEl(c);if(G.sel.has(c.id))el.classList.add("sel");el.onclick=()=>{if(G.turn!==0||G.busy)return;G.sel.has(c.id)?G.sel.delete(c.id):G.sel.add(c.id);SFX.sel();render()};H.appendChild(el)}
@@ -669,7 +706,9 @@ function openTitle(){show("title");closeOv();const t=$("#tiCards");t.innerHTML="
   $("#tiStat").textContent=META.runs?`도전 ${META.runs}번 · 클리어 ${META.wins}번 · 최고 ${META.best}스테이지`:"처음이면 '규칙 보기'부터 눌러봐!"}
 $("#newBtn").onclick=()=>{ac();if(localStorage.getItem("dc2_run")){const b=openOv(`<h2>새 게임?</h2><p>진행 중인 게임이 사라져</p><div class="row"><button class="btn gold" id="y">새로 시작</button><button class="btn" id="n">취소</button></div>`);b.querySelector("#y").onclick=()=>{closeOv();newRun()};b.querySelector("#n").onclick=closeOv}else newRun()};
 $("#contBtn").onclick=()=>{ac();try{RUN=JSON.parse(localStorage.getItem("dc2_run"))}catch(e){RUN=null}if(RUN)startRound()};
+BACK=backImg();document.documentElement.style.setProperty("--back",`url(${BACK})`);
 openTitle();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const k in CIMG)delete CIMG[k];if(G&&!$("#table").classList.contains("hide"))render();else if(!$("#title").classList.contains("hide"))openTitle()});
 
 /* ───────── 테스트용 ───────── */
 window.__dc={
