@@ -28,6 +28,8 @@ img.px{image-rendering:pixelated}
 #rot{position:fixed;inset:0;z-index:99;background:#08140e;display:none;place-items:center;text-align:center;font-size:18px;padding:24px}
 @media (orientation:portrait) and (max-width:900px){#rot{display:grid}}
 </style>
+
+
 </head>
 <body>
 
@@ -169,6 +171,38 @@ img.px{image-rendering:pixelated}
 <div id="ov" class="hide"></div>
 </main>
 </div>
+<style id="casino">
+/* ── 카지노 테마 ── */
+:root{--gold:#e9c46a;--line:#e9c46a55;--panel:#0e1226ee}
+#app{background:radial-gradient(ellipse at 50% 38%,#1c2350 0%,#0d1130 45%,#05060f 100%)}
+#top{background:#05060fcc;border-bottom:0;box-shadow:0 1px 0 #e9c46a33}
+.pill,.rc{border-radius:999px}
+.pill{background:#121735;box-shadow:inset 0 0 0 1px #e9c46a44}
+
+#table::before{content:"";position:absolute;left:4%;right:4%;top:3%;bottom:calc(var(--handH,150px) - 30px);border-radius:50%;
+  background:radial-gradient(ellipse at 50% 40%,#8a1f3c 0%,#6a1630 45%,#470d20 80%,#330816 100%);
+  box-shadow:0 0 0 4px #e9c46a,0 0 0 7px #8a6a2a,0 0 0 20px #3a2216,0 0 0 22px #1a0e08,0 30px 70px #000c,inset 0 0 60px #000a;z-index:0}
+#table::after{content:"";position:absolute;left:calc(4% + 26px);right:calc(4% + 26px);top:calc(3% + 22px);bottom:calc(var(--handH,150px) - 8px);border-radius:50%;border:1.5px dashed #e9c46a55;z-index:0;pointer-events:none}
+#table>*{position:relative;z-index:1}
+#ban{position:absolute!important;z-index:9}#toast{position:absolute!important;z-index:9}
+#mid{border-radius:50%}
+#pileLab,.seat .nm,#rev{border-radius:999px}
+#pileLab{background:#05060fb3;box-shadow:inset 0 0 0 1px #e9c46a55}
+.seat .nm{background:#05060fcc;box-shadow:inset 0 0 0 1px #e9c46a44}
+.seat.turn .nm{background:var(--gold);color:#2a1800}
+.seat .bk i{border-radius:6px;background:radial-gradient(circle at 50% 50%,#e9c46a 0 2px,transparent 3px) 0 0/8px 8px,linear-gradient(#1d2a6a,#121a48);box-shadow:inset 0 0 0 2px #e9c46a,0 2px 4px #000a}
+.pc{border-radius:calc(var(--cw)*.14);background:linear-gradient(#fffaf0,#f1e6cc);box-shadow:0 4px 10px #000a,inset 0 0 0 2px #fff,inset 0 0 0 calc(var(--cw)*.05) #e9c46a66}
+.pc.rd{color:#c4283a}
+.pc .ce{opacity:.9}
+.pc .tg{border-radius:0 0 8px 8px}
+#hand .pc.sel{transform:translateY(-18px);box-shadow:0 0 0 3px var(--gold),0 8px 18px #000c}
+.btn{border-radius:999px;background:linear-gradient(#2a3266,#171d44);box-shadow:inset 0 0 0 2px #e9c46a66,0 4px 0 #0009}
+.btn.gold{background:linear-gradient(#ffe39a,#d9a43a);box-shadow:inset 0 0 0 2px #fff7,0 4px 0 #6b4a10}
+.box{border-radius:24px;background:#0e1226f2;box-shadow:inset 0 0 0 2px #e9c46a66,0 20px 60px #000}
+.rcard{border-radius:18px;background:linear-gradient(#2a2058,#16123a)}
+.ava img{filter:drop-shadow(0 6px 0 #0008) drop-shadow(0 0 10px #e9c46a33)}
+.seat .bub{border-radius:999px}
+</style>
 <div id="rot"><div>📱↻<br>가로로 돌려서 플레이해줘!</div></div>
 
 <script>
@@ -559,8 +593,10 @@ function render(){
   const mine=G.turn===0&&!G.busy&&!G.over;const cb=mine&&G.sel.size?myCombo():null;
   $("#playBtn").disabled=!mine||!cb;$("#passBtn").disabled=!mine||!G.cur;$("#hintBtn").disabled=!mine;
   $("#playBtn").textContent=cb?`내기 · ${TN[cb.type]}`:"내기";
-  highlightTurn();topbar();
+  highlightTurn();topbar();fitOval();
 }
+function fitOval(){const t=$("#table"),m=$("#me");if(t&&m)t.style.setProperty("--handH",m.offsetHeight+"px")}
+addEventListener("resize",()=>{if(G)fitOval()});
 function highlightTurn(){for(let i=0;i<4;i++)seatEl(i).classList.toggle("turn",G.turn===i&&!G.over)}
 function bubble(i,t){if(SPEED===0)return;const b=seatEl(i).querySelector(".bub");if(!b)return;b.textContent=t;b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("on"),1300)}
 function banner(t){if(SPEED===0)return;const b=$("#ban");b.textContent=t;b.classList.remove("on");void b.offsetWidth;b.classList.add("on")}
