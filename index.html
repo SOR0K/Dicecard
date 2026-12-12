@@ -62,8 +62,8 @@ img.px{image-rendering:pixelated}
 #title{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px}
 #title h1{font:400 clamp(46px,9vw,92px)/1 "Black Han Sans";margin:0;color:var(--gold);text-shadow:0 4px 0 #6b4a10,0 0 40px #f3cf6b44;letter-spacing:.04em}
 #title p{margin:0;color:var(--dim)}
-#tiCards{display:flex;justify-content:center;height:clamp(90px,24vh,170px);--cw:clamp(62px,9vw,100px)}
-#tiCards .pc{margin:0 -12px;transform-origin:50% 130%}
+#tiCards{display:flex;justify-content:center;align-items:flex-end;--cw:clamp(56px,min(9vw,15vh),130px);height:calc(var(--cw)*1.43 + var(--cw)*.35);margin-bottom:calc(var(--cw)*.08)}
+#tiCards .pc{margin:0 calc(var(--cw)*-.16);transform-origin:50% 160%}
 #title .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #title small{color:var(--dim)}
 </style>
@@ -701,7 +701,7 @@ $("#helpBtn").onclick=howTo;$("#howBtn").onclick=howTo;
 $("#sndBtn").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem("dc_mute",MUTE?"1":"0")}catch(e){}$("#sndBtn").textContent=MUTE?"🔇":"🔊"};$("#sndBtn").textContent=MUTE?"🔇":"🔊";
 
 function openTitle(){show("title");closeOv();const t=$("#tiCards");t.innerHTML="";
-  [{r:7,s:"♥"},{r:13,s:"♠"},{j:1,r:0},{r:15,s:"◆"},{r:14,s:"♣"}].forEach((c,i)=>{const el=cardEl({...c,id:0});el.style.transform=`rotate(${(i-2)*9}deg) translateY(${Math.abs(i-2)*8}px)`;t.appendChild(el)});
+  [{r:7,s:"♥"},{r:13,s:"♠"},{j:1,r:0},{r:15,s:"◆"},{r:14,s:"♣"}].forEach((c,i)=>{const el=cardEl({...c,id:0});el.style.transform=`rotate(${(i-2)*10}deg)`;t.appendChild(el)});
   $("#contBtn").classList.toggle("hide",!localStorage.getItem("dc2_run"));
   $("#tiStat").textContent=META.runs?`도전 ${META.runs}번 · 클리어 ${META.wins}번 · 최고 ${META.best}스테이지`:"처음이면 '규칙 보기'부터 눌러봐!"}
 $("#newBtn").onclick=()=>{ac();if(localStorage.getItem("dc2_run")){const b=openOv(`<h2>새 게임?</h2><p>진행 중인 게임이 사라져</p><div class="row"><button class="btn gold" id="y">새로 시작</button><button class="btn" id="n">취소</button></div>`);b.querySelector("#y").onclick=()=>{closeOv();newRun()};b.querySelector("#n").onclick=closeOv}else newRun()};
