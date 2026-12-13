@@ -251,6 +251,7 @@ img.px{image-rendering:pixelated}
 @media (max-height:500px){.hwd{font-size:12px;line-height:1.45}.hwc{padding:6px 10px}.hwg{gap:6px;margin:6px auto 8px}.hwt{font-size:13.5px;margin-bottom:2px}}
 
 /* 설정 */
+.ver{margin-top:10px;font-size:11px;color:var(--dim);opacity:.8}
 .setList{display:flex;flex-direction:column;gap:8px;margin:10px auto 14px;width:min(300px,80vw)}
 .setRow{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:14px;background:#ffffff0f;box-shadow:inset 0 0 0 1px #e9c46a44;font-weight:900;font-size:15px;text-align:left}
 .setRow span{font-size:20px;width:26px;text-align:center}.setRow:active{background:#e9c46a33}
@@ -326,6 +327,7 @@ img.px{image-rendering:pixelated}
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const VER="2026.12.13 23:23";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -960,7 +962,7 @@ function hist(e){if(!G)return;(G.hist=G.hist||[]).push(e);if(G.hist.length>40)G.
 const cn=c=>c.act?ACT[c.act].n:c.j?"조커":face(c.r)+c.s;
 const pn=i=>G.P[i].me?"<b class=me>나</b>":G.P[i].n;
 function openSet(){const row=(id,ic,t)=>`<button class="setRow" id="${id}"><span>${ic}</span>${t}</button>`;
-  const b=openOv(`<h2>설정</h2><div class="setList">${row("sRule","📖","규칙 보기")}${row("sSnd",MUTE?"🔇":"🔊","소리 "+(MUTE?"꺼짐":"켜짐"))}${row("sSpd",SPEEDS[SPD][1].split(" ")[0],"게임 속도: "+SPEEDS[SPD][1].split(" ")[1])}${canFS&&!IS_APP?row("sFs","⛶",fsEl()?"창 모드로":"전체화면"):""}</div><button class="btn gold" id="sClose">닫기</button>`);
+  const b=openOv(`<h2>설정</h2><div class="setList">${row("sRule","📖","규칙 보기")}${row("sSnd",MUTE?"🔇":"🔊","소리 "+(MUTE?"꺼짐":"켜짐"))}${row("sSpd",SPEEDS[SPD][1].split(" ")[0],"게임 속도: "+SPEEDS[SPD][1].split(" ")[1])}${canFS&&!IS_APP?row("sFs","⛶",fsEl()?"창 모드로":"전체화면"):""}</div><button class="btn gold" id="sClose">닫기</button><div class="ver">버전 ${VER}${IS_APP?" · 앱":" · 웹"}</div>`);
   b.querySelector("#sRule").onclick=howTo;b.querySelector("#sClose").onclick=closeOv;
   b.querySelector("#sSpd").onclick=()=>{const ks=Object.keys(SPEEDS);SPD=ks[(ks.indexOf(SPD)+1)%ks.length];try{localStorage.setItem("dc_spd",SPD)}catch(e){}if(!(G&&G.watch))SPEED=SPEEDS[SPD][0];else G.prevSpeed=SPEEDS[SPD][0];openSet()};
   b.querySelector("#sSnd").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem("dc_mute",MUTE?"1":"0")}catch(e){}openSet()};
