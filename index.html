@@ -395,7 +395,7 @@ img.px{image-rendering:pixelated}
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const VER="2026.12.14 02:27";
+const VER="2026.12.14 02:34";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -572,7 +572,7 @@ const face=r=>FACE[r]||String(r);
 // r: 3..15 (3 가장 약함, 2 가장 셈). 조커 r=0
 let CID=1;
 const ACT={bomb:{n:"폭탄",e:"💣",d:"약한 카드 2장\n떠넘기기",tg:1,col:["#ff7a3a","#c2410c"]},seal:{n:"봉인",e:"🚫",d:"상대 한 턴\n쉬게 하기",tg:1,col:["#64748b","#334155"]},sweep:{n:"판 쓸기",e:"🧹",d:"바닥 치우고\n내가 시작",tg:0,col:["#22c55e","#15803d"]},steal:{n:"강탈",e:"🕵️",d:"상대 패 보고\n1장 뺏기",tg:1,col:["#a855f7","#6b21a8"]},chaos:{n:"대혼란",e:"🌀",d:"모두의 카드를 섞어서\n다시 나눠주기",tg:0,col:["#f472b6","#7c3aed"]},mirror:{n:"반사",e:"🪞",d:"맥이기 당하면\n되돌려줌",tg:0,col:["#38bdf8","#0369a1"]}};
-function newDeck(){const d=[];for(const s of SUITS)for(let r=3;r<=15;r++)d.push({r,s,id:CID++});for(let i=0;i<2;i++)d.push({r:0,s:"J",id:CID++,j:1});for(const a in ACT)for(let i=0;i<(a==="mirror"||a==="chaos"?1:2);i++)d.push({r:-1,s:"",act:a,id:CID++});return shuffle(d)}
+function newDeck(){const d=[];for(const s of SUITS)for(let r=3;r<=15;r++)d.push({r,s,id:CID++});for(let i=0;i<2;i++)d.push({r:0,s:"J",id:CID++,j:1});for(const a in ACT)for(let i=0;i<(a==="chaos"?1:3);i++)d.push({r:-1,s:"",act:a,id:CID++});return shuffle(d)}
 /* 카드 그림은 캔버스로 그려서 이미지로 씀 (폰 다크 모드가 색을 못 바꾸게) — B+ 디자인, 3배 해상도 */
 const CIMG={},CS=3,CW=140,CH=200,FONT="'Noto Sans KR','Roboto','Helvetica Neue',Arial,sans-serif";
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -749,13 +749,13 @@ async function perfects(){
       await sleep(3200);closeOv()}
     p.hand=[];if(await checkOuts([i]))return true;if(G.turn===i)G.turn=nextIdx(i)}
   return false}
-// 공정 배분: 64장을 16장씩. 최강(2·A·조커 10장)은 2,2,3,3장으로 나누고 조커는 서로 다른 사람에게
+// 공정 배분: 70장 중 17장씩 (남는 2장은 아무도 모르게 빠짐). 최강(2·A·조커 10장)은 2,2,3,3장으로 나누고 조커는 서로 다른 사람에게
 function deal(P){
   const deck=newDeck(),top=deck.filter(c=>c.j||c.r>=14),rest=shuffle(deck.filter(c=>!(c.j||c.r>=14)));
   const quota=shuffle([2,2,3,3]),js=top.filter(c=>c.j),hi=shuffle(top.filter(c=>!c.j));
   const jSeats=shuffle([0,1,2,3]).slice(0,2);js.forEach((c,k)=>P[jSeats[k]].hand.push(c));
   for(let s=0;s<4;s++)while(P[s].hand.length<quota[s])P[s].hand.push(hi.pop());
-  for(let s=0;s<4;s++)while(P[s].hand.length<16)P[s].hand.push(rest.pop());
+  for(let s=0;s<4;s++)while(P[s].hand.length<17)P[s].hand.push(rest.pop());
 }
 function sortHand(h,rev){const k=c=>c.act?200+Object.keys(ACT).indexOf(c.act):c.j?99:(rev?18-c.r:c.r);h.sort((a,b)=>k(a)-k(b)||SUITS.indexOf(a.s)-SUITS.indexOf(b.s))}
 function weakest(h,rev){let w=null,wp=1e9;for(const c of h){if(c.j||c.act)continue;const p=rev?18-c.r:c.r;if(p<wp){wp=p;w=c}}return w}
@@ -1107,7 +1107,7 @@ function gameOver(won){
 function howTo(){
   const ch=(t,c)=>`<span class="hwk${c?" "+c:""}">${t}</span>`;
   const b=openOv(`<h2>게임 규칙</h2><div class="hwg">
-  <div class="hwc wide"><div class="hwt">🏆 목표</div><div class="hwd">손패 16장을 <b>제일 먼저</b> 다 털기!</div></div>
+  <div class="hwc wide"><div class="hwt">🏆 목표</div><div class="hwd">손패 17장을 <b>제일 먼저</b> 다 털기!</div></div>
   <div class="hwc"><div class="hwt">🃏 내는 법</div><div class="hwd">앞사람과 <b>같은 모양</b>으로 <b>더 센 숫자</b><br><span class="hwx">싱글 · 페어 · 트리플 · 스트레이트</span><br>못 내면 <b>패스</b><br>⚔️ <b>역공</b>: 1장 더 많이 + 더 센 숫자 <span class="hwx">(8→99, 88→999)</span></div></div>
   <div class="hwc"><div class="hwt">💪 센 순서</div><div class="hwd hwrow">${["3","4","…","10","J","Q","K","A"].map(x=>ch(x)).join("")}${ch("2","top")}</div><div class="hwd">조커 = 아무 숫자 · <b>1장만 내면 최강</b></div></div>
   <div class="hwc"><div class="hwt">✨ 특수 숫자</div><div class="hwd">${ch("7")} 다음 사람 건너뛰기<br>${ch("K")} 1장 뺏고 약한 카드 1장 주기<br>${ch("4장")} 포카드 = 무조건 이김 + <b>혁명</b><br>✨ <b>퍼펙트</b>: 3~2 다 있으면 바로 1등</div></div>
