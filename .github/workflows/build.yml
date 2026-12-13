@@ -1,0 +1,105 @@
+name: 앱 만들기 (안드로이드 apk)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: app-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: 웹 게임을 앱 껍데기(Capacitor)에 넣기
+        run: |
+          mkdir -p app/www
+          cp index.html app/www/
+          cd app
+          npm init -y > /dev/null
+          npm i --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          cat > capacitor.config.json <<'EOF'
+          {"appId":"com.soroma.dicecard","appName":"DICECARD","webDir":"www","android":{"backgroundColor":"#05060f"}}
+          EOF
+          npx cap add android
+          npx cap sync android
+
+      - name: 가로 고정 · 전체화면
+        run: |
+          cd app/android/app/src/main
+          # 가로 화면으로 고정
+          sed -i 's/<activity /<activity android:screenOrientation="sensorLandscape" /' AndroidManifest.xml
+          # 상태바 숨기기
+          sed -i 's#<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">#&\n        <item name="android:windowFullscreen">true</item>#' res/values/styles.xml
+          grep -n "screenOrientation" AndroidManifest.xml || echo "가로 고정 못 넣음"
+          grep -n "windowFullscreen" res/values/styles.xml || echo "전체화면 못 넣음"
+
+      - name: 버전 번호 · 서명 키
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          cd app/android/app
+          if [ -n "$KS_B64" ]; then
+            # 늘 같은 서명 키 → 새 apk가 기존 앱 위에 덮어 깔림
+            echo "$KS_B64" | base64 -d > release.keystore
+            echo "KS_PASS=$KS_PASS" >> $GITHUB_ENV
+          else
+            # 키가 아직 없으면 임시 키 (업데이트 때 지우고 다시 깔아야 함)
+            keytool -genkeypair -keyalg RSA -alias dicecard -keypass tempkey123 -storepass tempkey123 -keystore release.keystore -storetype pkcs12 -dname "CN=Temp" -validity 9999
+            echo "KS_PASS=tempkey123" >> $GITHUB_ENV
+          fi
+          # 빌드마다 버전 번호를 올려야 덮어 설치가 됨
+          sed -i "s/versionCode [0-9]*/versionCode $((100 + GITHUB_RUN_NUMBER))/" build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"1.0.$GITHUB_RUN_NUMBER\"/" build.gradle
+          cat >> build.gradle <<'EOF'
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file('release.keystore')
+                      storePassword System.getenv('KS_PASS')
+                      keyAlias 'dicecard'
+                      keyPassword System.getenv('KS_PASS')
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+          EOF
+          grep -n "versionCode\|versionName" build.gradle || true
+
+      - name: apk 만들기
+        run: |
+          cd app/android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon -q
+          mkdir -p ../../build
+          cp app/build/outputs/apk/release/app-release.apk ../../build/DICECARD.apk
+          ls -la ../../build
+
+      - name: 다운로드 페이지에 올리기
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # 지우지 않고 덮어씀 → 빌드 중에도 다운로드 링크가 안 끊김
+          if gh release view app-latest >/dev/null 2>&1; then
+            gh release upload app-latest build/DICECARD.apk --clobber
+            gh release edit app-latest --title "DICECARD 최신 버전 (${GITHUB_SHA::7})" --latest
+          else
+            gh release create app-latest build/DICECARD.apk --title "DICECARD 최신 버전 (${GITHUB_SHA::7})" --notes "main 가지에 올라온 최신 코드로 자동으로 만든 안드로이드 앱이야. DICECARD.apk를 받아서 설치해." --latest
+          fi
