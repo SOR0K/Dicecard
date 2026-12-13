@@ -94,8 +94,10 @@ img.px{image-rendering:pixelated}
 .seat.out .ava,.seat.out .bk{opacity:.35}
 #mid{grid-column:2;grid-row:2;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:50%;--cw:clamp(34px,min(7.6vw,10.5vh),84px)}
 #pile{display:flex;justify-content:center;min-height:calc(var(--cw)*1.4)}
-#pile .pc{margin:0 calc(var(--cw)*-.12);animation:drop .25s}
-@keyframes drop{from{transform:translateY(-30px) scale(1.2);opacity:0}}
+#pile .pc{margin:0 calc(var(--cw)*-.12);transform:rotate(var(--rot,0deg))}
+#pile .pc.fly{animation:fly .32s cubic-bezier(.2,.8,.3,1) backwards}
+@keyframes fly{from{transform:translate(var(--fx,0),var(--fy,0)) rotate(var(--rot,0deg)) scale(.75);opacity:0}}
+#pile.old .pc{opacity:.0}
 #pileLab{font-weight:900;padding:2px 12px;border-radius:999px;background:#06120cbb;min-height:24px}
 #rev{position:absolute;top:2px;font:400 18px "Black Han Sans";color:#ff8aa8;text-shadow:0 0 12px #ff3a6a;padding:2px 12px;border-radius:999px;background:#2a0a14cc;animation:revp 1s infinite alternate}
 @keyframes revp{to{transform:scale(1.08)}}
@@ -125,7 +127,7 @@ img.px{image-rendering:pixelated}
   <div id="me">
     <div id="mySeat" class="seat"></div>
     <div id="hand"></div>
-    <div id="acts"><button class="btn gold" id="playBtn">내기</button><button class="btn" id="passBtn">패스</button><button class="btn sm" id="hintBtn">💡 힌트</button></div>
+    <div id="acts"><button class="btn gold" id="playBtn">내기</button><button class="btn" id="passBtn">패스</button><button class="btn sm" id="hintBtn">💡 힌트</button><button class="btn gold hide" id="skipBtn">⏩ 결과 바로 보기</button></div>
   </div>
   <div id="ban"></div><div id="toast"></div>
 </section>
@@ -527,7 +529,8 @@ async function step(){
 // 손패가 다 떨어진 사람 처리. 판이 끝나면 true
 async function checkOuts(order){
   for(const i of order){const p=G.P[i];if(p.out||p.hand.length)continue;G.place++;p.out=G.place;SFX.out();bubble(i,`${G.place}등!`);render();await sleep(400);
-    if(p.me||G.P.slice(1).every(q=>q.out)){endRound();return true}}
+    if(G.P.slice(1).every(q=>q.out)){endRound();return true}
+    if(p.me&&active().length>1){G.watch=true;G.prevSpeed=SPEED;if(SPEED)SPEED=Math.min(SPEED,.5);banner(`${p.out}등!`);toast("다 털었다! 나머지 순위가 정해질 때까지 구경하자",2400);render()}}
   if(active().length<=1){const last=active()[0];if(last){G.place++;last.out=G.place}endRound();return true}
   return false;
 }
@@ -673,6 +676,7 @@ $("#playBtn").onclick=async()=>{if(G.busy||G.turn!==0)return;
   if(sc.some(c=>c.act)){SFX.bad();toast("맥이기 카드는 1장만 따로 써야 해");return}
   const cb=myCombo();if(!cb){SFX.bad();toast(cb===false?"앞의 카드보다 세야 해!":"낼 수 없는 조합이야");return}G.busy=true;const cs=selCards();G.sel.clear();await doPlay(0,cs)};
 $("#passBtn").onclick=async()=>{if(G.busy||G.turn!==0)return;if(!G.cur){toast("새로 시작할 땐 패스할 수 없어");SFX.bad();return}G.busy=true;G.sel.clear();await doPass(0)};
+$("#skipBtn").onclick=()=>{if(G&&G.watch&&!G.over){SPEED=0;toast("")}};
 $("#hintBtn").onclick=()=>{if(G.busy||G.turn!==0||G.hints<=0)return;G.hints--;const mv=aiMove(G.P[0]);G.sel.clear();if(mv){for(const c of mv)G.sel.add(c.id);toast("이렇게 내보는 건 어때?")}else toast("낼 수 있는 게 없어. 패스!");render()};
 
 /* ───────── 화면 ───────── */
@@ -688,7 +692,11 @@ function render(){
     let pl=el.querySelector(".place");if(p.out){if(!pl){pl=document.createElement("div");pl.className="place";el.appendChild(pl)}pl.textContent=p.out+"등"}else if(pl)pl.remove()}
   $("#mySeat img").src=SPR.knight;
   // 판
-  const pile=$("#pile");pile.innerHTML="";if(G.cur)for(const c of G.cur.cards)pile.appendChild(cardEl(c));
+  const pile=$("#pile"),pk=G.cur?G.curBy+":"+G.cur.cards.map(c=>c.id).join(","):"";
+  if(pile.dataset.k!==pk){pile.dataset.k=pk;pile.innerHTML="";
+    if(G.cur){const D=[[0,"140px"],["-200px",0],[0,"-140px"],["200px",0]][G.curBy]||[0,0];
+      G.cur.cards.forEach((c,k)=>{const el=cardEl(c);el.classList.add("fly");el.style.setProperty("--fx",D[0]);el.style.setProperty("--fy",D[1]);
+        el.style.setProperty("--rot",(((c.id*37)%11)-5)+"deg");el.style.animationDelay=(k*.04)+"s";pile.appendChild(el)})}}
   $("#pileLab").textContent=G.cur?`${G.P[G.curBy].n}: ${TN[G.cur.type]} → 같은 개수로 더 센 걸 내기`:(G.turn===0?"내가 새로 시작! 아무 조합이나 내기":"새로 시작할 차례");
   $("#rev").classList.add("hide");$("#tRev").classList.toggle("hide",!G.rev);$("#table").classList.toggle("rev",G.rev);$("#log").textContent=G.log;
   // 손패
@@ -699,6 +707,7 @@ function render(){
   $("#playBtn").disabled=!mine||!(cb||act);$("#passBtn").disabled=!mine||!G.cur;$("#hintBtn").disabled=!mine||G.hints<=0;
   $("#playBtn").innerHTML=act?`쓰기<small>${act.e} ${act.n}</small>`:cb?`내기<small>${TN[cb.type]}</small>`:"내기";
   $("#hintBtn").textContent=`💡 힌트 ${G.hints}`;
+  const w=!!(G.watch&&!G.over);for(const id of["#playBtn","#passBtn","#hintBtn"])$(id).classList.toggle("hide",w);$("#skipBtn").classList.toggle("hide",!w);
   highlightTurn();topbar();fitOval();
 }
 function fitOval(){const t=$("#table"),m=$("#me");if(t&&m)t.style.setProperty("--handH",m.offsetHeight+"px")}
@@ -714,7 +723,7 @@ function msg(t,d){const b=openOv(`<h2>${t}</h2><p>${d}</p><button class="btn gol
 
 /* ───────── 판 끝 / 상점 ───────── */
 function endRound(){
-  if(G.over)return;G.over=true;
+  if(G.over)return;G.over=true;if(G.prevSpeed!=null){SPEED=G.prevSpeed;G.prevSpeed=null}
   // 남은 순위 채우기 (손패 적은 순)
   const rest=G.P.filter(p=>!p.out).sort((a,b)=>a.hand.length-b.hand.length);for(const p of rest){G.place++;p.out=G.place}
   const me=G.P[0].out,boss=!!BOSS[RUN.stage];
