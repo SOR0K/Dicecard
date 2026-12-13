@@ -128,7 +128,7 @@ img.px{image-rendering:pixelated}
 #toast.on{opacity:1}
 </style>
 <section class="screen hide" id="table">
-  <div id="deco" aria-hidden="true"><div class="emb"><svg viewBox="0 0 200 200"><defs><path id="arc" d="M30,100 A70,70 0 0,1 170,100"/></defs>
+  <div id="deco" aria-hidden="true"><div class="th"></div><div class="th2"></div><div class="emb"><svg viewBox="0 0 200 200"><defs><path id="arc" d="M30,100 A70,70 0 0,1 170,100"/></defs>
 <circle cx="100" cy="100" r="92" fill="none" stroke="#e9c46a" stroke-width="1.5" opacity=".5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#e9c46a" stroke-width=".8" stroke-dasharray="2 5" opacity=".5"/>
 <text font-family="Noto Sans KR,sans-serif" font-weight="900" font-size="24" fill="#e9c46a" opacity=".55" letter-spacing="6"><textPath href="#arc" startOffset="50%" text-anchor="middle">DICECARD</textPath></text>
 <g fill="#e9c46a" opacity=".45" font-size="22" text-anchor="middle" font-family="sans-serif"><text x="100" y="128">♠</text><text x="72" y="150">♥</text><text x="128" y="150">◆</text><text x="100" y="172">♣</text></g></svg></div>
@@ -441,6 +441,30 @@ img.px{image-rendering:pixelated}
 .erec.small{position:static;transform:none;margin:6px 0 10px;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(380px,80vw)}.erec.small>div{animation-delay:calc(.2s + var(--k)*.12s)}
 .si.r5{--rc:#f472b6}.si .sb.lock{background:#ffffff0d;color:#fff9;font-size:12px}
 @media (max-height:500px){#endS .erec{grid-template-columns:1fr 1fr 1fr;width:min(620px,92vw);top:calc(7% + 150px)}#endS .eparade{height:84px;bottom:54px}#endS .ep img{height:46px}#endS .ehero{top:4%}#endS .etitle{top:calc(4% + 96px)}}
+
+.sgh{grid-column:1/-1;font-weight:900;font-size:13px;color:var(--gold);padding:6px 4px 0;border-bottom:1px solid #e9c46a33;text-align:left}
+#deco .th,#deco .th2{position:absolute;inset:0;pointer-events:none;border-radius:50%}
+/* 밤하늘 */
+#table.th-night .th{background-image:radial-gradient(1.6px 1.6px at 20px 30px,#fff,transparent),radial-gradient(1.2px 1.2px at 80px 70px,#dfe8ff,transparent),radial-gradient(2px 2px at 140px 20px,#fff,transparent),radial-gradient(1.2px 1.2px at 170px 110px,#cfd8ff,transparent),radial-gradient(1.6px 1.6px at 60px 120px,#fff,transparent);background-size:190px 140px;animation:twk 3s ease-in-out infinite alternate}
+#table.th-night .th2::before{content:"";position:absolute;top:12%;left:-20%;width:140px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff,transparent);transform:rotate(-18deg);animation:sst 7s ease-in 2s infinite}
+@keyframes twk{from{opacity:.35}to{opacity:.95}}@keyframes sst{0%{transform:translate(0,0) rotate(-18deg);opacity:0}4%{opacity:1}14%{transform:translate(90vw,30vh) rotate(-18deg);opacity:0}100%{opacity:0}}
+/* 얼음 동굴 */
+#table.th-ice .th{background-image:radial-gradient(2px 2px at 10px 10px,#fff,transparent),radial-gradient(3px 3px at 60px 50px,#e6f8ff,transparent),radial-gradient(1.6px 1.6px at 100px 20px,#fff,transparent);background-size:120px 90px;animation:snow 7s linear infinite;opacity:.8}
+#table.th-ice .th2{box-shadow:inset 0 0 50px #e6f8ffaa,inset 0 0 0 3px #ffffff55;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0 9deg,#ffffff08 9deg 10deg)}
+@keyframes snow{from{background-position:0 0}to{background-position:30px 270px}}
+/* 용암 */
+#table.th-lava .th{background:repeating-linear-gradient(32deg,transparent 0 46px,#ff7a1a55 46px 48px,transparent 48px 90px),repeating-linear-gradient(-58deg,transparent 0 70px,#ffb02044 70px 72px,transparent 72px 130px);filter:drop-shadow(0 0 4px #ff6a00);animation:lvg 2.4s ease-in-out infinite alternate}
+#table.th-lava .th2{background-image:radial-gradient(2.4px 2.4px at 20px 80px,#ffb020,transparent),radial-gradient(1.8px 1.8px at 70px 40px,#ff6a1a,transparent),radial-gradient(2px 2px at 120px 100px,#ffd24a,transparent);background-size:150px 120px;animation:emb 5s linear infinite}
+@keyframes lvg{from{opacity:.55}to{opacity:1}}@keyframes emb{from{background-position:0 0}to{background-position:-20px -240px}}
+/* 클래식 */
+#table.th-classic::before{box-shadow:0 0 0 4px #c9a04a,0 0 0 7px #6b4a22,0 0 0 20px #5a3a1a,0 0 0 22px #2a1808,0 30px 70px #000c,inset 0 0 60px #000a!important}
+#table.th-classic .th{background:radial-gradient(circle at 12% 50%,#fff3 0 9px,transparent 10px),radial-gradient(circle at 88% 50%,#fff3 0 9px,transparent 10px)}
+/* 로열 */
+#table.th-royal .th{background:radial-gradient(ellipse at 30% 40%,#ffd27a33,transparent 40%),radial-gradient(ellipse at 70% 60%,#ffb05a2a,transparent 40%);animation:cdl 1.8s ease-in-out infinite alternate}
+@keyframes cdl{from{opacity:.5;transform:scale(.98)}to{opacity:1;transform:scale(1.02)}}
+/* 황금 챔피언 / 무지개 */
+#table.th-champ .th{background-image:radial-gradient(1.8px 1.8px at 30px 40px,#fff6c0,transparent),radial-gradient(2.4px 2.4px at 110px 90px,#ffe08a,transparent),radial-gradient(1.4px 1.4px at 160px 30px,#fff,transparent);background-size:180px 130px;animation:twk 1.6s ease-in-out infinite alternate}
+#table.th-rainbow .th{background:conic-gradient(from 0deg,#f472b633,#facc1533,#4ade8033,#38bdf833,#a855f733,#f472b633);animation:vxs 12s linear infinite;mix-blend-mode:screen}
 #table.rev::before{background:radial-gradient(ellipse at 50% 40%,#5a2a8a 0%,#45206e 45%,#2e1350 80%,#200c3a 100%)}
 .pill.rv{background:#5a1a3a;box-shadow:inset 0 0 0 1px #ff8aa8;color:#ffd0dc;font-weight:900;animation:revp 1s infinite alternate}
 </style>
@@ -452,12 +476,13 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 03:09";
+const VER="2026.12.14 03:21";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
 /* ───────── 도트 그림 ───────── */
 const PK='#1d1424';
+const PIXG={};
 function pix(f,W0=24,H0=30,S=8){
   /* 가장자리에 1칸 여백을 둬서 테두리 선이 잘리지 않게 */
   const W=W0+2,H=H0+2;const g=Array.from({length:H},()=>Array(W).fill(null));
@@ -467,8 +492,12 @@ function pix(f,W0=24,H0=30,S=8){
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!g[y][x]&&((g[y-1]&&g[y-1][x])||(g[y+1]&&g[y+1][x])||g[y][x-1]||g[y][x+1]))o[y][x]=PK;
   const c=document.createElement('canvas');c.width=W*S;c.height=H*S;const x2=c.getContext('2d');
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(o[y][x]){x2.fillStyle=o[y][x];x2.fillRect(x*S,y*S,S,S)}
-  return c.toDataURL();
+  const u=c.toDataURL();PIXG[u]={o,S};return u;
 }
+/* 색 바꿔 입히기 (캐릭터 스킨) */
+function recolor(u,map){const G0=PIXG[u];if(!G0)return u;const {o,S}=G0,H=o.length,W=o[0].length,c=document.createElement('canvas');c.width=W*S;c.height=H*S;const x2=c.getContext('2d');
+  const m={};for(const k in map)m[k.toLowerCase()]=map[k];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=o[y][x];if(v){x2.fillStyle=m[v.toLowerCase()]||v;x2.fillRect(x*S,y*S,S,S)}}const r=c.toDataURL();PIXG[r]={o:o.map(row=>row.map(v=>v&&(m[v.toLowerCase()]||v))),S};return r}
 function pface(R,P,o={}){const y=o.y||8,ec=o.eye||PK;R(9,y,1,2,ec);R(14,y,1,2,ec);P(12,y+3,PK);P(13,y+3,o.skinD||'#e8a97f')}
 function pbody(R,P,o){
   if(!o.robe){R(8,22,3,5,o.leg);R(13,22,3,5,o.leg);P(10,22,o.legD||o.leg);P(15,23,o.legD||o.leg);R(7,27,4,2,o.boot);R(13,27,4,2,o.boot)}
@@ -772,11 +801,27 @@ const SKIN={
   champ:{n:"황금 챔피언",p:-1,lock:10,c:["#f5c542","#c98a12","#7a4e08","#3d2604"]},rainbow:{n:"무지개 왕좌",p:-1,lock:1000,c:["#f472b6","#8b5cf6","#2563eb","#0f172a"]}},
  back:{navy:{n:"네이비 골드",p:0,bg:["#26348a","#141c52"],dot:"#e9c46a"},red:{n:"레드 다이아",p:100,bg:["#c0263a","#7a1020"],dot:"#ffd6d6"},
   mint:{n:"민트",p:120,bg:["#34d399","#047857"],dot:"#ecfdf5"},black:{n:"블랙 골드",p:150,bg:["#2a2a2a","#0a0a0a"],dot:"#e9c46a"},neon:{n:"네온",p:200,bg:["#0f172a","#020617"],dot:"#22d3ee"},goldb:{n:"황금",p:-1,lock:100,bg:["#f5c542","#a8740c"],dot:"#fff6d0"}},
- char:{knight:{n:"기사",p:0},wizard:{n:"마법사",p:250},ninja:{n:"닌자",p:300},pirate:{n:"해적",p:300},robot:{n:"로봇",p:400}}};
+ char:{knight:{n:"기사",p:0},
+  knight_dark:{n:"흑기사",p:200,base:"knight",map:{"#3e6fd8":"#3a3a48","#2d54ad":"#24242e","#dfe6ee":"#5a5a6a","#9aa6b6":"#3a3a46","#eef2f6":"#8a8a9a","#c9d2dd":"#6a6a78","#8b95a5":"#44444f","#b9c3cf":"#4e4e5c","#aab4c2":"#5c5c6a","#c8423f":"#6b1a2a","#8e2a28":"#40101a","#e04848":"#9b1c3a","#a82c2c":"#5e0f22","#ffd24a":"#b0263c"}},
+  knight_gold:{n:"황금 기사",p:300,base:"knight",map:{"#3e6fd8":"#e0a020","#2d54ad":"#b07810","#dfe6ee":"#ffe08a","#9aa6b6":"#d4a640","#eef2f6":"#fff2c0","#c9d2dd":"#f0d080","#8b95a5":"#c49a3a","#b9c3cf":"#e6c060","#aab4c2":"#d8b050","#ffd24a":"#ffffff"}},
+  knight_ice:{n:"얼음 기사",p:250,base:"knight",map:{"#3e6fd8":"#5ab4d8","#2d54ad":"#2f7fa8","#dfe6ee":"#e6f8ff","#9aa6b6":"#a8d8ea","#eef2f6":"#ffffff","#c9d2dd":"#cfefff","#8b95a5":"#88c0d8","#b9c3cf":"#b8e4f4","#aab4c2":"#c0e8f8","#c8423f":"#3a6ea8","#8e2a28":"#25507a","#e04848":"#8fd8ff","#a82c2c":"#4aa8d8","#ffd24a":"#e6fdff"}},
+ wizard:{n:"마법사",p:250},
+  wizard_fire:{n:"불꽃 마법사",p:250,base:"wizard",map:{"#6d3fd0":"#d84a1a","#4c2a9a":"#8a2a0a","#5a32b8":"#b83a12","#5ff0ff":"#ffb020","#e6fdff":"#fff2a6","#2a1a4a":"#3a1004"}},
+  wizard_ice:{n:"얼음 마법사",p:250,base:"wizard",map:{"#6d3fd0":"#4aa8d8","#4c2a9a":"#2a6a98","#5a32b8":"#3a8ac0","#5ff0ff":"#e6fdff","#2a1a4a":"#14344a"}},
+  wizard_dark:{n:"어둠 마법사",p:300,base:"wizard",map:{"#6d3fd0":"#2a1a3a","#4c2a9a":"#140a20","#5a32b8":"#20122e","#5ff0ff":"#c084fc","#e6fdff":"#f0d8ff","#eef0f5":"#9a9aaa","#d8dce6":"#7a7a8a","#ffd24a":"#c084fc"}},
+ ninja:{n:"닌자",p:300},
+  ninja_red:{n:"붉은 닌자",p:250,base:"ninja",map:{"#2a2d3a":"#8a1a24","#1c1e28":"#5a0e16","#e04848":"#1f1f2a","#c03030":"#111118"}},
+  ninja_white:{n:"백색 닌자",p:300,base:"ninja",map:{"#2a2d3a":"#e8ecf2","#1c1e28":"#b8c0cc","#e04848":"#3e6fd8","#c03030":"#2d54ad"}},
+ pirate:{n:"해적",p:300},
+  pirate_ghost:{n:"유령 해적",p:350,base:"pirate",map:{"#f4f4f4":"#c8f0e8","#d83a3a":"#5ab4a0","#1f1f2a":"#2a4a44","#3b2a1a":"#4a7a70","#1a1008":"#2a5048","#7a3a1a":"#6ab8a8","#ffd6b0":"#b8f0e0","#e8a97f":"#88d0c0"}},
+ robot:{n:"로봇",p:400},
+  robot_gold:{n:"황금 로봇",p:350,base:"robot",map:{"#7a8494":"#c49a3a","#3a404c":"#6b4a10","#a7b1c2":"#f0d080","#5e6776":"#a8740c","#9aa6b6":"#d8b050","#c9d2dd":"#ffe08a","#5ff0ff":"#ff5a5a"}},
+  robot_pink:{n:"핑크 로봇",p:300,base:"robot",map:{"#7a8494":"#e879a8","#3a404c":"#7a2a50","#a7b1c2":"#ffc0dc","#5e6776":"#b84a7a","#9aa6b6":"#f0a0c8","#c9d2dd":"#ffe0ef","#5ff0ff":"#ffffff"}}}};
+for(const [k,v] of Object.entries(SKIN.char))if(v.base)SPR[k]=recolor(SPR[v.base],v.map);
 let META={runs:0,wins:0,best:0};try{const m=JSON.parse(localStorage.getItem("dc2_meta"));if(m)META={...META,...m}}catch(e){}
 META.coins=META.coins||0;META.own=META.own||{felt:["casino"],back:["navy"],char:["knight"]};META.eq=META.eq||{felt:"casino",back:"navy",char:"knight"};
 const saveMeta=()=>{try{localStorage.setItem("dc2_meta",JSON.stringify(META))}catch(e){}try{cloudPush()}catch(e){}};
-function applySkin(){const f=SKIN.felt[META.eq.felt]||SKIN.felt.casino,r=document.documentElement.style;f.c.forEach((c,k)=>r.setProperty("--f"+k,c));
+function applySkin(){const f=SKIN.felt[META.eq.felt]||SKIN.felt.casino,r=document.documentElement.style;f.c.forEach((c,k)=>r.setProperty("--f"+k,c));{const T=document.getElementById("table");if(T){T.className=T.className.replace(/\bth-\w+/g,"").trim();T.classList.add("th-"+(META.eq.felt||"casino"))}}
   if(typeof backImg==="function"){const nb=backImg();if(nb!==BACK){BACK=nb;r.setProperty("--back",`url(${BACK})`)}}}
 const saveRun=()=>{try{RUN?localStorage.setItem("dc2_run",JSON.stringify(RUN)):localStorage.removeItem("dc2_run")}catch(e){}};
 const has=k=>RUN&&RUN.rules.includes(k);
@@ -910,7 +955,10 @@ async function doPlay(i,cards){
   let skip=0,cut=false;
   // 특수 효과
   if(cb.type==="four"||(cb.type==="triple"&&p.me&&has("rev3"))){G.rev=!G.rev;SFX.rev();evt(i,"🔄",null,G.rev?"혁명!":"혁명 끝!","","#c084fc",2800);for(const q of G.P)sortHand(q.hand,G.rev);render();await sleep(1800)}
-  if(cb.r===7&&cb.type!=="straight"){skip=p.me&&has("seven")?2:1;SFX.skip();const sk=nextIdx(i);evt(i,"⏭",sk,"건너뛰기!","","#60a5fa",2000);await sleep(1200)}
+  if(cb.r===7&&cb.type!=="straight"){skip=p.me&&has("seven")?2:1;SFX.skip();const sk=nextIdx(i);evt(i,"⏭",sk,"건너뛰기!","","#60a5fa",2000);await sleep(1200);
+    if(sk!==i&&!G.P[sk].out){let onT=true,n=0;for(;;){const h=onT?sk:i,o=onT?i:sk,m=G.P[h].hand.find(c=>c.act==="mirror");if(!m)break;n++;G.P[h].hand.splice(G.P[h].hand.indexOf(m),1);
+        bubble(h,"🪞 반사!");evt(h,"🪞",o,n>1?"반사의 반사!":"건너뛰기 반사!","","#38bdf8",1800);SFX.rev();onT=!onT;render();await sleep(2000)}
+      if(!onT){skip=0;p.sealed=Math.min(SEAL_MAX,(+p.sealed||0)+1);hist({k:"pass",w:i,t:"⏭ 다음 차례 건너뜀 (반사됨)"});render()}}}
   if(p.me&&has("club")&&cb.cards.every(c=>c.j||c.s==="♣")&&cb.cards.some(c=>!c.j)&&!skip){skip=1;SFX.skip();toast("클로버 행운: 건너뛰기")}
   if(cb.r===13&&cb.type!=="straight"&&p.hand.length)await kingSteal(i);
   if(p.me&&has("eight")&&cb.r===8&&cb.type!=="straight"){cut=true;SFX.cut();toast("8 자르기! 내가 새로 시작")}
@@ -936,10 +984,12 @@ async function doPass(i,sealed){
   G.turn=nextIdx(i);checkTrickEnd();step();
 }
 async function kingSteal(i){
-  const p=G.P[i],others=G.P.map((q,j)=>j).filter(j=>j!==i&&!G.P[j].out&&G.P[j].hand.length);
+  let p=G.P[i];const others=G.P.map((q,j)=>j).filter(j=>j!==i&&!G.P[j].out&&G.P[j].hand.length);
   if(!others.length)return;
   let t;
   if(p.me||p.rh){t=p.me?await chooseOpp(others,undefined,undefined,true):await askOpp(i,others);if(t==null){hist({k:"pass",w:i,t:"✋ K 뺏기 안 함"});return}}else{t=others.sort((a,b)=>G.P[a].hand.length-G.P[b].hand.length)[0]}
+  {let a=i,b=t,n=0;for(;;){const Q=G.P[b],m=Q.hand.find(c=>c.act==="mirror");if(!m)break;n++;Q.hand.splice(Q.hand.indexOf(m),1);bubble(b,"🪞 반사!");evt(b,"🪞",a,n>1?"반사의 반사!":"K 뺏기 반사!","","#38bdf8",1800);SFX.rev();[a,b]=[b,a];render();await sleep(2000)}
+    i=a;t=b;p=G.P[i];if(!G.P[t].hand.length)return}
   const q=G.P[t],n=p.me&&has("king")?2:1;const got=[];
   for(let k=0;k<n;k++){const pool=q.hand.filter(x=>x.act!=="chaos");if(!pool.length)break;const c=pool[Math.floor(Math.random()*pool.length)];q.hand.splice(q.hand.indexOf(c),1);p.hand.push(c);got.push(c)}
   const give=weakest(p.hand.filter(c=>!got.includes(c)),G.rev)||weakest(p.hand,G.rev);if(give){p.hand.splice(p.hand.indexOf(give),1);q.hand.push(give)}
@@ -1193,8 +1243,9 @@ function openStore(tab){const T={felt:"🎨 배경",back:"🃏 카드",char:"�
   const prev=(cat,k)=>{if(cat==="felt"){const c=SKIN.felt[k].c;return `<div class="sst felt"><div class="spf" style="background:radial-gradient(ellipse at 50% 40%,${c[0]},${c[1]} 45%,${c[2]} 80%,${c[3]})"><img src="${cardImg({r:14,s:"♠"})}"><img src="${cardImg({r:13,s:"♥"})}"></div></div>`}
     if(cat==="back"){const im=backImg(k);return `<div class="sst back"><img class="spb b1" src="${im}"><img class="spb b2" src="${im}"><img class="spb b3" src="${im}"></div>`}
     return `<div class="sst char"><div class="spot"></div><img class="spc px" src="${SPR[k]}"></div>`};
-  const items=Object.entries(SKIN[tab]).map(([k,v])=>{const own=META.own[tab].includes(k),eq=META.eq[tab]===k,[rn,rc]=RAR(v.p);
-    return `<div class="si ${rc}${eq?" eq":""}${own?" own":""}">${eq?`<div class="srib">장착 중</div>`:own?`<div class="sown">✓ 보유</div>`:""}<div class="srar">${rn}</div>${prev(tab,k)}<b>${v.n}</b><button class="sb ${eq?"on":own?"eqb":v.lock?"lock":"buy"}" data-k="${k}" ${eq||(v.lock&&!own&&!DEV)?"disabled":""}>${eq?"✔ 사용 중":own?"장착하기":v.lock?`🔒 클리어 ${META.wins||0}/${v.lock}`:DEV?"🧪 무료":`<i>🪙</i>${v.p}`}</button></div>`}).join("");
+  const ent=Object.entries(SKIN[tab]);let lastBase=null;
+  const items=ent.map(([k,v])=>{const hb=tab==="char"&&!v.base?`<div class="sgh">${v.n}</div>`:"";const own=META.own[tab].includes(k),eq=META.eq[tab]===k,[rn,rc]=RAR(v.p);
+    return hb+`<div class="si ${rc}${eq?" eq":""}${own?" own":""}">${eq?`<div class="srib">장착 중</div>`:own?`<div class="sown">✓ 보유</div>`:""}<div class="srar">${rn}</div>${prev(tab,k)}<b>${tab==="char"&&!v.base?"기본":v.n}</b><button class="sb ${eq?"on":own?"eqb":v.lock?"lock":"buy"}" data-k="${k}" ${eq||(v.lock&&!own&&!DEV)?"disabled":""}>${eq?"✔ 사용 중":own?"장착하기":v.lock?`🔒 클리어 ${META.wins||0}/${v.lock}`:DEV?"🧪 무료":`<i>🪙</i>${v.p}`}</button></div>`}).join("");
   const b=openOv(`<h2>🛒 상점</h2><div class="scoin">🪙 ${DEV?"∞ (테스트)":META.coins}</div><div class="stabs">${Object.entries(T).map(([k,n])=>`<button class="stab${k===tab?" on":""}" data-t="${k}">${n}</button>`).join("")}</div><div class="sgrid">${items}</div><button class="btn" id="sX">닫기</button>`);
   b.querySelectorAll(".stab").forEach(x=>x.onclick=()=>openStore(x.dataset.t));
   b.querySelectorAll(".sb").forEach(x=>x.onclick=()=>{const k=x.dataset.k,it=SKIN[tab][k];
@@ -1452,6 +1503,7 @@ let cloudT=null;function cloudPush(){if(!isGoogle())return;clearTimeout(cloudT);
 setTimeout(()=>{netReady().then(()=>{if(isGoogle())cloudPull();if(!$("#title").classList.contains("hide")&&$("#ov").classList.contains("hide"))openTitle()}).catch(()=>{})},1500);
 /* ───────── 테스트용 ───────── */
 window.__dc={
+  kMirror(){G.P[1].hand.push({r:-1,s:"",act:"mirror",id:5551});G.busy=true;return kingSteal(0).then(()=>G.P.map(p=>p.hand.length).join(","))},
   endDemo(w){RUN={stage:9,lives:2,coins:0,rules:[],st:{r:11,f:6,c:4,a:9,pf:1,coin:280}};META.wins=w||3;gameOver(true)},
   goDemo(){RUN={stage:5,lives:0,coins:0,rules:[],st:{r:6,f:1,c:2,a:3,coin:80}};gameOver(false)},
   ctrChaos(){evt(1,"⚔️",null,"역공!","","#ffd75a",2200);const c={r:-1,s:"",act:"chaos",id:7777};G.P[0].hand.push(c);G.busy=true;useAction(0,c,null)},
