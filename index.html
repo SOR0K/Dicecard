@@ -395,7 +395,7 @@ img.px{image-rendering:pixelated}
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const VER="2026.12.14 02:17";
+const VER="2026.12.14 02:20";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -793,8 +793,8 @@ async function useAction(i,card,t){
   const p=G.P[i],A=ACT[card.act];p.hand.splice(p.hand.indexOf(card),1);
   G.log="";if(card.act!=="chaos")bubble(i,`${A.e} ${A.n}`);SFX.steal();render();await sleep(card.act==="chaos"?150:500);
   let src=i,dst=t;
-  if(t!=null&&A.tg){const q=G.P[t],m=q.hand.find(c=>c.act==="mirror");
-    if(m){q.hand.splice(q.hand.indexOf(m),1);bubble(t,"🪞 반사!");evt(t,"🪞",i,"반사!","","#38bdf8",1800);SFX.rev();src=t;dst=i;render();await sleep(2000)}}
+  if(t!=null&&A.tg){let n=0;for(;;){const q=G.P[dst],m=q.hand.find(c=>c.act==="mirror");if(!m)break;n++;
+    q.hand.splice(q.hand.indexOf(m),1);bubble(dst,"🪞 반사!");evt(dst,"🪞",src,n>1?`반사의 반사!${n>2?" ×"+n:""}`:"반사!","","#38bdf8",1800);SFX.rev();[src,dst]=[dst,src];render();await sleep(2000)}}
   const S=G.P[src],T=dst!=null?G.P[dst]:null;
   if(card.act==="bomb"){const give=[];for(let k=0;k<2;k++){const w=weakest(S.hand.filter(c=>!give.includes(c)),G.rev);if(w)give.push(w)}
     for(const c of give){S.hand.splice(S.hand.indexOf(c),1);T.hand.push(c)}
@@ -1352,6 +1352,7 @@ let cloudT=null;function cloudPush(){if(!isGoogle())return;clearTimeout(cloudT);
 setTimeout(()=>{netReady().then(()=>{if(isGoogle())cloudPull();if(!$("#title").classList.contains("hide")&&$("#ov").classList.contains("hide"))openTitle()}).catch(()=>{})},1500);
 /* ───────── 테스트용 ───────── */
 window.__dc={
+  mirrorDemo(){const m=()=>({r:-1,s:"",act:"mirror",id:Math.floor(Math.random()*1e9)});G.P[1].hand.push(m());G.P[0].hand.push(m());const st={r:-1,s:"",act:"steal",id:8888};G.P[0].hand.push(st);G.busy=true;return useAction(0,st,1).then(()=>G.P.map(p=>p.hand.length+":"+p.hand.filter(c=>c.act==="mirror").length).join(","))},
   sealDemo(){G.P[1].sealed=2;G.P[0].sealed=1;render()},
   img(a){return cardImg({act:a})},
   deckInfo(){const d=newDeck();return{n:d.length,acts:d.filter(c=>c.act).map(c=>c.act).join(",")}},
