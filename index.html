@@ -385,6 +385,8 @@ img.px{image-rendering:pixelated}
 @keyframes stp{50%{box-shadow:0 0 0 1.5px #cbd5e1,0 0 20px #e2e8f0}}
 .seat.turn .ava:has(.stx)::after{display:none}
 .seat:has(.stx) .ava img{filter:grayscale(.7) brightness(.8)!important}
+#s2 .bub{top:auto!important;bottom:-4px;transform:translate(-50%,100%)!important;z-index:5}
+#s2 .stx{left:100%;top:50%;transform:translate(8px,-50%)}
 #table.rev::before{background:radial-gradient(ellipse at 50% 40%,#5a2a8a 0%,#45206e 45%,#2e1350 80%,#200c3a 100%)}
 .pill.rv{background:#5a1a3a;box-shadow:inset 0 0 0 1px #ff8aa8;color:#ffd0dc;font-weight:900;animation:revp 1s infinite alternate}
 </style>
@@ -396,7 +398,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 02:37";
+const VER="2026.12.14 02:41";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1364,7 +1366,7 @@ setTimeout(()=>{netReady().then(()=>{if(isGoogle())cloudPull();if(!$("#title").c
 window.__dc={
   ctrChaos(){evt(1,"⚔️",null,"역공!","","#ffd75a",2200);const c={r:-1,s:"",act:"chaos",id:7777};G.P[0].hand.push(c);G.busy=true;useAction(0,c,null)},
   mirrorDemo(){const m=()=>({r:-1,s:"",act:"mirror",id:Math.floor(Math.random()*1e9)});G.P[1].hand.push(m());G.P[0].hand.push(m());const st={r:-1,s:"",act:"steal",id:8888};G.P[0].hand.push(st);G.busy=true;return useAction(0,st,1).then(()=>G.P.map(p=>p.hand.length+":"+p.hand.filter(c=>c.act==="mirror").length).join(","))},
-  sealDemo(){G.P[1].sealed=2;G.P[0].sealed=1;render()},
+  sealDemo(){G.P[1].sealed=2;G.P[0].sealed=1;G.P[2].sealed=1;render();bubble(2,"패스");bubble(1,"패스")},
   img(a){return cardImg({act:a})},
   deckInfo(){const d=newDeck();return{n:d.length,acts:d.filter(c=>c.act).map(c=>c.act).join(",")}},
   chaosNow(){const c={r:-1,s:"",act:"chaos",id:7777};G.P[0].hand.push(c);G.busy=true;useAction(0,c,null)},
