@@ -65,12 +65,21 @@ img.px{image-rendering:pixelated}
 #tiCards{display:flex;justify-content:center;align-items:flex-end;--cw:clamp(56px,min(9vw,15vh),130px);height:calc(var(--cw)*1.43 + var(--cw)*.35);margin-bottom:calc(var(--cw)*.08)}
 #tiCards .pc{margin:0 calc(var(--cw)*-.16);transform-origin:50% 160%}
 #title .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tiMain{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.tiMain .big{min-width:190px;min-height:54px;font-size:18px}
+.tiCont{color:var(--gold);font-weight:900;font-size:14px;text-decoration:underline;text-underline-offset:3px;margin-top:-4px}
+.tiSub{display:flex;gap:6px;justify-content:center}.tiSub button{display:flex;flex-direction:column;align-items:center;gap:2px;width:66px;padding:6px 0;border-radius:12px;font-size:12px;font-weight:900;color:#cfd3e6;background:#ffffff0a}
+.tiSub button span{font-size:20px}.tiSub button:active{background:#ffffff1a}
+.tiAcc{position:absolute;top:12px;right:12px;padding:6px 12px;border-radius:999px;background:#ffffff12;box-shadow:inset 0 0 0 1px #e9c46a44;font-weight:900;font-size:13px}
+#title{position:absolute}
 #title small{color:var(--dim)}
 </style>
 <section class="screen" id="title">
   <div id="tiCards"></div>
   <h1>DICECARD</h1>
-  <div class="row"><button class="btn fsb" id="fsBtn2">⛶ 전체화면</button><button class="btn gold" id="newBtn">새 게임</button><button class="btn" id="friendBtn">👥 친구랑</button><button class="btn" id="storeBtn">🛒 상점</button><button class="btn" id="contBtn">이어하기</button><button class="btn" id="howBtn">규칙 보기</button></div>
+  <button class="tiAcc" id="tiAcc"></button>
+  <div class="tiMain"><button class="btn gold big" id="newBtn">▶ 혼자 하기</button><button class="btn big" id="friendBtn">👥 친구랑 하기</button></div>
+  <button class="tiCont" id="contBtn">이어하기</button>
+  <div class="tiSub"><button id="storeBtn"><span>🛒</span>상점</button><button id="howBtn"><span>📖</span>규칙</button><button id="tiSet"><span>⚙️</span>설정</button><button class="fsb2" id="fsBtn2"><span>⛶</span>전체화면</button></div>
   <small id="tiStat"></small>
 </section>
 
@@ -346,9 +355,9 @@ img.px{image-rendering:pixelated}
 .fr{display:flex;flex-direction:column;gap:10px;align-items:center;margin:8px 0 12px}
 .fr label{display:flex;gap:8px;align-items:center;font-weight:900}
 .fr input,.frj input{background:#0b1030;border:1px solid #e9c46a55;color:#fff;border-radius:10px;padding:8px 12px;font:900 16px "Noto Sans KR",sans-serif;width:180px;text-align:center}
-.frj{display:flex;gap:8px;align-items:center}.frj input{width:150px;letter-spacing:6px}
+.frj{display:flex;gap:8px;align-items:center}.frj input{width:170px;letter-spacing:4px}
 .frmsg{min-height:18px;color:#ff9a8a;font-size:13px;font-weight:900}
-.fcode{font:900 54px/1 "Noto Sans KR",sans-serif;letter-spacing:12px;color:var(--gold);text-shadow:0 0 20px #e9c46a66;margin:2px 0}
+.fcode{font:900 clamp(28px,5vh,38px)/1.1 "Noto Sans KR",system-ui,sans-serif;letter-spacing:6px;padding:6px 18px;border-radius:12px;background:#ffffff0d;display:inline-block;color:var(--gold);text-shadow:0 0 20px #e9c46a66;margin:2px 0}
 .fseats{display:flex;gap:10px;justify-content:center;margin:10px 0 12px;flex-wrap:wrap}
 .fs{width:92px;padding:8px 4px;border-radius:14px;background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff1a;display:flex;flex-direction:column;align-items:center;gap:3px}
 .fs.on{background:#e9c46a14;box-shadow:inset 0 0 0 1px #e9c46a66}.fs.me{box-shadow:inset 0 0 0 2px var(--gold)}
@@ -364,7 +373,7 @@ img.px{image-rendering:pixelated}
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const VER="2026.12.14 01:48";
+const VER="2026.12.14 01:58";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1066,10 +1075,12 @@ const canFS=!!(document.documentElement.requestFullscreen||document.documentElem
 async function toggleFS(){try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const d=document.documentElement;await (d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:"hide"});try{await screen.orientation.lock("landscape")}catch(e){}}}catch(e){toast("이 브라우저에선 전체화면이 안 돼. 홈 화면에 추가해서 열어봐!",2600)}}
 function fsLabel(){const t=fsEl()?"⤢ 창 모드":"⛶ 전체화면";for(const b of document.querySelectorAll(".fsb"))b.textContent=t}
 for(const b of document.querySelectorAll(".fsb")){b.onclick=toggleFS;if(!canFS||IS_APP)b.classList.add("hide")}
+{const f2=$("#fsBtn2");f2.onclick=toggleFS;if(!canFS||IS_APP)f2.classList.add("hide")}
 document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("webkitfullscreenchange",fsLabel);
 $("#setBtn").onclick=openSet;
 $("#storeBtn").onclick=()=>openStore("felt");
 $("#friendBtn").onclick=()=>friendHome();
+$("#tiSet").onclick=()=>openSet();$("#tiAcc").onclick=()=>openSet();
 function openStore(tab){const T={felt:"🎨 배경",back:"🃏 카드",char:"🧙 캐릭터"};
   const prev=(cat,k)=>cat==="felt"?`<div class="spf" style="background:radial-gradient(ellipse at 50% 40%,${SKIN.felt[k].c[0]},${SKIN.felt[k].c[1]} 45%,${SKIN.felt[k].c[2]} 80%,${SKIN.felt[k].c[3]})"></div>`
     :cat==="back"?`<img class="spb" src="${backImg(k)}">`:`<img class="spc px" src="${SPR[k]}">`;
@@ -1093,7 +1104,7 @@ const cn=c=>c.act?ACT[c.act].n:c.j?"조커":face(c.r)+c.s;
 const pn=i=>G.P[i].me?"<b class=me>나</b>":G.P[i].n;
 function openSet(){const row=(id,ic,t)=>`<button class="setRow" id="${id}"><span>${ic}</span>${t}</button>`;
   const b=openOv(`<h2>설정</h2><div class="setList">${row("sRule","📖","규칙 보기")}${row("sSnd",MUTE?"🔇":"🔊","소리 "+(MUTE?"꺼짐":"켜짐"))}${row("sSpd",SPEEDS[SPD][1].split(" ")[0],"게임 속도: "+SPEEDS[SPD][1].split(" ")[1])}${isGoogle()?row("sG","✅","구글: "+(NET.user.displayName||NET.user.email||"로그인됨")+" · 로그아웃"):row("sG","🔑","구글로 로그인 (코인·아이템 저장)")}${canFS&&!IS_APP?row("sFs","⛶",fsEl()?"창 모드로":"전체화면"):""}</div><button class="btn gold" id="sClose">닫기</button><div class="ver">버전 ${VER}${IS_APP?" · 앱":" · 웹"}</div>`);
-  b.querySelector("#sRule").onclick=howTo;b.querySelector("#sG").onclick=()=>isGoogle()?googleLogout():googleLogin();b.querySelector("#sClose").onclick=closeOv;
+  b.querySelector("#sRule").onclick=howTo;b.querySelector("#sG").onclick=()=>isGoogle()?googleLogout():googleLogin();b.querySelector("#sClose").onclick=()=>{closeOv();if(!$("#title").classList.contains("hide"))openTitle()};
   b.querySelector("#sSpd").onclick=()=>{const ks=Object.keys(SPEEDS);SPD=ks[(ks.indexOf(SPD)+1)%ks.length];try{localStorage.setItem("dc_spd",SPD)}catch(e){}if(!(G&&G.watch))SPEED=SPEEDS[SPD][0];else G.prevSpeed=SPEEDS[SPD][0];openSet()};
   b.querySelector("#sSnd").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem("dc_mute",MUTE?"1":"0")}catch(e){}openSet()};
   const f=b.querySelector("#sFs");if(f)f.onclick=async()=>{await toggleFS();setTimeout(openSet,300)}}
@@ -1102,7 +1113,7 @@ $("#howBtn").onclick=howTo;
 function openTitle(){show("title");closeOv();const t=$("#tiCards");t.innerHTML="";
   [{r:7,s:"♥"},{r:13,s:"♠"},{j:1,r:0},{r:15,s:"◆"},{r:14,s:"♣"}].forEach((c,i)=>{const el=cardEl({...c,id:0});el.style.transform=`rotate(${(i-2)*10}deg)`;t.appendChild(el)});
   $("#contBtn").classList.toggle("hide",!localStorage.getItem("dc2_run"));
-  $("#tiStat").textContent=`🪙 ${META.coins}`+(META.runs?` · 도전 ${META.runs}번 · 클리어 ${META.wins}번 · 최고 ${META.best}스테이지`:"")}
+  $("#tiAcc").textContent=isGoogle()?`✅ ${(NET.user.displayName||"구글").slice(0,10)}`:"👤 게스트 · 로그인";$("#tiStat").textContent=`🪙 ${META.coins}`+(META.runs?` · 도전 ${META.runs}번 · 클리어 ${META.wins}번 · 최고 ${META.best}스테이지`:"")}
 $("#newBtn").onclick=()=>{ac();if(localStorage.getItem("dc2_run")){const b=openOv(`<h2>새 게임?</h2><p>진행 중인 게임이 사라져</p><div class="row"><button class="btn gold" id="y">새로 시작</button><button class="btn" id="n">취소</button></div>`);b.querySelector("#y").onclick=()=>{closeOv();newRun()};b.querySelector("#n").onclick=closeOv}else newRun()};
 $("#contBtn").onclick=()=>{ac();try{RUN=JSON.parse(localStorage.getItem("dc2_run"))}catch(e){RUN=null}if(RUN){RUN.rules=[];startRound()}};
 applySkin();
@@ -1134,15 +1145,15 @@ async function netReady(){if(NET&&NET.uid)return NET;
 function friendHome(){ac();const nm=META.name||"";
   const b=openOv(`<h2>👥 친구랑 하기</h2><div class="fr"><label>내 이름 <input id="frName" maxlength="8" value="${nm.replace(/"/g,"")}" placeholder="이름 (8자까지)"></label>
     <button class="btn gold" id="frNew">방 만들기</button>
-    <div class="frj"><input id="frCode" inputmode="numeric" maxlength="4" placeholder="방 코드 4자리"><button class="btn" id="frJoin">들어가기</button></div>
+    <div class="frj"><input id="frCode" inputmode="numeric" maxlength="6" placeholder="방 코드 6자리"><button class="btn" id="frJoin">들어가기</button></div>
     <div class="frmsg" id="frMsg"></div></div><button class="btn" id="frX">닫기</button>`);
   const nameOk=()=>{const v=b.querySelector("#frName").value.trim().slice(0,8);if(!v){$("#frMsg").textContent="이름을 적어줘";return null}META.name=v;saveMeta();return v};
   b.querySelector("#frX").onclick=closeOv;
   b.querySelector("#frNew").onclick=async()=>{if(!nameOk())return;await withNet(createRoom)};
-  b.querySelector("#frJoin").onclick=async()=>{if(!nameOk())return;const c=b.querySelector("#frCode").value.trim();if(!/^\d{4}$/.test(c)){$("#frMsg").textContent="코드는 숫자 4자리야";return}await withNet(()=>joinRoom(c))}}
+  b.querySelector("#frJoin").onclick=async()=>{if(!nameOk())return;const c=b.querySelector("#frCode").value.trim();if(!/^\d{6}$/.test(c)){$("#frMsg").textContent="코드는 숫자 6자리야";return}await withNet(()=>joinRoom(c))}}
 async function withNet(f){const m=$("#frMsg");if(m)m.textContent="연결 중…";try{await netReady()}catch(e){if(m)m.textContent="인터넷 연결을 확인해줘";return}try{await f()}catch(e){console.error(e);if(m)m.textContent="문제가 생겼어. 다시 해줘"}}
 const myChar=()=>META.eq.char||"knight";
-async function createRoom(){let code;for(let k=0;k<20;k++){code=String(rnd(1000,9999));const r=await NET.get(`rooms/${code}/meta`);if(!r||Date.now()-(r.t||0)>6*3600e3)break}
+async function createRoom(){let code;for(let k=0;k<20;k++){code=String(rnd(100000,999999));const r=await NET.get(`rooms/${code}/meta`);if(!r||Date.now()-(r.t||0)>6*3600e3)break}
   await NET.set(`rooms/${code}`,{meta:{host:NET.uid,st:"lobby",t:Date.now(),round:0},hostOn:true,players:{[NET.uid]:{n:META.name,k:myChar(),seat:0,on:true}}});
   NET.onDisc(`rooms/${code}/hostOn`,false);NET.onDisc(`rooms/${code}/players/${NET.uid}/on`,false);
   enterRoom(code,true)}
@@ -1153,16 +1164,22 @@ async function joinRoom(code){const m=$("#frMsg");const meta=await NET.get(`room
   await NET.set(`rooms/${code}/players/${NET.uid}`,{n:META.name,k:myChar(),seat,on:true});NET.onDisc(`rooms/${code}/players/${NET.uid}/on`,false);
   enterRoom(code,false)}
 function enterRoom(code,host){ONLINE={code,host,seat:host?0:null,offs:[],players:{},round:0,scores:[0,0,0,0],act:{},lastAct:{}};const P=`rooms/${code}`;
-  ONLINE.offs.push(NET.on(P+"/players",v=>{ONLINE.players=v||{};const me=ONLINE.players[NET.uid];if(me)ONLINE.seat=me.seat;if(ONLINE.host)hostPlayersChanged();if(!G||ONLINE.inLobby)lobby()}));
-  ONLINE.offs.push(NET.on(P+"/meta",v=>{if(!v){if(ONLINE&&!ONLINE.host)leaveRoom("방이 닫혔어");return}ONLINE.meta=v;if(!ONLINE.host&&v.st==="play"&&v.round!==ONLINE.round)clientStartRound(v.round)}));
-  if(!host){ONLINE.offs.push(NET.on(P+"/hostOn",v=>{if(v===false&&ONLINE)leaveRoom("방장이 나갔어")}))}
+  ONLINE.offs.push(NET.on(P+"/players",v=>{ONLINE.players=v||{};const me=ONLINE.players[NET.uid];if(me){const old=ONLINE.seat;ONLINE.seat=me.seat;if(!ONLINE.host&&old!=null&&old!==me.seat&&!ONLINE.inLobby&&ONLINE.round)clientStartRound(ONLINE.round,true)}if(ONLINE.host)hostPlayersChanged();if(!G||ONLINE.inLobby)lobby()}));
+  ONLINE.offs.push(NET.on(P+"/meta",v=>{if(!v){if(ONLINE&&!ONLINE.host)leaveRoom("방이 닫혔어");return}ONLINE.meta=v;if(!ONLINE.host&&v.host===NET.uid&&!ONLINE.taking){ONLINE.taking=true;becomeHost();return}if(!ONLINE.host&&v.st==="play"&&v.round!==ONLINE.round)clientStartRound(v.round)}));
+  if(!host){ONLINE.offs.push(NET.on(P+"/hostOn",v=>{if(v===false&&ONLINE&&!ONLINE.host)hostLost()}))}
   ONLINE.inLobby=true;lobby()}
 function lobby(){if(!ONLINE||!ONLINE.inLobby)return;const seats=[0,1,2,3].map(s=>Object.entries(ONLINE.players).find(([u,x])=>x.seat===s&&x.on!==false));
-  const b=openOv(`<h2>👥 방 코드</h2><div class="fcode">${ONLINE.code}</div><p>친구한테 이 숫자를 알려줘</p>
+  const b=openOv(`<h2>👥 대기실</h2><p>방 코드</p><div class="fcode">${ONLINE.code}</div><p>친구한테 이 숫자를 알려줘</p>
     <div class="fseats">${seats.map((e,s)=>e?`<div class="fs on${e[0]===NET.uid?" me":""}"><img class="px" src="${SPR[e[1].k]||SPR.knight}"><b>${e[1].n}</b><small>${s===0?"👑 방장":""}</small></div>`:`<div class="fs"><div class="fai">🤖</div><b>AI</b><small>빈자리</small></div>`).join("")}</div>
     ${ONLINE.host?`<button class="btn gold" id="fGo">시작하기</button>`:`<p class="fwait">방장이 시작하길 기다리는 중…</p>`}<button class="btn" id="fOut">나가기</button>`);
   const go=b.querySelector("#fGo");if(go)go.onclick=()=>hostStartRound();b.querySelector("#fOut").onclick=()=>leaveRoom()}
-async function leaveRoom(why){if(!ONLINE)return;const O=ONLINE;ONLINE=null;for(const f of O.offs)try{f()}catch(e){}
+async function leaveRoom(why,skipPass){if(!ONLINE)return;const O=ONLINE;
+  if(O.host&&!skipPass&&!why){const hs=Object.entries(O.players).filter(([u,x])=>u!==NET.uid&&x.on!==false).sort((a,b)=>a[1].seat-b[1].seat);
+    if(hs.length){let pick=hs[0][0];if(hs.length>1){pick=await new Promise(res=>{const b=openOv(`<h2>👑 방장 넘기기</h2><p>누구한테 방장을 맡기고 나갈까?</p><div class="opp">${hs.map(([u,x])=>`<button data-u="${u}"><img class="px" src="${SPR[x.k]||SPR.knight}" alt="">${x.n}</button>`).join("")}</div><button class="btn" id="hc">취소</button>`);
+        b.querySelectorAll(".opp button").forEach(x=>x.onclick=()=>{closeOv();res(x.dataset.u)});b.querySelector("#hc").onclick=()=>{closeOv();res(null)}});if(!pick){if(G&&G.over)friendResult(O.lastRes,0);else if(O.inLobby)lobby();return}}
+      for(const f of O.offs)try{f()}catch(e){}ONLINE=null;clearTimeout(pubT);
+      try{NET.cancelDisc(`rooms/${O.code}/hostOn`);NET.cancelDisc(`rooms/${O.code}/players/${NET.uid}/on`);await NET.update(`rooms/${O.code}/meta`,{host:pick});await NET.remove(`rooms/${O.code}/players/${NET.uid}`)}catch(e){}
+      G=null;RUN=null;FXLOCK=false;openTitle();msg("👥 친구랑 하기",`${O.players[pick].n}에게 방장을 넘기고 나왔어`);return}}ONLINE=null;for(const f of O.offs)try{f()}catch(e){}
   try{if(O.host){await NET.set(`rooms/${O.code}/hostOn`,false);await NET.remove(`rooms/${O.code}`)}else await NET.remove(`rooms/${O.code}/players/${NET.uid}`)}catch(e){}
   G=null;RUN=null;FXLOCK=false;openTitle();if(why)msg("👥 친구랑 하기",why)}
 
@@ -1185,6 +1202,7 @@ function publish(){const O=ONLINE;if(!O||!O.host||!G)return;const B=`rooms/${O.c
   const snap={round:O.round,v:Date.now(),P:G.P.map(p=>({n:p.n,k:p.k,c:p.hand.length,o:p.out||0,ps:!!p.passed,h:!!(p.me||p.rh)})),cur:G.cur?{type:G.cur.type,n:G.cur.n,r:G.cur.r,cards:G.cur.cards}:null,
     curBy:G.curBy,rev:G.rev,turn:G.turn,busy:!!G.busy,over:G.over,past:G.past,hist:(G.hist||[]).slice(-14),scores:O.scores};
   NET.set(B+"/snap",JSON.parse(JSON.stringify(snap)));
+  NET.set(B+"/full",JSON.parse(JSON.stringify({round:O.round,P:G.P.map(p=>({n:p.n,k:p.k,hand:p.hand,out:p.out||0,passed:!!p.passed,sealed:!!p.sealed,rh:p.me?NET.uid:(p.rh||null)})),cur:G.cur,curBy:G.curBy,curBonus:G.curBonus||0,rev:G.rev,turn:G.turn,place:G.place,past:G.past,hist:(G.hist||[]).slice(-30),over:G.over,scores:O.scores})));
   G.P.forEach((p,i)=>{if(p.rh){const k=JSON.stringify(p.hand);if(O["h"+i]!==k){O["h"+i]=k;NET.set(`${B}/hands/${i}`,JSON.parse(k))}}})}
 let fxN=0;function fxOut(f,a){if(!ONLINE||!ONLINE.host||FXREPLAY||!G)return;try{NET.push(`rooms/${ONLINE.code}/fx`,JSON.parse(JSON.stringify({f,a,t:Date.now(),n:++fxN})))}catch(e){}}
 for(const k in SFX){const f=SFX[k];SFX[k]=(...a)=>{fxOut("sfx",[k]);return f(...a)}}
@@ -1202,7 +1220,7 @@ async function askPick(src,dst){const T=G.P[dst];const id=await askRemote(src,{t
 async function askOpp(i,list){const t=await askRemote(i,{type:"opp",list},null);return list.includes(t)?t:null}
 function friendEnd(){const O=ONLINE;const rest=G.P.filter(p=>!p.out).sort((a,b)=>a.hand.length-b.hand.length);for(const p of rest){G.place++;p.out=G.place}
   G.P.forEach((p,i)=>O.scores[i]+=[0,3,2,1,0][p.out]);const res={round:O.round,order:G.P.map((p,i)=>({i,n:p.n,k:p.k,o:p.out,h:!!(p.me||p.rh)})),scores:O.scores};
-  NET.set(`rooms/${O.code}/res`,res);render();publish();friendResult(res,0)}
+  O.lastRes=res;NET.set(`rooms/${O.code}/res`,res);render();publish();friendResult(res,0)}
 function friendResult(res,mySeat){const O=ONLINE;if(!O)return;const me=res.order.find(x=>x.i===mySeat);
   if(O.paid!==res.round){O.paid=res.round;const e=[0,15,10,5,2][me.o]||0;META.coins+=e;saveMeta();O.earn=e}
   me.o<=2?SFX.win():SFX.lose();
@@ -1213,8 +1231,33 @@ function friendResult(res,mySeat){const O=ONLINE;if(!O)return;const me=res.order
     const a=b.querySelector("#fAgain");if(a)a.onclick=()=>hostStartRound();const l=b.querySelector("#fLobby");if(l)l.onclick=()=>{ONLINE.inLobby=true;NET.update(`rooms/${O.code}/meta`,{st:"lobby"});lobby()};
     b.querySelector("#fOut").onclick=()=>leaveRoom()},SPEED?900:0)}
 
+/* ───── 방장 이어받기 ───── */
+function hostLost(){const O=ONLINE;const hs=Object.entries(O.players).filter(([u,x])=>x.on!==false&&u!==(O.meta&&O.meta.host)).sort((a,b)=>a[1].seat-b[1].seat);
+  if(!hs.length){leaveRoom("방장이 나갔어");return}
+  if(hs[0][0]===NET.uid){NET.update(`rooms/${O.code}/meta`,{host:NET.uid})}else toast("방장이 나가서 새 방장을 정하는 중…",2500)}
+async function becomeHost(){const O=ONLINE,B=`rooms/${O.code}`;const full=await NET.get(B+"/full");const players=(await NET.get(B+"/players"))||{};const oldHost=O.meta&&O.meta.prevHost;
+  for(const f of O.goffs||[])try{f()}catch(e){}O.goffs=[];FXLOCK=false;
+  const s=O.seat||0,rot=i=>(i-s+4)%4;
+  /* 자리 돌리기: 내가 0번 */
+  const upd={};for(const [u,x] of Object.entries(players)){upd[`${u}/seat`]=rot(x.seat)}
+  await NET.update(B+"/players",upd);
+  O.host=true;O.seat=0;O.taking=false;O.lastAct={};O.act={};NET.set(B+"/hostOn",true);NET.onDisc(B+"/hostOn",false);
+  O.offs.push(NET.on(B+"/hostOn",v=>{if(v===false&&ONLINE&&ONLINE.host)NET.set(B+"/hostOn",true)}));
+  NET.remove(B+"/act");NET.remove(B+"/ask");NET.remove(B+"/ans");
+  O.actOff=NET.on(B+"/act",v=>{O.act=v||{};const w=O.wait;if(w){const a=O.act[w.seat];if(a&&a.q!==O.lastAct[w.seat]){O.lastAct[w.seat]=a.q;w.res(a)}}});O.offs.push(O.actOff);
+  const sc=(full&&full.scores)||O.scores||[0,0,0,0];O.scores=[0,1,2,3].map(v=>sc[(v+s)%4]||0);
+  if(!full||O.inLobby||(O.meta&&O.meta.st==="lobby")){O.inLobby=true;G=null;lobby();toast("👑 내가 방장이 됐어!",2500);return}
+  const P=[0,1,2,3].map(v=>{const q=full.P[(v+s)%4];const p={n:q.n,k:q.k,hand:q.hand||[],out:q.out||0,passed:!!q.passed,sealed:!!q.sealed};
+    if(q.rh===NET.uid){p.me=1;p.n=META.name||q.n}else if(q.rh&&players[q.rh]&&players[q.rh].on!==false)p.rh=q.rh;else if(q.rh){p.n=q.n.replace(/ \(AI\)$/,"")+" (AI)"}return p});
+  const R=i=>i>=0?rot(i):-1;
+  G={P,cur:full.cur||null,curBy:R(full.curBy),curBonus:full.curBonus||0,rev:!!full.rev,turn:R(full.turn),place:full.place||0,busy:false,sel:new Set(),trash:0,diff:.7,over:!!full.over,log:"",hints:3,past:full.past||[],
+    hist:(full.hist||[]).map(e=>{const x={...e};if(x.w!=null)x.w=rot(x.w);if(x.to!=null)x.to=rot(x.to);return x})};
+  O.round=full.round;O.inLobby=false;closeOv();show("table");buildSeats();render();publish();toast("👑 내가 방장이 됐어!",2500);
+  if(G.over){const r=await NET.get(B+"/res");if(r){const res={...r,order:r.order.map(x=>({...x,i:rot(x.i)})),scores:O.scores};O.lastRes=res;O.paid=res.round;friendResult(res,0)}return}
+  setTimeout(()=>step(),600)}
+
 /* ───── 친구: 화면만 따라감 ───── */
-function clientStartRound(round){const O=ONLINE;O.round=round;O.inLobby=false;closeOv();for(const f of O.goffs||[])try{f()}catch(e){}O.goffs=[];O.hand=[];O.snap=null;
+function clientStartRound(round,keep){const O=ONLINE;O.round=round;O.inLobby=false;if(!keep)closeOv();for(const f of O.goffs||[])try{f()}catch(e){}O.goffs=[];O.hand=[];O.snap=null;
   G={P:[],cur:null,curBy:-1,rev:false,turn:-1,busy:true,sel:new Set(),hints:3,past:[],hist:[],over:false,diff:1,log:""};
   const B=`rooms/${O.code}`,t0=Date.now()-1500;show("table");buildSeats();
   O.goffs.push(NET.on(`${B}/hands/${O.seat}`,v=>{O.hand=v||[];applySnap()}));
@@ -1252,7 +1295,7 @@ async function answerAsk(q){const O=ONLINE,B=`rooms/${O.code}`;let v=null;
   NET.set(`${B}/ans/${O.seat}`,{id:q.id,v})}
 
 /* ───── 구글 로그인 + 클라우드 저장 ───── */
-const isGoogle=()=>NET&&NET.user&&!NET.user.isAnonymous;
+function isGoogle(){return !!(NET&&NET.user&&!NET.user.isAnonymous)}
 async function googleLogin(){if(IS_APP){msg("구글 로그인","앱에서 구글 로그인은 다음 업데이트에서 열려! 지금은 웹 버전에서 로그인하면 돼.");return}
   try{await netReady()}catch(e){msg("구글 로그인","인터넷 연결을 확인해줘");return}
   const auth=firebase.auth(),pv=new firebase.auth.GoogleAuthProvider();
@@ -1265,6 +1308,8 @@ async function cloudPull(){if(!isGoogle())return;try{const c=await NET.get(`user
   saveMeta()}catch(e){}}
 let cloudT=null;function cloudPush(){if(!isGoogle())return;clearTimeout(cloudT);cloudT=setTimeout(()=>{try{NET.set(`users/${NET.uid}/meta`,JSON.parse(JSON.stringify({coins:META.coins,runs:META.runs,wins:META.wins,best:META.best,own:META.own,eq:META.eq,name:META.name||""})))}catch(e){}},800)}
 
+/* 시작할 때 몰래 연결해서 로그인 상태 불러오기 */
+setTimeout(()=>{netReady().then(()=>{if(isGoogle())cloudPull();if(!$("#title").classList.contains("hide")&&$("#ov").classList.contains("hide"))openTitle()}).catch(()=>{})},1500);
 /* ───────── 테스트용 ───────── */
 window.__dc={
   img(a){return cardImg({act:a})},
