@@ -326,6 +326,11 @@ img.px{image-rendering:pixelated}
 #evt .swl.l .swa{--d:-5px}#evt .swl.r .swa{--d:5px}@keyframes swb{to{transform:translateX(var(--d))}}
 #evt .swm .ei{font-size:clamp(24px,4.5vh,34px)}
 #table.chaos #hand .pc,#table.chaos .seat .bk{animation:chs .35s ease-in-out 3}@keyframes chs{25%{transform:rotate(-6deg) translateY(-6px)}75%{transform:rotate(6deg) translateY(-6px)}}
+
+#fx{position:absolute;inset:0;z-index:7;pointer-events:none}
+#fx .fxc{position:absolute;left:0;top:0;height:clamp(50px,9vh,80px);margin:calc(clamp(50px,9vh,80px)*-.5) 0 0 calc(clamp(50px,9vh,80px)*-.35);border-radius:5px;box-shadow:0 3px 8px #000b;will-change:transform}
+#fx.spin::after{content:"";position:absolute;left:50%;top:44%;width:260px;height:160px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#e879f966,transparent 70%);animation:fxg .9s ease-out}
+@keyframes fxg{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}50%{opacity:1}to{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}
 #table.rev::before{background:radial-gradient(ellipse at 50% 40%,#5a2a8a 0%,#45206e 45%,#2e1350 80%,#200c3a 100%)}
 .pill.rv{background:#5a1a3a;box-shadow:inset 0 0 0 1px #ff8aa8;color:#ffd0dc;font-weight:900;animation:revp 1s infinite alternate}
 </style>
@@ -336,7 +341,7 @@ img.px{image-rendering:pixelated}
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const VER="2026.12.13 23:43";
+const VER="2026.12.13 23:47";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -706,8 +711,9 @@ async function useAction(i,card,t){
     T.hand.splice(T.hand.indexOf(c),1);S.hand.push(c);const w=weakest(S.hand.filter(x=>x!==c),G.rev);if(w){S.hand.splice(S.hand.indexOf(w),1);T.hand.push(w)}
     evt(src,"🕵️",dst,"강탈!",{taken:[c],given:w?[w]:[]},"#a855f7",S.me||T.me?3200:2400);await sleep(S.me||T.me?2000:1300)}}
   if(card.act==="chaos"){const act=G.P.filter(q=>!q.out),cnt=act.map(q=>q.hand.length),pool=shuffle(act.flatMap(q=>q.hand));
+    SFX.rev();evt(i,"🌀",null,"대혼란!","","#e879f9",1100);if(SPEED){await sleep(1100);await chaosGather(act,cnt)}
     act.forEach((q,k)=>{q.hand=pool.splice(0,cnt[k])});for(const q of G.P)sortHand(q.hand,G.rev);G.sel&&G.sel.clear();
-    SFX.rev();evt(i,"🌀",null,"대혼란!","","#e879f9",2600);document.getElementById("table").classList.add("chaos");setTimeout(()=>document.getElementById("table").classList.remove("chaos"),1400*Math.max(SPEED,.01));render();await sleep(1800)}
+    await chaosFx(act,cnt);render();await sleep(300)}
   if(card.act==="mirror"){evt(i,"🪞",null,"반사 카드 버림","","#38bdf8",1800)}
   for(const q of G.P)sortHand(q.hand,G.rev);render();await sleep(500);
   if(await checkOuts([i,src,dst].filter(x=>x!=null)))return;
@@ -901,6 +907,27 @@ function swapHTML(src,dst,taken,given){const see=G.P[src].me||G.P[dst].me;
   const im=c=>`<img class="swc" src="${see?cardImg(c):BACK}">`;
   const lane=(cs,dir)=>cs.length?`<div class="swl ${dir}"><span class="swa">${dir==="l"?"◀":""}</span>${cs.map(im).join("")}<span class="swa">${dir==="r"?"▶":""}</span></div>`:"";
   return `<div class="sw">${lane(taken,"l")}${lane(given,"r")}</div>`}
+/* 대혼란 연출: 모든 카드가 가운데로 모였다가 소용돌이치고 다시 흩어짐 */
+let FX=null;
+function seatPt(q,R){const i=G.P.indexOf(q),el=i===0?$("#hand"):seatEl(i).querySelector(".bk")||seatEl(i),r=el.getBoundingClientRect();return[r.left+r.width/2-R.left,r.top+r.height/2-R.top]}
+async function chaosGather(act,cnt){const T=$("#table"),R=T.getBoundingClientRect(),cx=R.width/2,cy=R.height*.44;
+  const L=document.createElement("div");L.id="fx";T.appendChild(L);const cards=[];
+  act.forEach((q,k)=>{const [x,y]=seatPt(q,R),n=Math.min(cnt[k],12);for(let m=0;m<n;m++){const im=document.createElement("img");im.src=q.me?cardImg(q.hand[m]||q.hand[0]):BACK;im.className="fxc";
+    im.style.transform=`translate(${x+(m-n/2)*6}px,${y}px) rotate(${(m-n/2)*4}deg)`;L.appendChild(im);cards.push(im)}});
+  for(const h of $("#hand").children)h.style.visibility="hidden";for(const b of document.querySelectorAll(".seat .bk"))b.style.visibility="hidden";
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const t1=520*SPEED;cards.forEach((im,k)=>{im.style.transition=`transform ${t1}ms cubic-bezier(.5,0,.3,1) ${k*8}ms`;im.style.transform=`translate(${cx+(Math.random()-.5)*30}px,${cy+(Math.random()-.5)*20}px) rotate(${Math.random()*360}deg)`});
+  await sleep(600+cards.length*8/ (SPEED||1)*SPEED);
+  /* 소용돌이 */
+  const N=cards.length,t2=900*SPEED;cards.forEach((im,k)=>{const a=k/N*Math.PI*2,rad=40+((k*37)%50);im.style.transition=`transform ${t2}ms cubic-bezier(.4,0,.2,1)`;im.style.transform=`translate(${cx+Math.cos(a)*rad}px,${cy+Math.sin(a)*rad*.6}px) rotate(${a*180/Math.PI+720}deg)`});
+  L.classList.add("spin");await sleep(950);
+  cards.forEach(im=>{im.style.transform=`translate(${cx}px,${cy}px) rotate(${Math.random()*40-20}deg)`});await sleep(350);FX={L,cards,cx,cy}}
+async function chaosFx(act,cnt){if(!FX||!SPEED){FX=null;return}const {L,cards}=FX,R=$("#table").getBoundingClientRect();
+  if(!L.isConnected){FX=null;return}
+  let k=0;act.forEach((q,pi)=>{const [x,y]=seatPt(q,R),n=Math.min(cnt[pi],12);for(let m=0;m<n&&k<cards.length;m++,k++){const im=cards[k];if(q.me)im.src=cardImg(q.hand[m]||q.hand[0]);else im.src=BACK;
+    im.style.transition=`transform ${520*SPEED}ms cubic-bezier(.3,0,.2,1) ${k*10}ms`;im.style.transform=`translate(${x+(m-n/2)*6}px,${y}px) rotate(${(m-n/2)*4}deg)`}});
+  await sleep(650+k*10/(SPEED||1)*SPEED);L.remove();FX=null;
+  for(const h of $("#hand").children)h.style.visibility="";for(const b of document.querySelectorAll(".seat .bk"))b.style.visibility=""}
 let eT=null;function evt(src,ico,dst,title,sub,col="#ffd75a",ms=2600){if(title!=="역공!")hist({k:"ev",w:src,to:dst,ico,t:title.replace("!",""),col});if(SPEED===0)return;const e=$("#evt"),av=i=>i==null?"":`<div class="ea${G.P[i].me?" me":""}"><img class="px" src="${SPR[G.P[i].me?"knight":G.P[i].k]}"><b>${G.P[i].me?"나":G.P[i].n}</b></div>`;
   e.style.setProperty("--ec",col);const swp=typeof sub==="object"&&sub;e.innerHTML=swp?`<div class="er">${av(src)}<div class="swm"><div class="ei">${ico}</div>${swapHTML(src,dst,swp.taken,swp.given)}</div>${av(dst)}</div>`:`<div class="er">${av(src)}<div class="ei">${ico}</div>${dst!=null?`<div class="ear">➜</div>${av(dst)}`:""}</div><div class="et">${title}</div>${sub&&!swp?`<div class="es">${sub}</div>`:""}`;
   e.classList.remove("on");void e.offsetWidth;e.classList.add("on");clearTimeout(eT);eT=setTimeout(()=>e.classList.remove("on"),ms*SPEED)}
