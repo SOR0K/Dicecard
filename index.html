@@ -566,7 +566,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 07:24";
+const VER="2026.12.14 07:45";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -851,10 +851,10 @@ function beats(cb,cur,rev,bonus,curBonus){
   if(cb.type!==cur.type||cb.n!==cur.n)return false;
   return power(cb,rev,bonus)>power(cur,rev,curBonus);
 }
-/* 역공: 1장 더 많이 + 더 센 숫자 (싱글→페어, 페어→트리플, 스트레이트→1장 긴 스트레이트) */
-const UP={single:"pair",pair:"triple"};
+/* 역공: 1장 이상 더 많이 + 같거나 센 숫자 (싱글→페어/트리플, 페어→트리플, 스트레이트→더 긴 스트레이트) */
+const UP={single:["pair","triple"],pair:["triple"]},ORDN={single:1,pair:2,triple:3};
 const SEAL_MAX=2;
-function isCounter(cb,cur){return !!cur&&cb.n===cur.n+1&&(UP[cur.type]===cb.type||(cur.type==="straight"&&cb.type==="straight"))}
+function isCounter(cb,cur){return !!cur&&cb.n>cur.n&&((ORDN[cur.type]&&ORDN[cb.type]>ORDN[cur.type])||(cur.type==="straight"&&cb.type==="straight"))}
 /* 퍼펙트: 3~2 열세 가지 숫자가 다 있음 (빈 숫자는 조커로 채울 수 있음) */
 function isPerfect(h){const rs=new Set(h.filter(c=>!c.j&&!c.act).map(c=>c.r)),j=h.filter(c=>c.j).length;return 13-rs.size<=j}
 
@@ -1125,14 +1125,14 @@ function combosOf(hand,cur){
   // cur와 같은 종류(또는 선이면 모든 종류) 후보
   const out=[],js=hand.filter(c=>c.j),nj=hand.filter(c=>!c.j&&!c.act),by={};
   for(const c of nj)(by[c.r]=by[c.r]||[]).push(c);
-  const want=cur?[cur.type,UP[cur.type]].filter(Boolean):["single","pair","triple","straight"];
+  const want=cur?[cur.type,...(UP[cur.type]||[])]:["single","pair","triple","straight"];
   const add=cards=>{const cb=identify(cards);if(cb)out.push(cb)};
   if(want.includes("single")){for(const c of nj)add([c]);if(js.length)add([js[0]])}
   for(const [t,n] of[["pair",2],["triple",3],["four",4]]){
     if(!want.includes(t)&&!(t==="four"))continue;
     for(const r in by){const g=by[r];if(g.length>=n)add(g.slice(0,n));else if(g.length+js.length>=n&&g.length>=1)add(g.concat(js.slice(0,n-g.length)))}
   }
-  if(want.includes("straight")){const lens=cur?(cur.type==="straight"?[cur.n,cur.n+1]:[cur.n+1]):[3,4,5];
+  if(want.includes("straight")){const lens=cur?(cur.type==="straight"?Array.from({length:13-cur.n},(_,k)=>cur.n+k):[cur.n+1]):[3,4,5];
     for(const L of lens)for(let top=3+L-1;top<=14;top++){const cs=[];let jl=js.length,ok=true;for(let r=top-L+1;r<=top;r++){if(by[r])cs.push(by[r][0]);else if(jl>0){cs.push(js[js.length-jl]);jl--}else{ok=false;break}}if(ok)add(cs)}}
   return out;
 }
@@ -1146,6 +1146,7 @@ function aiMove(p){
   const cost=cb=>{let s=cb.cards.reduce((a,c)=>a+cardP(c),0)/cb.n;
     if(!G.cur)s-=cb.n*(1.2+d);
     for(const c of cb.cards){if(c.j&&cb.n>1)s+=6*d;if(!c.j&&counts[c.r]>cb.cards.filter(x=>x.r===c.r).length)s+=2.5*d}
+    if(G.cur&&cb.n>G.cur.n+1&&!small)s+=3*d;
     if(cb.type==="four")s+=small?-10:9*d;
     if(cb.type==="single"&&cb.r===16)s+=small?0:8*d;
     if(cb.r===13&&cb.type!=="straight")s-=1.5;
@@ -1333,7 +1334,7 @@ function howTo(){
   const ch=(t,c)=>`<span class="hwk${c?" "+c:""}">${t}</span>`;
   const b=openOv(`<h2>게임 규칙</h2><div class="hwg">
   <div class="hwc wide"><div class="hwt">🏆 목표</div><div class="hwd">손패 17장을 <b>제일 먼저</b> 다 털기!</div></div>
-  <div class="hwc"><div class="hwt">🃏 내는 법</div><div class="hwd">앞사람과 <b>같은 모양</b>으로 <b>더 센 숫자</b><br><span class="hwx">싱글 · 페어 · 트리플 · 스트레이트</span><br>못 내면 <b>패스</b><br>⚔️ <b>역공</b>: 1장 더 많이 + 같거나 센 숫자 <span class="hwx">(8→88, 88→999)</span></div></div>
+  <div class="hwc"><div class="hwt">🃏 내는 법</div><div class="hwd">앞사람과 <b>같은 모양</b>으로 <b>더 센 숫자</b><br><span class="hwx">싱글 · 페어 · 트리플 · 스트레이트</span><br>못 내면 <b>패스</b><br>⚔️ <b>역공</b>: 더 많이 + 같거나 센 숫자 <span class="hwx">(7→88, 7→888, 88→999)</span></div></div>
   <div class="hwc"><div class="hwt">💪 센 순서</div><div class="hwd hwrow">${["3","4","…","10","J","Q","K","A"].map(x=>ch(x)).join("")}${ch("2","top")}</div><div class="hwd">조커 = 아무 숫자 · <b>1장만 내면 최강</b></div></div>
   <div class="hwc"><div class="hwt">✨ 특수 숫자</div><div class="hwd">${ch("7")} 다음 사람 건너뛰기<br>${ch("K")} 1장 뺏고 약한 카드 1장 주기<br>${ch("4장")} 포카드 = 무조건 이김 + <b>혁명</b><br>✨ <b>퍼펙트</b>: 3~2 다 있으면 바로 1등</div></div>
   <div class="hwc"><div class="hwt">😈 맥이기 카드</div><div class="hwd">카드 내는 <b>대신</b> 사용<br><span class="hwx">💣 폭탄 · 🚫 봉인 · 🧹 판 쓸기 · 🕵️ 강탈 · 🪞 반사 · 🌀 대혼란</span><br>카드를 <b>꾹 누르면</b> 설명이 떠</div></div>
@@ -1640,6 +1641,10 @@ window.__dc={
     s_p:beats(identify([C(9),C(9,"♥")]),identify([C(8)]),false,0,0),
     st:beats(identify([C(5),C(6,"♥"),C(7),C(8)]),identify([C(3),C(4),C(5)]),false,0,0),
     p_four:beats(identify([C(9),C(9,"♥"),C(9,"♣"),C(9,"◆")]),identify([C(8),C(8,"♥"),C(8,"♣")]),false,0,0),
+    s_t:beats(identify([C(8),C(8,"♥"),C(8,"♣")]),identify([C(7)]),false,0,0),
+    s_t_low:beats(identify([C(6),C(6,"♥"),C(6,"♣")]),identify([C(7)]),false,0,0),
+    st2:beats(identify([C(5),C(6,"♥"),C(7),C(8),C(9)]),identify([C(3),C(4),C(5)]),false,0,0),
+    ai888:combosOf([C(8),C(8,"♥"),C(8,"♣"),C(4)],identify([C(7)])).map(c=>c.cards.map(x=>x.r).join("")).join(","),
     pf:isPerfect([3,4,5,6,7,8,9,10,11,12,13,14,15].map(r=>C(r))),pfj:isPerfect([3,4,5,6,7,8,9,10,11,12,13,14].map(r=>C(r)).concat([{j:1,r:0}])),pfno:isPerfect([3,4,5,6,7,8,9,10,11,12,13,14].map(r=>C(r)))}},
   pfShow(){G.P[0].hand=[3,4,5,6,7,8,9,10,11,12,13,14,15].map(r=>({r,s:"♥",id:900+r})).concat([{j:1,r:0,s:"J",id:999}]);perfects()},
   stage(n){RUN={stage:n,lives:3,coins:0,rules:[]};startRound()},
