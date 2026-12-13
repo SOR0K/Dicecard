@@ -242,6 +242,10 @@ img.px{image-rendering:pixelated}
 .hwc.boss{border-color:#ff6a6a55;background:#ff3a3a12}.hwc.boss .hwt{color:#ff9a8a}.hwc.boss .now{color:#ffd75a}.hwc.boss .now::after{content:" ← 지금!";color:#ffd75a}
 .box{max-height:calc(100% - 16px);overflow-y:auto}
 @media (max-height:500px) and (min-width:700px){.hwg{grid-template-columns:1fr 1fr 1fr;width:min(820px,100%)}.box h2{font-size:22px!important;margin:0!important}.box:has(.hwg){padding-top:8px!important;padding-bottom:8px!important}.hwg~.btn{min-height:28px;padding:3px 18px}.hwd{font-size:11.5px!important;line-height:1.4!important}.hwc{padding:5px 9px!important}.hwt{font-size:13px!important;margin-bottom:1px!important}.hwg{gap:5px!important;margin:4px auto 6px!important}.hwk{font-size:11px;line-height:1.35;min-width:18px}}
+.box h2.pf{background:linear-gradient(90deg,#ffe08a,#ff9ad5,#8ad8ff,#ffe08a);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:pfs 1.5s linear infinite}
+@keyframes pfs{to{background-position:200% 0}}
+.pfrow{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin-top:10px}
+.pfc{animation:pfin .4s backwards cubic-bezier(.2,1.4,.4,1)}@keyframes pfin{from{opacity:0;transform:translateY(30px) scale(.6)}}
 .hwk.top{background:linear-gradient(#ffe08a,#e9b83a)}
 @media (max-height:500px){.hwd{font-size:12px;line-height:1.45}.hwc{padding:6px 10px}.hwg{gap:6px;margin:6px auto 8px}.hwt{font-size:13.5px;margin-bottom:2px}}
 
@@ -293,9 +297,10 @@ let SPEED=1;const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
 /* ───────── 도트 그림 ───────── */
 const PK='#1d1424';
-function pix(f,W=24,H=30,S=8){
-  const g=Array.from({length:H},()=>Array(W).fill(null));
-  const R=(x,y,w,h,c)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&i<W&&j>=0&&j<H)g[j][i]=c};
+function pix(f,W0=24,H0=30,S=8){
+  /* 가장자리에 1칸 여백을 둬서 테두리 선이 잘리지 않게 */
+  const W=W0+2,H=H0+2;const g=Array.from({length:H},()=>Array(W).fill(null));
+  const R=(x,y,w,h,c)=>{x++;y++;for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&i<W&&j>=0&&j<H)g[j][i]=c};
   const P=(x,y,c)=>R(x,y,1,1,c);f(R,P);
   const o=g.map(r=>r.slice());
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!g[y][x]&&((g[y-1]&&g[y-1][x])||(g[y+1]&&g[y+1][x])||g[y][x-1]||g[y][x+1]))o[y][x]=PK;
@@ -520,9 +525,15 @@ function power(cb,rev,bonus=0){if(cb.type==="single"&&cb.r===16)return 1000;retu
 function beats(cb,cur,rev,bonus,curBonus){
   if(!cur)return true;
   if(cb.type==="four"&&cur.type!=="four")return true;
+  if(isCounter(cb,cur))return power(cb,rev,bonus)>power(cur,rev,curBonus);
   if(cb.type!==cur.type||cb.n!==cur.n)return false;
   return power(cb,rev,bonus)>power(cur,rev,curBonus);
 }
+/* 역공: 1장 더 많이 + 더 센 숫자 (싱글→페어, 페어→트리플, 스트레이트→1장 긴 스트레이트) */
+const UP={single:"pair",pair:"triple"};
+function isCounter(cb,cur){return !!cur&&cb.n===cur.n+1&&(UP[cur.type]===cb.type||(cur.type==="straight"&&cb.type==="straight"))}
+/* 퍼펙트: 3~2 열세 가지 숫자가 다 있음 (빈 숫자는 조커로 채울 수 있음) */
+function isPerfect(h){const rs=new Set(h.filter(c=>!c.j&&!c.act).map(c=>c.r)),j=h.filter(c=>c.j).length;return 13-rs.size<=j}
 
 /* ───────── 룰 카드 ───────── */
 const RULES={
@@ -547,7 +558,7 @@ const MAXR=5;
 
 /* ───────── 상대 ───────── */
 const FOES=[{k:"goblin",n:"깐족이 고블린"},{k:"skeleton",n:"뼈다귀"},{k:"warlock",n:"마녀 모르가"},{k:"wolf",n:"킁킁 늑대"},{k:"golem",n:"돌돌이 골렘"}];
-const BOSS={4:{k:"orc",n:"오크 대장",rule:"보스의 ♠로만 낸 조합은 세기 +3",id:"spade3"},8:{k:"dragon",n:"붉은 드래곤",rule:"드래곤은 패스할 때마다 가장 약한 카드 1장을 버림",id:"dtrash"}};
+const BOSS={4:{k:"orc",n:"오크 대장",rule:"보스의 ♠로만 낸 조합은 세기 +3",id:"spade3"},8:{k:"dragon",n:"붉은 드래곤",rule:"패스할 때마다 가장 약한 카드 1장 버림",id:"dtrash"}};
 const STAGES=8;
 
 /* ───────── 사운드 ───────── */
@@ -582,8 +593,16 @@ function startRound(){
   // 선: 선공권이 있거나, ♣3을 가진 사람
   G.turn=has("first")?0:Math.max(0,P.findIndex(p=>p.hand.some(c=>c.r===3&&c.s==="♣")));
   show("table");closeOv();buildSeats();render();banner(boss?`보스전! ${boss.n}`:`스테이지 ${st}`);
-  setTimeout(()=>step(),SPEED?900:0);
+  setTimeout(async()=>{if(await perfects())return;step()},SPEED?900:0);
 }
+async function perfects(){
+  for(let i=0;i<4;i++){const p=G.P[i];if(!isPerfect(p.hand))continue;
+    if(SPEED){SFX.win();banner("✨ PERFECT ✨");const seen={},show=[];for(let r=3;r<=15;r++){const c=p.hand.find(x=>!x.j&&!x.act&&x.r===r);show.push(c||p.hand.filter(x=>x.j).find(x=>!show.includes(x)))}
+      const b=openOv(`<h2 class="pf">✨ PERFECT ✨</h2><p>${p.me?"말도 안 돼! 3부터 2까지 다 있어. <b>바로 1등!</b>":`${p.n}이(가) 3부터 2까지 다 모았다! 바로 1등`}</p><div class="pfrow" style="--cw:clamp(30px,4.6vw,58px)"></div>`);
+      show.forEach((c,k)=>{const el=cardEl(c);el.style.animationDelay=(k*.07)+"s";el.classList.add("pfc");b.querySelector(".pfrow").appendChild(el)});
+      await sleep(3200);closeOv()}
+    p.hand=[];if(await checkOuts([i]))return true;if(G.turn===i)G.turn=nextIdx(i)}
+  return false}
 // 공정 배분: 64장을 16장씩. 최강(2·A·조커 10장)은 2,2,3,3장으로 나누고 조커는 서로 다른 사람에게
 function deal(P){
   const deck=newDeck(),top=deck.filter(c=>c.j||c.r>=14),rest=shuffle(deck.filter(c=>!(c.j||c.r>=14)));
@@ -666,10 +685,11 @@ function aiAction(p,i){
 async function doPlay(i,cards){
   const p=G.P[i],cb=identify(cards);const bonus=bonusFor(p,cb);
   for(const c of cards)p.hand.splice(p.hand.indexOf(c),1);
+  const ctr=isCounter(cb,G.cur);
   if(G.cur){G.past.push(...G.cur.cards);if(G.past.length>14)G.past.splice(0,G.past.length-14)}
   G.cur=cb;G.curBy=i;G.curBonus=bonus;for(const q of G.P)q.passed=false;
   SFX.card();const label=`${TN[cb.type]} ${cb.type==="straight"?face(cb.r-cb.n+1)+"~"+face(cb.r):cb.r===16?"조커":face(cb.r)}${bonus?` (+${bonus})`:""}`;
-  G.log="";bubble(i,TN[cb.type]);
+  G.log="";bubble(i,ctr?"⚔️ 역공!":TN[cb.type]);if(ctr){banner("⚔️ 역공!");SFX.rev()}
   if(p.me&&has("diamond")){const n=cards.filter(c=>c.s==="◆").length;if(n){RUN.coins+=n;SFX.coin();toast(`다이아 상인: 코인 +${n}`)}}
   if(p.me&&has("str8")&&cb.type==="straight"){RUN.coins+=2;SFX.coin()}
   render();await sleep(450);
@@ -722,14 +742,14 @@ function combosOf(hand,cur){
   // cur와 같은 종류(또는 선이면 모든 종류) 후보
   const out=[],js=hand.filter(c=>c.j),nj=hand.filter(c=>!c.j&&!c.act),by={};
   for(const c of nj)(by[c.r]=by[c.r]||[]).push(c);
-  const want=cur?[cur.type]:["single","pair","triple","straight"];
+  const want=cur?[cur.type,UP[cur.type]].filter(Boolean):["single","pair","triple","straight"];
   const add=cards=>{const cb=identify(cards);if(cb)out.push(cb)};
   if(want.includes("single")){for(const c of nj)add([c]);if(js.length)add([js[0]])}
   for(const [t,n] of[["pair",2],["triple",3],["four",4]]){
     if(!want.includes(t)&&!(t==="four"))continue;
     for(const r in by){const g=by[r];if(g.length>=n)add(g.slice(0,n));else if(g.length+js.length>=n&&g.length>=1)add(g.concat(js.slice(0,n-g.length)))}
   }
-  if(want.includes("straight")){const lens=cur?[cur.n]:[3,4,5];
+  if(want.includes("straight")){const lens=cur?(cur.type==="straight"?[cur.n,cur.n+1]:[cur.n+1]):[3,4,5];
     for(const L of lens)for(let top=3+L-1;top<=14;top++){const cs=[];let jl=js.length,ok=true;for(let r=top-L+1;r<=top;r++){if(by[r])cs.push(by[r][0]);else if(jl>0){cs.push(js[js.length-jl]);jl--}else{ok=false;break}}if(ok)add(cs)}}
   return out;
 }
@@ -804,7 +824,7 @@ function render(){
 function fitOval(){const t=$("#table"),m=$("#me");if(t&&m)t.style.setProperty("--handH",m.offsetHeight+"px");fitSprites()}
 /* 도트 그림이 화면 픽셀에 딱 맞게 (한 칸 = 화면 픽셀 정수배) → 픽셀이 잘리지 않음 */
 function fitSprites(){const d=window.devicePixelRatio||1;for(const a of document.querySelectorAll(".seat .ava")){const im=a.querySelector("img");if(!im)continue;
-  const k=Math.max(1,Math.floor(a.clientHeight*d/30));im.style.height=(30*k/d)+"px";im.style.width=(24*k/d)+"px"}}
+  const k=Math.max(1,Math.floor(a.clientHeight*d/32));im.style.height=(32*k/d)+"px";im.style.width=(26*k/d)+"px"}}
 addEventListener("resize",()=>{if(G)fitOval();else fitSprites()});
 function highlightTurn(){const mc=$("#mySeat .myc");if(mc&&G.P)mc.textContent=G.P[0].out?"":`${G.P[0].hand.length}장`;
   const my=G.turn===0&&!G.over&&!G.P[0].out;$("#hand").classList.toggle("myturn",my);$("#myTurn").classList.toggle("on",my);{const h=$("#hand"),mt=$("#myTurn");mt.style.left=(h.offsetLeft+h.offsetWidth/2)+"px";mt.style.top=(h.offsetTop-12)+"px"}for(let i=0;i<4;i++)seatEl(i).classList.toggle("turn",G.turn===i&&!G.over)}
@@ -874,9 +894,9 @@ function howTo(){
   const ch=(t,c)=>`<span class="hwk${c?" "+c:""}">${t}</span>`;
   const b=openOv(`<h2>게임 규칙</h2><div class="hwg">
   <div class="hwc wide"><div class="hwt">🏆 목표</div><div class="hwd">손패 16장을 <b>제일 먼저</b> 다 털기!</div></div>
-  <div class="hwc"><div class="hwt">🃏 내는 법</div><div class="hwd">앞사람과 <b>같은 모양</b>으로 <b>더 센 숫자</b><br><span class="hwx">싱글 · 페어 · 트리플 · 스트레이트</span><br>못 내면 <b>패스</b> → 다 패스하면 마지막 사람부터 새로</div></div>
+  <div class="hwc"><div class="hwt">🃏 내는 법</div><div class="hwd">앞사람과 <b>같은 모양</b>으로 <b>더 센 숫자</b><br><span class="hwx">싱글 · 페어 · 트리플 · 스트레이트</span><br>못 내면 <b>패스</b><br>⚔️ <b>역공</b>: 1장 더 많이 + 더 센 숫자 <span class="hwx">(8→99, 88→999)</span></div></div>
   <div class="hwc"><div class="hwt">💪 센 순서</div><div class="hwd hwrow">${["3","4","…","10","J","Q","K","A"].map(x=>ch(x)).join("")}${ch("2","top")}</div><div class="hwd">조커 = 아무 숫자 · <b>1장만 내면 최강</b></div></div>
-  <div class="hwc"><div class="hwt">✨ 특수 숫자</div><div class="hwd">${ch("7")} 다음 사람 건너뛰기<br>${ch("K")} 1장 뺏고 약한 카드 1장 주기<br>${ch("4장")} 포카드 = 무조건 이김 + <b>혁명</b> (숫자 반대로)</div></div>
+  <div class="hwc"><div class="hwt">✨ 특수 숫자</div><div class="hwd">${ch("7")} 다음 사람 건너뛰기<br>${ch("K")} 1장 뺏고 약한 카드 1장 주기<br>${ch("4장")} 포카드 = 무조건 이김 + <b>혁명</b><br>✨ <b>퍼펙트</b>: 3~2 다 있으면 바로 1등</div></div>
   <div class="hwc"><div class="hwt">😈 맥이기 카드</div><div class="hwd">카드 내는 <b>대신</b> 사용<br><span class="hwx">💣 폭탄 · 🚫 봉인 · 🧹 판 쓸기 · 🕵️ 강탈 · 🪞 반사</span><br>카드를 <b>꾹 누르면</b> 설명이 떠</div></div>
   <div class="hwc"><div class="hwt">❤️ 목숨</div><div class="hwd"><b>꼴찌(4등)</b>면 목숨 -1<br>목숨 3개로 <b>8스테이지</b> 버티기<br><span class="hwx">힌트는 판마다 3번</span></div></div>
   <div class="hwc boss"><div class="hwt">👑 보스</div><div class="hwd">${Object.entries(BOSS).map(([st,b])=>`<div class="bl${typeof RUN!=="undefined"&&RUN&&+st===RUN.stage&&G&&!G.over?' now':""}"><b>${st}스테이지 ${b.n}</b><br><span class="hwx">${b.rule}</span></div>`).join("")}<div class="hwx">보스전은 <b>3등부터</b> 목숨 -1</div></div></div>
@@ -909,6 +929,15 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const
 
 /* ───────── 테스트용 ───────── */
 window.__dc={
+  t(){const C=(r,s="♠")=>({r,s,id:Math.random()});return{
+    p_t:beats(identify([C(9),C(9,"♥"),C(9,"♣")]),identify([C(8),C(8,"♥")]),false,0,0),
+    p_t_low:beats(identify([C(7),C(7,"♥"),C(7,"♣")]),identify([C(8),C(8,"♥")]),false,0,0),
+    s_p:beats(identify([C(9),C(9,"♥")]),identify([C(8)]),false,0,0),
+    st:beats(identify([C(5),C(6,"♥"),C(7),C(8)]),identify([C(3),C(4),C(5)]),false,0,0),
+    p_four:beats(identify([C(9),C(9,"♥"),C(9,"♣"),C(9,"◆")]),identify([C(8),C(8,"♥"),C(8,"♣")]),false,0,0),
+    pf:isPerfect([3,4,5,6,7,8,9,10,11,12,13,14,15].map(r=>C(r))),pfj:isPerfect([3,4,5,6,7,8,9,10,11,12,13,14].map(r=>C(r)).concat([{j:1,r:0}])),pfno:isPerfect([3,4,5,6,7,8,9,10,11,12,13,14].map(r=>C(r)))}},
+  pfShow(){G.P[0].hand=[3,4,5,6,7,8,9,10,11,12,13,14,15].map(r=>({r,s:"♥",id:900+r})).concat([{j:1,r:0,s:"J",id:999}]);perfects()},
+  stage(n){RUN={stage:n,lives:3,coins:0,rules:[]};startRound()},
   async sim(n=20){SPEED=0;const res=[];
     for(let k=0;k<n;k++){RUN={stage:1,lives:3,coins:0,rules:[]};
       for(let s=0;s<STAGES&&RUN&&RUN.lives>0;s++){startRound();let g=0;
