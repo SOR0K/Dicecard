@@ -250,6 +250,7 @@ img.px{image-rendering:pixelated}
 @media (max-height:500px){.hwd{font-size:12px;line-height:1.45}.hwc{padding:6px 10px}.hwg{gap:6px;margin:6px auto 8px}.hwt{font-size:13.5px;margin-bottom:2px}}
 
 /* 설정 */
+.box .giveup{margin-top:12px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff33}
 .ver{margin-top:10px;font-size:11px;color:var(--dim);opacity:.8}
 .setList{display:flex;flex-direction:column;gap:8px;margin:10px auto 14px;width:min(300px,80vw)}
 .setRow{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:14px;background:#ffffff0f;box-shadow:inset 0 0 0 1px #e9c46a44;font-weight:900;font-size:15px;text-align:left}
@@ -316,6 +317,14 @@ img.px{image-rendering:pixelated}
 .hs{display:flex}.hs .htag{margin-left:8px}
 .hstart{text-align:center;font-size:11px;color:var(--dim);padding:4px 0 0;opacity:.8}
 .hs{text-align:center;font-size:11.5px;color:var(--dim);padding:2px 0}
+
+#evt .swm{display:flex;flex-direction:column;align-items:center;gap:4px}
+#evt .sw{display:flex;flex-direction:column;gap:6px}
+#evt .swl{display:flex;align-items:center;gap:4px;justify-content:center}
+#evt .swc{height:clamp(44px,8.5vh,70px);border-radius:5px;box-shadow:0 2px 6px #000a}
+#evt .swa{font-size:22px;font-weight:900;color:var(--ec);min-width:14px;animation:swb .6s ease-in-out infinite alternate}
+#evt .swl.l .swa{--d:-5px}#evt .swl.r .swa{--d:5px}@keyframes swb{to{transform:translateX(var(--d))}}
+#evt .swm .ei{font-size:clamp(24px,4.5vh,34px)}
 #table.rev::before{background:radial-gradient(ellipse at 50% 40%,#5a2a8a 0%,#45206e 45%,#2e1350 80%,#200c3a 100%)}
 .pill.rv{background:#5a1a3a;box-shadow:inset 0 0 0 1px #ff8aa8;color:#ffd0dc;font-weight:900;animation:revp 1s infinite alternate}
 </style>
@@ -326,7 +335,7 @@ img.px{image-rendering:pixelated}
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const VER="2026.12.13 23:31";
+const VER="2026.12.13 23:38";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -686,12 +695,14 @@ async function useAction(i,card,t){
   const S=G.P[src],T=dst!=null?G.P[dst]:null;
   if(card.act==="bomb"){const give=[];for(let k=0;k<2;k++){const w=weakest(S.hand.filter(c=>!give.includes(c)),G.rev);if(w)give.push(w)}
     for(const c of give){S.hand.splice(S.hand.indexOf(c),1);T.hand.push(c)}
-    const gs=give.map(cn).join(", ")||"없음";evt(src,"💣",dst,"폭탄!",T.me?give.map(c=>chipE(c,"+")).join(""):S.me?give.map(c=>chipE(c,"-")).join(""):"","#ff7a3a",S.me||T.me?3200:2400);SFX.cut();await sleep(S.me||T.me?2000:1300)}
+    const gs=give.map(cn).join(", ")||"없음";evt(src,"💣",dst,"폭탄!",{taken:[],given:give},"#ff7a3a",S.me||T.me?3200:2400);SFX.cut();await sleep(S.me||T.me?2000:1300)}
   if(card.act==="seal"){T.sealed=true;evt(src,"🚫",dst,"봉인!","","#94a3b8",T.me?3000:2400);await sleep(T.me?1800:1300)}
   if(card.act==="steal"&&T.hand.length){let c;
-    if(S.me)c=await pickFrom(T);else{const pool=T.hand.filter(isCard);c=(pool.length?pool:T.hand).slice().sort((a,b)=>(b.j?99:(G.rev?18-b.r:b.r))-(a.j?99:(G.rev?18-a.r:a.r)))[0]}
+    if(S.me)c=await pickFrom(T);else{const pool=T.hand.filter(isCard);c=(pool.length?pool:T.hand).slice().sort((a,b)=>(b.j?99:(G.rev?18-b.r:b.r))-(a.j?99:(G.rev?18-a.r:a.r)))[0];
+      const w0=weakest(S.hand,G.rev),pv=x=>x.act?5:x.j?99:(G.rev?18-x.r:x.r);if(c&&w0&&!c.j&&!c.act&&pv(c)<=pv(w0))c=null}
+    if(!c){evt(src,"🕵️",dst,"강탈 포기","","#a855f7",2000);await sleep(1200)}else{
     T.hand.splice(T.hand.indexOf(c),1);S.hand.push(c);const w=weakest(S.hand.filter(x=>x!==c),G.rev);if(w){S.hand.splice(S.hand.indexOf(w),1);T.hand.push(w)}
-    evt(src,"🕵️",dst,"강탈!",S.me?chipE(c,"+")+(w?chipE(w,"-"):""):T.me?chipE(c,"-")+(w?chipE(w,"+"):""):"","#a855f7",S.me||T.me?3200:2400);await sleep(S.me||T.me?2000:1300)}
+    evt(src,"🕵️",dst,"강탈!",{taken:[c],given:w?[w]:[]},"#a855f7",S.me||T.me?3200:2400);await sleep(S.me||T.me?2000:1300)}}
   if(card.act==="mirror"){evt(i,"🪞",null,"반사 카드 버림","","#38bdf8",1800)}
   for(const q of G.P)sortHand(q.hand,G.rev);render();await sleep(500);
   if(await checkOuts([i,src,dst].filter(x=>x!=null)))return;
@@ -701,7 +712,8 @@ async function useAction(i,card,t){
   G.turn=nextIdx(i);checkTrickEnd();step();
 }
 function pickFrom(T){return new Promise(res=>{if(SPEED===0)return res(T.hand[0]);
-  const b=openOv(`<h2>🕵️ ${T.n}의 패</h2><p>뺏을 카드를 1장 골라 (내 가장 약한 카드 1장이 넘어가)</p><div id="pk" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;--cw:clamp(44px,6vw,70px)"></div>`);
+  const b=openOv(`<h2>🕵️ ${T.n}의 패</h2><p>뺏을 카드를 1장 골라 (내 가장 약한 카드 1장이 넘어가)</p><div id="pk" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;--cw:clamp(44px,6vw,70px)"></div><button class="btn giveup">🗑 그냥 버리기</button>`);
+  b.querySelector(".giveup").onclick=()=>{closeOv();res(null)};
   for(const c of T.hand){const el=cardEl(c);el.style.cursor="pointer";el.onclick=()=>{closeOv();res(c)};b.querySelector("#pk").appendChild(el)}})}
 function aiAction(p,i){
   const acts=p.hand.filter(c=>c.act);if(!acts.length)return null;
@@ -759,17 +771,18 @@ async function kingSteal(i){
   const p=G.P[i],others=G.P.map((q,j)=>j).filter(j=>j!==i&&!G.P[j].out&&G.P[j].hand.length);
   if(!others.length)return;
   let t;
-  if(p.me){t=await chooseOpp(others)}else{t=others.sort((a,b)=>G.P[a].hand.length-G.P[b].hand.length)[0]}
+  if(p.me){t=await chooseOpp(others,undefined,undefined,true);if(t==null){hist({k:"pass",w:i,t:"✋ K 뺏기 안 함"});return}}else{t=others.sort((a,b)=>G.P[a].hand.length-G.P[b].hand.length)[0]}
   const q=G.P[t],n=p.me&&has("king")?2:1;const got=[];
   for(let k=0;k<n&&q.hand.length;k++){const c=q.hand.splice(Math.floor(Math.random()*q.hand.length),1)[0];p.hand.push(c);got.push(c)}
   const give=weakest(p.hand.filter(c=>!got.includes(c)),G.rev)||weakest(p.hand,G.rev);if(give){p.hand.splice(p.hand.indexOf(give),1);q.hand.push(give)}
   sortHand(p.hand,G.rev);sortHand(q.hand,G.rev);SFX.steal();
   const gs=got.map(cn).join(", ");
-  evt(i,"✋",t,"K 뺏기!",p.me?got.map(c=>chipE(c,"+")).join("")+(give?chipE(give,"-"):""):q.me?got.map(c=>chipE(c,"-")).join("")+(give?chipE(give,"+"):""):"","#ef4444",q.me||p.me?3200:2400);
+  evt(i,"✋",t,"K 뺏기!",{taken:got,given:give?[give]:[]},"#ef4444",q.me||p.me?3200:2400);
   render();await sleep(q.me||p.me?2200:1400);
 }
-function chooseOpp(list,title="👑 K! 누구 카드를 뺏을까?",desc="무작위로 1장 뺏고, 내 가장 약한 카드 1장을 줘"){return new Promise(res=>{if(SPEED===0)return res(list[0]);
-  const b=openOv(`<h2>${title}</h2><p>${desc}</p><div class="opp">${list.map(j=>`<button data-j="${j}"><img class="px" src="${SPR[G.P[j].k]}" alt="">${G.P[j].n}<small>${G.P[j].hand.length}장</small></button>`).join("")}</div>`);
+function chooseOpp(list,title="👑 K! 누구 카드를 뺏을까?",desc="무작위로 1장 뺏고, 내 가장 약한 카드 1장을 줘",skip=false){return new Promise(res=>{if(SPEED===0)return res(list[0]);
+  const b=openOv(`<h2>${title}</h2><p>${desc}</p><div class="opp">${list.map(j=>`<button data-j="${j}"><img class="px" src="${SPR[G.P[j].k]}" alt="">${G.P[j].n}<small>${G.P[j].hand.length}장</small></button>`).join("")}</div>${skip?`<button class="btn giveup">🗑 안 뺏기</button>`:""}`);
+  const gu=b.querySelector(".giveup");if(gu)gu.onclick=()=>{closeOv();res(null)};
   b.querySelectorAll(".opp button").forEach(x=>x.onclick=()=>{closeOv();res(+x.dataset.j)})})}
 
 /* ───────── AI ───────── */
@@ -877,8 +890,12 @@ let tipT=null;function cardTip(el,t){const T=$("#table"),tp=$("#tip"),r=el.getBo
   }
 /* 이벤트 알림: [누가] 아이콘 → [누구] + 한 줄 */
 const chipE=(c,sg)=>`<span class="ech ${sg==="+"?"p":"m"}">${sg}<i class="hc${c.j?" jk":RED(c.s)?" r":""}">${c.act?ACT[c.act].e:c.j?"조커":face(c.r)+c.s}</i></span>`;
+function swapHTML(src,dst,taken,given){const see=G.P[src].me||G.P[dst].me;
+  const im=c=>`<img class="swc" src="${see?cardImg(c):BACK}">`;
+  const lane=(cs,dir)=>cs.length?`<div class="swl ${dir}"><span class="swa">${dir==="l"?"◀":""}</span>${cs.map(im).join("")}<span class="swa">${dir==="r"?"▶":""}</span></div>`:"";
+  return `<div class="sw">${lane(taken,"l")}${lane(given,"r")}</div>`}
 let eT=null;function evt(src,ico,dst,title,sub,col="#ffd75a",ms=2600){if(title!=="역공!")hist({k:"ev",w:src,to:dst,ico,t:title.replace("!",""),col});if(SPEED===0)return;const e=$("#evt"),av=i=>i==null?"":`<div class="ea${G.P[i].me?" me":""}"><img class="px" src="${SPR[G.P[i].me?"knight":G.P[i].k]}"><b>${G.P[i].me?"나":G.P[i].n}</b></div>`;
-  e.style.setProperty("--ec",col);e.innerHTML=`<div class="er">${av(src)}<div class="ei">${ico}</div>${dst!=null?`<div class="ear">➜</div>${av(dst)}`:""}</div><div class="et">${title}</div>${sub?`<div class="es">${sub}</div>`:""}`;
+  e.style.setProperty("--ec",col);const swp=typeof sub==="object"&&sub;e.innerHTML=swp?`<div class="er">${av(src)}<div class="swm"><div class="ei">${ico}</div>${swapHTML(src,dst,swp.taken,swp.given)}</div>${av(dst)}</div>`:`<div class="er">${av(src)}<div class="ei">${ico}</div>${dst!=null?`<div class="ear">➜</div>${av(dst)}`:""}</div><div class="et">${title}</div>${sub&&!swp?`<div class="es">${sub}</div>`:""}`;
   e.classList.remove("on");void e.offsetWidth;e.classList.add("on");clearTimeout(eT);eT=setTimeout(()=>e.classList.remove("on"),ms*SPEED)}
 let tT=null;function toast(t,ms=1600){if(SPEED===0)return;const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("on"),ms)}
 const ov=$("#ov");
@@ -980,7 +997,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const
 
 /* ───────── 테스트용 ───────── */
 window.__dc={
-  evtDemo(n){if(n===1)evt(1,"💣",0,"폭탄!","약한 카드 2장이 <b>나</b>한테 넘어왔어","#ff7a3a",99999);if(n===2)evt(2,"🕵️",0,"강탈!",chipE({r:14,s:"♥"},"-")+chipE({r:3,s:"♠"},"+"),"#a855f7",99999);if(n===3)evt(0,"⚔️",null,"역공!","페어 88 위에 트리플 999","#ffd75a",99999)},
+  evtDemo(n){if(n===1)evt(1,"💣",0,"폭탄!","약한 카드 2장이 <b>나</b>한테 넘어왔어","#ff7a3a",99999);if(n===2)evt(2,"🕵️",0,"강탈!",{taken:[{r:14,s:"♥"}],given:[{r:3,s:"♠"}]},"#a855f7",99999);if(n===4)evt(1,"💣",0,"폭탄!",{taken:[],given:[{r:3,s:"♣"},{r:4,s:"♦"}]},"#ff7a3a",99999);if(n===5)evt(1,"✋",3,"K 뺏기!",{taken:[{r:9,s:"♠"}],given:[{r:3,s:"♥"}]},"#ef4444",99999);if(n===3)evt(0,"⚔️",null,"역공!","페어 88 위에 트리플 999","#ffd75a",99999)},
   t(){const C=(r,s="♠")=>({r,s,id:Math.random()});return{
     p_t:beats(identify([C(9),C(9,"♥"),C(9,"♣")]),identify([C(8),C(8,"♥")]),false,0,0),
     p_t_low:beats(identify([C(7),C(7,"♥"),C(7,"♣")]),identify([C(8),C(8,"♥")]),false,0,0),
