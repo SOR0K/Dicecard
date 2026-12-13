@@ -41,7 +41,7 @@ jobs:
         run: |
           cd app/android/app/src/main
           # 가로 화면으로 고정
-          sed -i 's/<activity /<activity android:screenOrientation="sensorLandscape" /' AndroidManifest.xml
+          perl -0pi -e 's/<activity(\s)/<activity android:screenOrientation="sensorLandscape"$1/' AndroidManifest.xml
           # 상태바 숨기기
           sed -i 's#<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">#&\n        <item name="android:windowFullscreen">true</item>#' res/values/styles.xml
           grep -n "screenOrientation" AndroidManifest.xml || echo "가로 고정 못 넣음"
