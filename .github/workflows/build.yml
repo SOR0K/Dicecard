@@ -20,6 +20,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
 
       - name: 웹 게임을 앱 껍데기(Capacitor)에 넣기
         run: |
@@ -87,7 +90,12 @@ jobs:
         run: |
           cd app/android
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon -q
+          # 메이븐 서버가 가끔 "너무 많은 요청(429)"을 돌려줘서 최대 4번 재시도
+          for n in 1 2 3 4; do
+            ./gradlew assembleRelease --no-daemon -q && break
+            echo "빌드 실패 $n번째 — 잠시 후 다시 시도"; sleep $((n*30))
+            [ $n = 4 ] && exit 1
+          done
           mkdir -p ../../build
           cp app/build/outputs/apk/release/app-release.apk ../../build/DICECARD.apk
           ls -la ../../build
