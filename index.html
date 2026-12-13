@@ -53,9 +53,7 @@ img.px{image-rendering:pixelated}
   <div class="pill cn hide">🪙 <b id="tCn"></b></div>
   <div class="pill rv hide" id="tRev">🔄 혁명 중 · 낮은 숫자가 셈</div>
   <div id="rules"></div>
-  <button class="pill fsb" id="fsBtn" aria-label="전체화면">⛶ 전체화면</button>
-  <button class="pill" id="helpBtn">❔ 규칙</button>
-  <button class="pill" id="sndBtn" aria-label="소리">🔊</button>
+  <button class="pill" id="setBtn" aria-label="설정">⚙️ 설정</button>
 </header>
 <main id="scr">
 
@@ -131,10 +129,10 @@ img.px{image-rendering:pixelated}
   <div class="seat" id="s3"></div>
   <div id="me">
     <div id="mySeat" class="seat"></div>
-    <div id="hand"></div>
+    <div id="hand"></div><div id="myTurn">내 차례!</div>
     <div id="acts"><button class="btn gold" id="playBtn">내기</button><button class="btn" id="passBtn">패스</button><button class="btn sm" id="hintBtn">💡 힌트</button><button class="btn gold hide" id="skipBtn">⏩ 결과 바로 보기</button></div>
   </div>
-  <div id="ban"></div><div id="toast"></div>
+  <div id="ban"></div><div id="toast"></div><div id="tip"></div>
 </section>
 
 <style>
@@ -243,6 +241,31 @@ img.px{image-rendering:pixelated}
 .hwk{display:inline-block;min-width:22px;padding:1px 5px;border-radius:6px;background:#fffdf6;color:#1b1530;font-weight:800;font-size:12.5px;text-align:center;line-height:1.5;box-shadow:0 1px 0 #0005}
 .hwk.top{background:linear-gradient(#ffe08a,#e9b83a)}
 @media (max-height:500px){.hwd{font-size:12px;line-height:1.45}.hwc{padding:6px 10px}.hwg{gap:6px;margin:6px auto 8px}.hwt{font-size:13.5px;margin-bottom:2px}}
+
+/* 설정 */
+.setList{display:flex;flex-direction:column;gap:8px;margin:10px auto 14px;width:min(300px,80vw)}
+.setRow{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:14px;background:#ffffff0f;box-shadow:inset 0 0 0 1px #e9c46a44;font-weight:900;font-size:15px;text-align:left}
+.setRow span{font-size:20px;width:26px;text-align:center}.setRow:active{background:#e9c46a33}
+/* 누구 차례인지 */
+.seat .ava{position:relative}
+.seat.turn .ava::before{content:"";position:absolute;left:50%;bottom:-6%;width:150%;aspect-ratio:2.6;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse,#ffe08acc 0%,#f3cf6b55 45%,transparent 70%);animation:tglow 1s ease-in-out infinite alternate;z-index:-1}
+.seat.turn .ava::after{content:"▼";position:absolute;left:50%;top:-4px;transform:translate(-50%,-100%);color:#ffd75a;font-size:clamp(16px,2.6vh,24px);text-shadow:0 0 10px #ffb800,0 2px 0 #0008;animation:tbob .6s ease-in-out infinite alternate}
+.seat.turn .ava img{filter:drop-shadow(0 0 10px #ffd75acc)}
+.seat.turn .nm{transform:scale(1.12);box-shadow:0 0 18px #ffd75a!important}
+@keyframes tglow{from{opacity:.55;transform:translateX(-50%) scale(.9)}to{opacity:1;transform:translateX(-50%) scale(1.08)}}
+@keyframes tbob{from{transform:translate(-50%,-100%)}to{transform:translate(-50%,-135%)}}
+#me{position:relative}
+#hand{transition:box-shadow .3s;border-radius:16px;justify-self:center;width:max-content;max-width:100%;box-sizing:border-box;padding-left:calc(var(--cw)*.22 + 6px);padding-right:calc(var(--cw)*.22 + 6px)}
+#hand .pc{-webkit-touch-callout:none;touch-action:manipulation}
+#hand.myturn{box-shadow:0 0 0 2px #ffd75a,0 0 26px #ffd75a88;animation:hglow 1.1s ease-in-out infinite alternate}
+@keyframes hglow{from{box-shadow:0 0 0 2px #ffd75a99,0 0 14px #ffd75a44}to{box-shadow:0 0 0 2px #ffd75a,0 0 30px #ffd75aaa}}
+#myTurn{position:absolute;left:50%;top:-30px;transform:translateX(-50%);padding:3px 14px;border-radius:999px;background:linear-gradient(#ffe08a,#e9b83a);color:#2a1800;font-weight:900;font-size:13px;box-shadow:0 2px 8px #0008;opacity:0;pointer-events:none;transition:opacity .2s;z-index:3}
+#myTurn.on{opacity:1}
+.myc{margin-top:1px}
+/* 카드 설명 말풍선 */
+#tip{position:absolute;z-index:9;padding:6px 14px;border-radius:12px;background:#fffdf6;color:#1b1530;font-weight:900;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px #000a;opacity:0;pointer-events:none;transition:opacity .15s}
+#tip.on{opacity:1}#tip::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;background:#fffdf6;transform:translateX(-50%) rotate(45deg)}
 #table.rev::before{background:radial-gradient(ellipse at 50% 40%,#5a2a8a 0%,#45206e 45%,#2e1350 80%,#200c3a 100%)}
 .pill.rv{background:#5a1a3a;box-shadow:inset 0 0 0 1px #ff8aa8;color:#ffd0dc;font-weight:900;animation:revp 1s infinite alternate}
 </style>
@@ -737,7 +760,7 @@ $("#hintBtn").onclick=()=>{if(G.busy||G.turn!==0||G.hints<=0)return;G.hints--;co
 /* ───────── 화면 ───────── */
 function buildSeats(){
   [1,2,3].forEach(i=>{$("#s"+i).innerHTML=`<div class="bub"></div><div class="ava"><img class="px" alt=""></div><div class="nm"></div><div class="bk"></div><div class="cnt"></div>`});
-  $("#mySeat").innerHTML=`<div class="bub"></div><div class="ava"><img class="px" alt="나"></div><div class="nm">나</div>`;
+  $("#mySeat").innerHTML=`<div class="bub"></div><div class="ava"><img class="px" alt="나"></div><div class="nm">나</div><div class="cnt myc"></div>`;
 }
 function seatEl(i){return i===0?$("#mySeat"):$("#s"+i)}
 function render(){
@@ -758,7 +781,7 @@ function render(){
   $("#rev").classList.add("hide");$("#tRev").classList.toggle("hide",!G.rev);$("#table").classList.toggle("rev",G.rev);$("#log").textContent=G.log;
   // 손패
   const H=$("#hand");H.innerHTML="";
-  for(const c of G.P[0].hand){const el=cardEl(c);if(G.sel.has(c.id))el.classList.add("sel");el.onclick=()=>{if(c.act&&!G.sel.has(c.id))toast(`${ACT[c.act].e} ${ACT[c.act].n} · ${ACT[c.act].d.replace("\n"," ")}`,1800);if(G.turn!==0||G.busy)return;G.sel.has(c.id)?G.sel.delete(c.id):G.sel.add(c.id);SFX.sel();render()};H.appendChild(el)}
+  for(const c of G.P[0].hand){const el=cardEl(c);if(G.sel.has(c.id))el.classList.add("sel");longPress(el,c);el.onclick=()=>{if(el._lp){el._lp=false;return}if(G.turn!==0||G.busy)return;G.sel.has(c.id)?G.sel.delete(c.id):G.sel.add(c.id);SFX.sel();render()};H.appendChild(el)}
   const mine=G.turn===0&&!G.busy&&!G.over;const cb=mine&&G.sel.size?myCombo():null;
   const sc=mine?selCards():[],act=sc.length===1&&sc[0].act?ACT[sc[0].act]:null;
   $("#playBtn").disabled=!mine||!(cb||act);$("#passBtn").disabled=!mine||!G.cur;$("#hintBtn").disabled=!mine||G.hints<=0;
@@ -769,9 +792,20 @@ function render(){
 }
 function fitOval(){const t=$("#table"),m=$("#me");if(t&&m)t.style.setProperty("--handH",m.offsetHeight+"px")}
 addEventListener("resize",()=>{if(G)fitOval()});
-function highlightTurn(){for(let i=0;i<4;i++)seatEl(i).classList.toggle("turn",G.turn===i&&!G.over)}
+function highlightTurn(){const mc=$("#mySeat .myc");if(mc&&G.P)mc.textContent=G.P[0].out?"":`${G.P[0].hand.length}장`;
+  const my=G.turn===0&&!G.over&&!G.P[0].out;$("#hand").classList.toggle("myturn",my);$("#myTurn").classList.toggle("on",my);{const h=$("#hand"),mt=$("#myTurn");mt.style.left=(h.offsetLeft+h.offsetWidth/2)+"px"}for(let i=0;i<4;i++)seatEl(i).classList.toggle("turn",G.turn===i&&!G.over)}
 function bubble(i,t){if(SPEED===0)return;const b=seatEl(i).querySelector(".bub");if(!b)return;b.textContent=t;b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("on"),1300)}
 function banner(t){if(SPEED===0)return;const b=$("#ban");b.textContent=t;b.classList.remove("on");void b.offsetWidth;b.classList.add("on")}
+function cardDesc(c){if(c.act)return `${ACT[c.act].e} ${ACT[c.act].n} · ${ACT[c.act].d.replace("\n"," ")}`;if(c.j)return "🃏 조커 · 아무 숫자 대신 · 1장만 내면 최강";
+  if(c.r===7)return "⏭ 7 · 내면 다음 사람 건너뛰기";if(c.r===13)return "✋ K · 내면 1장 뺏고 약한 카드 1장 주기";return `${face(c.r)}${c.s} · 센 순서 ${c.r-2}번째 (2가 제일 셈)`}
+for(const ev of["pointerup","pointercancel"])window.addEventListener(ev,()=>{const tp=document.getElementById("tip");if(tp)tp.classList.remove("on")});
+function longPress(el,c){let t=null;const hide=()=>{clearTimeout(t);$("#tip").classList.remove("on")};
+  el.addEventListener("pointerdown",()=>{el._lp=false;clearTimeout(t);t=setTimeout(()=>{if(!el.isConnected)return;el._lp=true;cardTip(el,cardDesc(c))},380)});
+  for(const ev of["pointerup","pointerleave","pointercancel"])el.addEventListener(ev,hide);
+  el.addEventListener("contextmenu",e=>e.preventDefault())}
+let tipT=null;function cardTip(el,t){const T=$("#table"),tp=$("#tip"),r=el.getBoundingClientRect(),R=T.getBoundingClientRect();tp.textContent=t;tp.classList.add("on");
+  const w=tp.offsetWidth;let x=r.left+r.width/2-R.left-w/2;x=Math.max(6,Math.min(R.width-w-6,x));tp.style.left=x+"px";tp.style.top=(r.top-R.top-tp.offsetHeight-22)+"px";
+  }
 let tT=null;function toast(t,ms=1600){if(SPEED===0)return;const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("on"),ms)}
 const ov=$("#ov");
 function openOv(h){ov.innerHTML=`<div class="box">${h}</div>`;ov.classList.remove("hide");return ov.firstChild}
@@ -834,13 +868,19 @@ function howTo(){
   </div><button class="btn gold">알겠어!</button>`);b.querySelector("button").onclick=closeOv}
 /* 전체화면 */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const canFS=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
 async function toggleFS(){try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const d=document.documentElement;await (d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:"hide"});try{await screen.orientation.lock("landscape")}catch(e){}}}catch(e){toast("이 브라우저에선 전체화면이 안 돼. 홈 화면에 추가해서 열어봐!",2600)}}
 function fsLabel(){const t=fsEl()?"⤢ 창 모드":"⛶ 전체화면";for(const b of document.querySelectorAll(".fsb"))b.textContent=t}
-for(const b of document.querySelectorAll(".fsb")){b.onclick=toggleFS;if(!canFS)b.classList.add("hide")}
+for(const b of document.querySelectorAll(".fsb")){b.onclick=toggleFS;if(!canFS||IS_APP)b.classList.add("hide")}
 document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("webkitfullscreenchange",fsLabel);
-$("#helpBtn").onclick=howTo;$("#howBtn").onclick=howTo;
-$("#sndBtn").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem("dc_mute",MUTE?"1":"0")}catch(e){}$("#sndBtn").textContent=MUTE?"🔇":"🔊"};$("#sndBtn").textContent=MUTE?"🔇":"🔊";
+$("#setBtn").onclick=openSet;
+function openSet(){const row=(id,ic,t)=>`<button class="setRow" id="${id}"><span>${ic}</span>${t}</button>`;
+  const b=openOv(`<h2>설정</h2><div class="setList">${row("sRule","📖","규칙 보기")}${row("sSnd",MUTE?"🔇":"🔊","소리 "+(MUTE?"꺼짐":"켜짐"))}${canFS&&!IS_APP?row("sFs","⛶",fsEl()?"창 모드로":"전체화면"):""}</div><button class="btn gold" id="sClose">닫기</button>`);
+  b.querySelector("#sRule").onclick=howTo;b.querySelector("#sClose").onclick=closeOv;
+  b.querySelector("#sSnd").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem("dc_mute",MUTE?"1":"0")}catch(e){}openSet()};
+  const f=b.querySelector("#sFs");if(f)f.onclick=async()=>{await toggleFS();setTimeout(openSet,300)}}
+$("#howBtn").onclick=howTo;
 
 function openTitle(){show("title");closeOv();const t=$("#tiCards");t.innerHTML="";
   [{r:7,s:"♥"},{r:13,s:"♠"},{j:1,r:0},{r:15,s:"◆"},{r:14,s:"♣"}].forEach((c,i)=>{const el=cardEl({...c,id:0});el.style.transform=`rotate(${(i-2)*10}deg)`;t.appendChild(el)});
