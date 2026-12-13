@@ -50,9 +50,10 @@ img.px{image-rendering:pixelated}
 <header id="top" class="hide">
   <div class="pill">스테이지 <b id="tSt"></b></div>
   <div class="pill lv">목숨 <b id="tLv"></b></div>
-  <div class="pill cn">🪙 <b id="tCn"></b></div>
+  <div class="pill cn hide">🪙 <b id="tCn"></b></div>
   <div class="pill rv hide" id="tRev">🔄 혁명 중 · 낮은 숫자가 셈</div>
   <div id="rules"></div>
+  <button class="pill fsb" id="fsBtn" aria-label="전체화면">⛶ 전체화면</button>
   <button class="pill" id="helpBtn">❔ 규칙</button>
   <button class="pill" id="sndBtn" aria-label="소리">🔊</button>
 </header>
@@ -70,8 +71,8 @@ img.px{image-rendering:pixelated}
 <section class="screen" id="title">
   <div id="tiCards"></div>
   <h1>DICECARD</h1>
-  <p>몬스터들과 둘러앉아 카드를 털어라 · 룰 카드로 반칙하라</p>
-  <div class="row"><button class="btn gold" id="newBtn">새 게임</button><button class="btn" id="contBtn">이어하기</button><button class="btn" id="howBtn">규칙 보기</button></div>
+  <p>몬스터들과 둘러앉아 카드를 털어라 · 맥이기 카드로 판을 뒤집어라</p>
+  <div class="row"><button class="btn fsb" id="fsBtn2">⛶ 전체화면</button><button class="btn gold" id="newBtn">새 게임</button><button class="btn" id="contBtn">이어하기</button><button class="btn" id="howBtn">규칙 보기</button></div>
   <small id="tiStat"></small>
 </section>
 
@@ -109,6 +110,7 @@ img.px{image-rendering:pixelated}
 #acts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 #acts .btn{min-width:96px;padding:6px 12px}
 #acts .sm{min-height:36px;font-size:12px}
+#playBtn{flex-direction:column;gap:0;line-height:1.1}#playBtn small{font-size:10px;font-weight:700;opacity:.75}
 @media (max-height:520px){#acts .btn{min-height:32px;padding:3px 10px;font-size:13px;min-width:84px}#acts{gap:4px}.ava{height:clamp(40px,11vh,96px)!important}.seat .bk{height:22px}.seat .bk i{width:16px;margin-left:-10px}#pileLab{font-size:12px}#log{display:none}}
 #ban{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:8;font:400 clamp(36px,7vw,70px) "Black Han Sans";color:#fff;text-shadow:0 4px 0 #000a;opacity:0;text-align:center}
 #ban.on{animation:ban 1.3s}@keyframes ban{15%,70%{opacity:1}100%{opacity:0}}
@@ -363,7 +365,8 @@ const FACE={11:"J",12:"Q",13:"K",14:"A",15:"2"};
 const face=r=>FACE[r]||String(r);
 // r: 3..15 (3 가장 약함, 2 가장 셈). 조커 r=0
 let CID=1;
-function newDeck(extraJ=0){const d=[];for(const s of SUITS)for(let r=3;r<=15;r++)d.push({r,s,id:CID++});for(let i=0;i<2+extraJ;i++)d.push({r:0,s:"J",id:CID++,j:1});return shuffle(d)}
+const ACT={bomb:{n:"폭탄",e:"💣",d:"약한 카드 2장\n떠넘기기",tg:1,col:["#ff8a3d","#b8401a"]},seal:{n:"봉인",e:"🚫",d:"상대 한 턴\n쉬게 하기",tg:1,col:["#7a8aa8","#3a4a68"]},sweep:{n:"판 쓸기",e:"🧹",d:"바닥 치우고\n내가 시작",tg:0,col:["#4ac08a","#1a7a4a"]},steal:{n:"강탈",e:"🕵️",d:"상대 패 보고\n1장 뺏기",tg:1,col:["#c96bff","#6a2a9a"]},mirror:{n:"반사",e:"🪞",d:"맥이기 당하면\n되돌려줌",tg:0,col:["#6ad6ff","#2a7aa8"]}};
+function newDeck(){const d=[];for(const s of SUITS)for(let r=3;r<=15;r++)d.push({r,s,id:CID++});for(let i=0;i<2;i++)d.push({r:0,s:"J",id:CID++,j:1});for(const a in ACT)for(let i=0;i<2;i++)d.push({r:-1,s:"",act:a,id:CID++});return shuffle(d)}
 /* 카드 그림은 캔버스로 그려서 이미지로 씀 (폰 다크 모드가 색을 못 바꾸게) */
 const CIMG={};
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -374,9 +377,15 @@ function suit(g,s,x,y,z,col){g.save();g.translate(x,y);g.scale(z/100,z/100);g.fi
   else{g.arc(0,-22,22,0,Math.PI*2);g.fill();g.beginPath();g.arc(-24,10,22,0,Math.PI*2);g.fill();g.beginPath();g.arc(24,10,22,0,Math.PI*2);g.fill();g.beginPath();g.moveTo(-4,8);g.lineTo(-14,50);g.lineTo(14,50);g.lineTo(4,8);g.fill()}
   g.restore()}
 function cardImg(c){
-  const key=c.j?"J":c.r+c.s;if(CIMG[key])return CIMG[key];
+  const key=c.act?"A"+c.act:c.j?"J":c.r+c.s;if(CIMG[key])return CIMG[key];
   const W=140,H=200,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
   rr(g,1,1,W-2,H-2,18);
+  if(c.act){const A=ACT[c.act],gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,A.col[0]);gr.addColorStop(1,A.col[1]);g.fillStyle=gr;g.fill();
+    g.strokeStyle="#ffffffcc";g.lineWidth=3;rr(g,7,7,W-14,H-14,13);g.stroke();g.textAlign="center";
+    g.font="54px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";g.fillText(A.e,W/2,86);
+    g.fillStyle="#fff";g.font="400 30px 'Black Han Sans','Noto Sans KR',sans-serif";g.fillText(A.n,W/2,128);
+    g.font="700 15px 'Noto Sans KR',sans-serif";g.fillStyle="#ffffffe6";A.d.split("\n").forEach((l,i)=>g.fillText(l,W/2,156+i*19));
+    return CIMG[key]=cv.toDataURL()}
   if(c.j){const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,"#ffe36b");gr.addColorStop(.5,"#ff7ab6");gr.addColorStop(1,"#7ac8ff");g.fillStyle=gr;g.fill();
     g.strokeStyle="#ffffffcc";g.lineWidth=4;rr(g,8,8,W-16,H-16,13);g.stroke();
     g.fillStyle="#2a1040";g.font="900 30px 'Noto Sans KR',sans-serif";g.textAlign="center";g.fillText("★",28,40);
@@ -397,7 +406,7 @@ function backImg(){const W=70,H=100,cv=document.createElement("canvas");cv.width
   g.strokeStyle="#e9c46a";g.lineWidth=3;rr(g,2,2,W-4,H-4,8);g.stroke();return cv.toDataURL()}
 function cardEl(c){
   const el=document.createElement("div");el.dataset.id=c.id;el.className="pc";
-  el.innerHTML=`<img src="${cardImg(c)}" alt="${c.j?"조커":face(c.r)+c.s}" draggable="false">`;
+  el.innerHTML=`<img src="${cardImg(c)}" alt="${c.act?ACT[c.act].n:c.j?"조커":face(c.r)+c.s}" draggable="false">`;
   return el;
 }
 
@@ -405,7 +414,7 @@ function cardEl(c){
 // 조합: {type:'single'|'pair'|'triple'|'four'|'straight', n, r(대표 숫자), cards}
 const TN={single:"싱글",pair:"페어",triple:"트리플",four:"포카드",straight:"스트레이트"};
 function identify(cards){
-  const n=cards.length;if(!n)return null;
+  const n=cards.length;if(!n||cards.some(c=>c.act))return null;
   const js=cards.filter(c=>c.j).length,nj=cards.filter(c=>!c.j);
   if(n===1)return{type:"single",n,r:js?16:nj[0].r,cards};
   const ranks=[...new Set(nj.map(c=>c.r))];
@@ -469,18 +478,15 @@ function show(id){if($("#tRev")&&id!=="table")$("#tRev").classList.add("hide");f
 function topbar(){$("#tSt").textContent=`${Math.min(RUN.stage,STAGES)}/${STAGES}`;$("#tLv").textContent="♥".repeat(RUN.lives)+"♡".repeat(Math.max(0,3-RUN.lives));$("#tCn").textContent=RUN.coins;
   $("#rules").innerHTML=RUN.rules.map(k=>`<button class="rc" data-k="${k}"><img src="${ICO[RULES[k].ic]}" alt="">${RULES[k].n}</button>`).join("");
   for(const b of $("#rules").children)b.onclick=()=>msg(RULES[b.dataset.k].n,RULES[b.dataset.k].d)}
-function newRun(){RUN={stage:1,lives:3,coins:4,rules:[]};saveRun();startRound()}
+function newRun(){RUN={stage:1,lives:3,coins:0,rules:[]};saveRun();startRound()}
 
 /* ───────── 판 진행 ───────── */
 function startRound(){
   const st=RUN.stage,boss=BOSS[st],foes=shuffle([...FOES]).slice(0,boss?2:3);if(boss)foes.splice(1,0,{k:boss.k,n:boss.n,boss:boss.id});
-  const deck=newDeck(has("joker")?1:0);
   const P=[{me:1,n:"나",k:"knight",hand:[]},...foes.map(f=>({n:f.n,k:f.k,boss:f.boss,hand:[]}))];
-  if(has("joker")){const i=deck.findIndex(c=>c.j);P[0].hand.push(deck.splice(i,1)[0])}
-  let i=0;while(deck.length){P[i%4].hand.push(deck.pop());i++}
-  while(P[0].hand.length>14){P[1+(i++%3)].hand.push(P[0].hand.splice(P[0].hand.findIndex(c=>!c.j),1)[0])}
+  deal(P);
   for(const p of P){p.out=0;p.passed=false;sortHand(p.hand,false)}
-  G={P,cur:null,curBy:-1,curBonus:0,rev:false,turn:0,place:0,busy:false,sel:new Set(),trash:2,diff:Math.min(1,.15+st*.1),over:false,log:""};
+  G={P,cur:null,curBy:-1,curBonus:0,rev:false,turn:0,place:0,busy:false,sel:new Set(),trash:2,diff:Math.min(1,.15+st*.1),over:false,log:"",hints:3};
   if(has("clean")){for(let k=0;k<2;k++){const w=weakest(P[0].hand,false);if(w)P[0].hand.splice(P[0].hand.indexOf(w),1)}}
   // 선: 선공권이 있거나, ♣3을 가진 사람
   G.turn=has("first")?0:Math.max(0,P.findIndex(p=>p.hand.some(c=>c.r===3&&c.s==="♣")));
@@ -488,8 +494,16 @@ function startRound(){
   if(boss)toast(`보스 룰: ${boss.rule}`,3000);
   setTimeout(()=>step(),SPEED?900:0);
 }
-function sortHand(h,rev){h.sort((a,b)=>(a.j?99:(rev?18-a.r:a.r))-(b.j?99:(rev?18-b.r:b.r))||SUITS.indexOf(a.s)-SUITS.indexOf(b.s))}
-function weakest(h,rev){let w=null,wp=1e9;for(const c of h){if(c.j)continue;const p=rev?18-c.r:c.r;if(p<wp){wp=p;w=c}}return w}
+// 공정 배분: 64장을 16장씩. 최강(2·A·조커 10장)은 2,2,3,3장으로 나누고 조커는 서로 다른 사람에게
+function deal(P){
+  const deck=newDeck(),top=deck.filter(c=>c.j||c.r>=14),rest=shuffle(deck.filter(c=>!(c.j||c.r>=14)));
+  const quota=shuffle([2,2,3,3]),js=top.filter(c=>c.j),hi=shuffle(top.filter(c=>!c.j));
+  const jSeats=shuffle([0,1,2,3]).slice(0,2);js.forEach((c,k)=>P[jSeats[k]].hand.push(c));
+  for(let s=0;s<4;s++)while(P[s].hand.length<quota[s])P[s].hand.push(hi.pop());
+  for(let s=0;s<4;s++)while(P[s].hand.length<16)P[s].hand.push(rest.pop());
+}
+function sortHand(h,rev){const k=c=>c.act?200+Object.keys(ACT).indexOf(c.act):c.j?99:(rev?18-c.r:c.r);h.sort((a,b)=>k(a)-k(b)||SUITS.indexOf(a.s)-SUITS.indexOf(b.s))}
+function weakest(h,rev){let w=null,wp=1e9;for(const c of h){if(c.j||c.act)continue;const p=rev?18-c.r:c.r;if(p<wp){wp=p;w=c}}return w}
 function bonusFor(p,cb){
   let b=0;const all=s=>cb.cards.every(c=>c.j||c.s===s)&&cb.cards.some(c=>!c.j);
   if(p.me){if(has("heart")&&all("♥"))b+=2;if(has("spade")&&all("♠"))b+=2;if(has("pair")&&cb.type==="pair")b+=3;if(has("str8")&&cb.type==="straight")b+=2}
@@ -503,10 +517,60 @@ async function step(){
   if(G.over)return;
   const p=G.P[G.turn];
   highlightTurn();
+  if(p.sealed){p.sealed=false;G.busy=true;bubble(G.turn,"🚫 봉인!");if(p.me)toast("봉인당해서 이번 차례는 쉬어야 해!");render();await sleep(700);return doPass(G.turn,true)}
   if(p.me){G.busy=false;render();return}
   G.busy=true;render();await sleep(550+Math.random()*350);
+  const a=aiAction(p,G.turn);if(a)return useAction(G.turn,a.c,a.t);
   const mv=aiMove(p);
   if(mv)await doPlay(G.turn,mv);else await doPass(G.turn);
+}
+// 손패가 다 떨어진 사람 처리. 판이 끝나면 true
+async function checkOuts(order){
+  for(const i of order){const p=G.P[i];if(p.out||p.hand.length)continue;G.place++;p.out=G.place;SFX.out();bubble(i,`${G.place}등!`);render();await sleep(400);
+    if(p.me||G.P.slice(1).every(q=>q.out)){endRound();return true}}
+  if(active().length<=1){const last=active()[0];if(last){G.place++;last.out=G.place}endRound();return true}
+  return false;
+}
+const isCard=c=>c&&!c.act;
+async function useAction(i,card,t){
+  const p=G.P[i],A=ACT[card.act];p.hand.splice(p.hand.indexOf(card),1);
+  G.log=`${p.n}: ${A.e} ${A.n}${t!=null?" → "+G.P[t].n:""}`;bubble(i,`${A.e} ${A.n}`);SFX.steal();render();await sleep(500);
+  let src=i,dst=t;
+  if(t!=null&&A.tg){const q=G.P[t],m=q.hand.find(c=>c.act==="mirror");
+    if(m){q.hand.splice(q.hand.indexOf(m),1);bubble(t,"🪞 반사!");toast(`🪞 ${q.n}의 반사! ${A.n}이(가) ${p.n}에게 되돌아감`,2200);SFX.rev();src=t;dst=i;render();await sleep(800)}}
+  const S=G.P[src],T=dst!=null?G.P[dst]:null;
+  if(card.act==="bomb"){const give=[];for(let k=0;k<2;k++){const w=weakest(S.hand.filter(c=>!give.includes(c)),G.rev);if(w)give.push(w)}
+    for(const c of give){S.hand.splice(S.hand.indexOf(c),1);T.hand.push(c)}
+    toast(`💣 ${S.n} → ${T.n}: ${give.map(c=>c.j?"조커":face(c.r)+c.s).join(", ")||"줄 카드 없음"}`,2200);SFX.cut()}
+  if(card.act==="seal"){T.sealed=true;toast(`🚫 ${T.n}은(는) 다음 차례에 못 내!`,2000)}
+  if(card.act==="steal"&&T.hand.length){let c;
+    if(S.me)c=await pickFrom(T);else{const pool=T.hand.filter(isCard);c=(pool.length?pool:T.hand).slice().sort((a,b)=>(b.j?99:(G.rev?18-b.r:b.r))-(a.j?99:(G.rev?18-a.r:a.r)))[0]}
+    T.hand.splice(T.hand.indexOf(c),1);S.hand.push(c);const w=weakest(S.hand.filter(x=>x!==c),G.rev);if(w){S.hand.splice(S.hand.indexOf(w),1);T.hand.push(w)}
+    const nm=x=>x.act?ACT[x.act].n:x.j?"조커":face(x.r)+x.s;
+    toast(S.me?`🕵️ ${T.n}에게서 ${nm(c)} 뺏음${w?`, ${nm(w)} 줌`:""}`:T.me?`🕵️ ${S.n}이(가) 내 ${nm(c)}을(를) 뺏어 갔다!`:`🕵️ ${S.n}이(가) ${T.n}의 카드를 뺏었다`,2400)}
+  if(card.act==="mirror")toast(`🪞 ${p.n}이(가) 반사 카드를 버렸다`);
+  for(const q of G.P)sortHand(q.hand,G.rev);render();await sleep(500);
+  if(await checkOuts([i,src,dst].filter(x=>x!=null)))return;
+  if(card.act==="sweep"){G.cur=null;G.curBy=-1;for(const q of G.P)q.passed=false;G.log=`${p.n}: 🧹 판 쓸기! 새로 시작`;toast(`🧹 ${p.n}이(가) 바닥을 쓸었다!`);
+    if(p.out){G.turn=nextIdx(i)}else G.turn=i;render();await sleep(300);return step()}
+  if(G.cur)p.passed=true;
+  G.turn=nextIdx(i);checkTrickEnd();step();
+}
+function pickFrom(T){return new Promise(res=>{if(SPEED===0)return res(T.hand[0]);
+  const b=openOv(`<h2>🕵️ ${T.n}의 패</h2><p>뺏을 카드를 1장 골라 (내 가장 약한 카드 1장이 넘어가)</p><div id="pk" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;--cw:clamp(44px,6vw,70px)"></div>`);
+  for(const c of T.hand){const el=cardEl(c);el.style.cursor="pointer";el.onclick=()=>{closeOv();res(c)};b.querySelector("#pk").appendChild(el)}})}
+function aiAction(p,i){
+  const acts=p.hand.filter(c=>c.act);if(!acts.length)return null;
+  const has=a=>acts.find(c=>c.act===a),others=G.P.map((q,j)=>j).filter(j=>j!==i&&!G.P[j].out);
+  const threat=others.slice().sort((a,b)=>G.P[a].hand.length-G.P[b].hand.length)[0],tl=G.P[threat].hand.length;
+  const canPlay=combosOf(p.hand,G.cur).some(cb=>beats(cb,G.cur,G.rev,bonusFor(p,cb),G.curBonus));
+  const normal=p.hand.filter(isCard).length;
+  if(normal===0){const c=acts.find(c=>c.act!=="mirror")||acts[0];return{c,t:ACT[c.act].tg?threat:null}}
+  if(G.cur&&has("sweep")&&!canPlay&&Math.random()<.55+.3*G.diff)return{c:has("sweep"),t:null};
+  if(tl<=5&&Math.random()<.45+.4*G.diff){for(const a of["bomb","seal","steal"])if(has(a))return{c:has(a),t:threat}}
+  if(!canPlay&&G.cur&&Math.random()<.25){for(const a of["steal","bomb"])if(has(a))return{c:has(a),t:threat}}
+  if(normal<=2&&has("mirror")&&!canPlay)return{c:has("mirror"),t:null};
+  return null;
 }
 async function doPlay(i,cards){
   const p=G.P[i],cb=identify(cards);const bonus=bonusFor(p,cb);
@@ -525,9 +589,7 @@ async function doPlay(i,cards){
   if(cb.r===13&&cb.type!=="straight"&&p.hand.length)await kingSteal(i);
   if(p.me&&has("eight")&&cb.r===8&&cb.type!=="straight"){cut=true;SFX.cut();toast("8 자르기! 내가 새로 시작")}
   // 다 털었나
-  if(!p.hand.length){G.place++;p.out=G.place;SFX.out();bubble(i,`${G.place}등!`);render();await sleep(500);
-    if(p.me||G.P.slice(1).every(q=>q.out))return endRound();
-    if(active().length===1){const last=active()[0];G.place++;last.out=G.place;if(last.me)return endRound()}}
+  if(await checkOuts([0,1,2,3].map(k=>(i+k)%4)))return;
   if(cut&&!p.out){G.cur=null;G.curBy=-1;G.turn=i;render();await sleep(300);return step()}
   let n=i;for(let k=0;k<=skip;k++)n=nextIdx(n);
   G.turn=n;checkTrickEnd();step();
@@ -539,12 +601,12 @@ function checkTrickEnd(){
     G.cur=null;G.curBy=-1;G.turn=leader;for(const q of G.P)q.passed=false;G.log="모두 패스! 새로 시작";
   }
 }
-async function doPass(i){
-  const p=G.P[i];p.passed=true;bubble(i,"패스");SFX.pass();
+async function doPass(i,sealed){
+  const p=G.P[i];p.passed=true;if(!sealed)bubble(i,"패스");SFX.pass();
   if(p.me&&has("trash")&&G.trash>0&&p.hand.length>1){const w=weakest(p.hand,G.rev);if(w){p.hand.splice(p.hand.indexOf(w),1);G.trash--;toast(`쓰레기통: ${w.j?"조커":face(w.r)+w.s} 버림`)}}
   if(p.boss==="dtrash"&&p.hand.length>1){const w=weakest(p.hand,G.rev);if(w)p.hand.splice(p.hand.indexOf(w),1)}
   render();await sleep(300);
-  if(!p.hand.length){G.place++;p.out=G.place;if(p.me||G.P.slice(1).every(q=>q.out))return endRound()}
+  if(await checkOuts([i]))return;
   G.turn=nextIdx(i);checkTrickEnd();step();
 }
 async function kingSteal(i){
@@ -559,14 +621,14 @@ async function kingSteal(i){
   toast(p.me?`K! ${q.n}에게서 ${got.map(c=>c.j?"조커":face(c.r)+c.s).join(", ")} 뺏고 ${give?face(give.r)+give.s:""} 줌`:q.me?`${p.n}이(가) 내 ${got.map(c=>c.j?"조커":face(c.r)+c.s).join(", ")}을(를) 뺏어 갔다!`:`${p.n}이(가) ${q.n}의 카드를 뺏었다`,2400);
   render();await sleep(600);
 }
-function chooseOpp(list){return new Promise(res=>{if(SPEED===0)return res(list[0]);
-  const b=openOv(`<h2>👑 K! 누구 카드를 뺏을까?</h2><p>무작위로 1장 뺏고, 내 가장 약한 카드 1장을 줘</p><div class="opp">${list.map(j=>`<button data-j="${j}"><img class="px" src="${SPR[G.P[j].k]}" alt="">${G.P[j].n}<small>${G.P[j].hand.length}장</small></button>`).join("")}</div>`);
+function chooseOpp(list,title="👑 K! 누구 카드를 뺏을까?",desc="무작위로 1장 뺏고, 내 가장 약한 카드 1장을 줘"){return new Promise(res=>{if(SPEED===0)return res(list[0]);
+  const b=openOv(`<h2>${title}</h2><p>${desc}</p><div class="opp">${list.map(j=>`<button data-j="${j}"><img class="px" src="${SPR[G.P[j].k]}" alt="">${G.P[j].n}<small>${G.P[j].hand.length}장</small></button>`).join("")}</div>`);
   b.querySelectorAll(".opp button").forEach(x=>x.onclick=()=>{closeOv();res(+x.dataset.j)})})}
 
 /* ───────── AI ───────── */
 function combosOf(hand,cur){
   // cur와 같은 종류(또는 선이면 모든 종류) 후보
-  const out=[],js=hand.filter(c=>c.j),nj=hand.filter(c=>!c.j),by={};
+  const out=[],js=hand.filter(c=>c.j),nj=hand.filter(c=>!c.j&&!c.act),by={};
   for(const c of nj)(by[c.r]=by[c.r]||[]).push(c);
   const want=cur?[cur.type]:["single","pair","triple","straight"];
   const add=cards=>{const cb=identify(cards);if(cb)out.push(cb)};
@@ -583,9 +645,9 @@ function aiMove(p){
   const all=combosOf(p.hand,G.cur),bonus=cb=>bonusFor(p,cb);
   const opts=all.filter(cb=>beats(cb,G.cur,G.rev,bonus(cb),G.curBonus));
   if(!opts.length)return null;
-  const counts={};for(const c of p.hand)if(!c.j)counts[c.r]=(counts[c.r]||0)+1;
+  const counts={};for(const c of p.hand)if(!c.j&&!c.act)counts[c.r]=(counts[c.r]||0)+1;
   const cardP=c=>c.j?20:(G.rev?18-c.r:c.r);
-  const d=G.diff,small=p.hand.length<=4;
+  const d=G.diff,small=p.hand.filter(isCard).length<=4;
   const cost=cb=>{let s=cb.cards.reduce((a,c)=>a+cardP(c),0)/cb.n;
     if(!G.cur)s-=cb.n*(1.2+d);
     for(const c of cb.cards){if(c.j&&cb.n>1)s+=6*d;if(!c.j&&counts[c.r]>cb.cards.filter(x=>x.r===c.r).length)s+=2.5*d}
@@ -604,9 +666,14 @@ function aiMove(p){
 /* ───────── 내 조작 ───────── */
 function selCards(){return G.P[0].hand.filter(c=>G.sel.has(c.id))}
 function myCombo(){const cs=selCards(),cb=identify(cs);if(!cb)return null;return beats(cb,G.cur,G.rev,bonusFor(G.P[0],cb),G.curBonus)?cb:false}
-$("#playBtn").onclick=async()=>{if(G.busy||G.turn!==0)return;const cb=myCombo();if(!cb){SFX.bad();toast(cb===false?"앞의 카드보다 세야 해!":"낼 수 없는 조합이야");return}G.busy=true;const cs=selCards();G.sel.clear();await doPlay(0,cs)};
+$("#playBtn").onclick=async()=>{if(G.busy||G.turn!==0)return;
+  const sc=selCards();if(sc.length===1&&sc[0].act){const c=sc[0],A=ACT[c.act];G.busy=true;G.sel.clear();let t=null;
+    if(A.tg){const list=G.P.map((q,j)=>j).filter(j=>j&&!G.P[j].out);G.busy=false;t=await chooseOpp(list,`${A.e} ${A.n}! 누구한테 쓸까?`,A.d.replace("\n"," "));G.busy=true}
+    return useAction(0,c,t)}
+  if(sc.some(c=>c.act)){SFX.bad();toast("맥이기 카드는 1장만 따로 써야 해");return}
+  const cb=myCombo();if(!cb){SFX.bad();toast(cb===false?"앞의 카드보다 세야 해!":"낼 수 없는 조합이야");return}G.busy=true;const cs=selCards();G.sel.clear();await doPlay(0,cs)};
 $("#passBtn").onclick=async()=>{if(G.busy||G.turn!==0)return;if(!G.cur){toast("새로 시작할 땐 패스할 수 없어");SFX.bad();return}G.busy=true;G.sel.clear();await doPass(0)};
-$("#hintBtn").onclick=()=>{if(G.busy||G.turn!==0)return;const mv=aiMove(G.P[0]);G.sel.clear();if(mv){for(const c of mv)G.sel.add(c.id);toast("이렇게 내보는 건 어때?")}else toast("낼 수 있는 게 없어. 패스!");render()};
+$("#hintBtn").onclick=()=>{if(G.busy||G.turn!==0||G.hints<=0)return;G.hints--;const mv=aiMove(G.P[0]);G.sel.clear();if(mv){for(const c of mv)G.sel.add(c.id);toast("이렇게 내보는 건 어때?")}else toast("낼 수 있는 게 없어. 패스!");render()};
 
 /* ───────── 화면 ───────── */
 function buildSeats(){
@@ -628,8 +695,10 @@ function render(){
   const H=$("#hand");H.innerHTML="";
   for(const c of G.P[0].hand){const el=cardEl(c);if(G.sel.has(c.id))el.classList.add("sel");el.onclick=()=>{if(G.turn!==0||G.busy)return;G.sel.has(c.id)?G.sel.delete(c.id):G.sel.add(c.id);SFX.sel();render()};H.appendChild(el)}
   const mine=G.turn===0&&!G.busy&&!G.over;const cb=mine&&G.sel.size?myCombo():null;
-  $("#playBtn").disabled=!mine||!cb;$("#passBtn").disabled=!mine||!G.cur;$("#hintBtn").disabled=!mine;
-  $("#playBtn").textContent=cb?`내기 · ${TN[cb.type]}`:"내기";
+  const sc=mine?selCards():[],act=sc.length===1&&sc[0].act?ACT[sc[0].act]:null;
+  $("#playBtn").disabled=!mine||!(cb||act);$("#passBtn").disabled=!mine||!G.cur;$("#hintBtn").disabled=!mine||G.hints<=0;
+  $("#playBtn").innerHTML=act?`쓰기<small>${act.e} ${act.n}</small>`:cb?`내기<small>${TN[cb.type]}</small>`:"내기";
+  $("#hintBtn").textContent=`💡 힌트 ${G.hints}`;
   highlightTurn();topbar();fitOval();
 }
 function fitOval(){const t=$("#table"),m=$("#me");if(t&&m)t.style.setProperty("--handH",m.offsetHeight+"px")}
@@ -649,9 +718,7 @@ function endRound(){
   // 남은 순위 채우기 (손패 적은 순)
   const rest=G.P.filter(p=>!p.out).sort((a,b)=>a.hand.length-b.hand.length);for(const p of rest){G.place++;p.out=G.place}
   const me=G.P[0].out,boss=!!BOSS[RUN.stage];
-  let coin=[0,8,5,3,1][me]+(me===1&&has("golden")?5:0);RUN.coins+=coin;
-  let lost=me===4||(boss&&me>=3);
-  if(lost&&has("insure")){RUN.rules=RUN.rules.filter(r=>r!=="insure");lost=false;toast("보험이 깨지고 목숨을 지켰다!",2500)}
+  const lost=me===4||(boss&&me>=3);
   if(lost)RUN.lives--;
   me<=2?SFX.win():SFX.lose();
   const order=[...G.P].sort((a,b)=>a.out-b.out);
@@ -660,9 +727,9 @@ function endRound(){
   setTimeout(()=>{
     const b=openOv(`<h2>${me===1?"🏆 1등!":me+"등"}</h2><p>${lost?`목숨 -1 ${boss?"(보스전은 2등 안에 들어야 해)":""}`:boss?"보스를 이겨냈다!":me<=2?"잘했어!":"아슬아슬했다"}</p>
       <div class="rank">${order.map(p=>`<div class="${p.me?"me":""}">${p.out}등 <img class="px" src="${SPR[p.k]}" alt="">${p.n}</div>`).join("")}</div>
-      <div class="res"><div>+${coin}<small>🪙 코인</small></div><div>${"♥".repeat(Math.max(0,RUN.lives))}<small>남은 목숨</small></div></div>
-      <button class="btn gold" id="nx">${dead?"결과 보기":last?"엔딩 보기":"상점으로"}</button>`);
-    b.querySelector("#nx").onclick=()=>{if(dead)return gameOver(false);if(last)return gameOver(true);openShop()};
+      <div class="res"><div>${"♥".repeat(Math.max(0,RUN.lives))||"0"}<small>남은 목숨</small></div><div>${Math.min(RUN.stage,STAGES)}/${STAGES}<small>다음 스테이지</small></div></div>
+      <button class="btn gold" id="nx">${dead?"결과 보기":last?"엔딩 보기":"다음 판!"}</button>`);
+    b.querySelector("#nx").onclick=()=>{if(dead)return gameOver(false);if(last)return gameOver(true);closeOv();startRound()};
   },SPEED?900:0);
 }
 function openShop(){
@@ -695,8 +762,16 @@ function howTo(){
   <div><b>내는 법</b> · 앞사람과 <b>같은 종류·같은 개수</b>로 <b>더 센 숫자</b>를 내야 해. 싱글, 페어, 트리플, 스트레이트(3장 이상 연속 숫자). 못 내거나 아끼고 싶으면 <b>패스</b>. 모두 패스하면 마지막에 낸 사람이 새로 시작.</div>
   <div><b>숫자 세기</b> · 3 &lt; 4 &lt; … &lt; 10 &lt; J &lt; Q &lt; K &lt; A &lt; <b>2</b> (2가 제일 셈). <b>조커</b>는 아무 숫자 대신 쓸 수 있고, 1장만 내면 무엇보다 셈.</div>
   <div><b>특수 카드</b> · <b>7</b> = 다음 사람 건너뛰기 · <b>K</b> = 아무나 1장 뺏고 내 약한 카드 1장 주기 · <b>포카드</b>(같은 숫자 4장) = 무엇이든 이기고 <b>혁명</b>! 혁명 중엔 낮은 숫자가 더 세.</div>
-  <div><b>진행</b> · 판이 끝나면 순위대로 코인을 받아. 상점에서 <b>룰 카드</b>를 사면 나한테만 유리한 규칙이 생겨. <b>4등을 하면 목숨 -1</b> (보스전은 3등부터). 목숨 3개로 8스테이지를 버텨!</div>
+  <div><b>맥이기 카드</b> · 카드를 내는 <b>대신</b> 1장 써. 💣 폭탄(내 약한 카드 2장 떠넘기기) · 🚫 봉인(상대 한 턴 쉼) · 🧹 판 쓸기(바닥 치우고 <b>바로 내가 시작</b>) · 🕵️ 강탈(상대 패 보고 1장 뺏기) · 🪞 반사(갖고만 있으면 맥이기를 되돌려줌). 맥이기 카드도 손패라서 다 써야 털 수 있어.</div>
+  <div><b>진행</b> · 64장을 16장씩 나눠. 누구나 센 카드(2·A·조커)를 2장 이상 받고, 조커 2장은 서로 다른 사람한테 가. <b>4등을 하면 목숨 -1</b> (보스전은 3등부터). 목숨 3개로 8스테이지를 버텨! 힌트는 판마다 3번.</div>
   </div><button class="btn gold">알겠어!</button>`);b.querySelector("button").onclick=closeOv}
+/* 전체화면 */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const canFS=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+async function toggleFS(){try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const d=document.documentElement;await (d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:"hide"});try{await screen.orientation.lock("landscape")}catch(e){}}}catch(e){toast("이 브라우저에선 전체화면이 안 돼. 홈 화면에 추가해서 열어봐!",2600)}}
+function fsLabel(){const t=fsEl()?"⤢ 창 모드":"⛶ 전체화면";for(const b of document.querySelectorAll(".fsb"))b.textContent=t}
+for(const b of document.querySelectorAll(".fsb")){b.onclick=toggleFS;if(!canFS)b.classList.add("hide")}
+document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("webkitfullscreenchange",fsLabel);
 $("#helpBtn").onclick=howTo;$("#howBtn").onclick=howTo;
 $("#sndBtn").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem("dc_mute",MUTE?"1":"0")}catch(e){}$("#sndBtn").textContent=MUTE?"🔇":"🔊"};$("#sndBtn").textContent=MUTE?"🔇":"🔊";
 
@@ -705,7 +780,7 @@ function openTitle(){show("title");closeOv();const t=$("#tiCards");t.innerHTML="
   $("#contBtn").classList.toggle("hide",!localStorage.getItem("dc2_run"));
   $("#tiStat").textContent=META.runs?`도전 ${META.runs}번 · 클리어 ${META.wins}번 · 최고 ${META.best}스테이지`:"처음이면 '규칙 보기'부터 눌러봐!"}
 $("#newBtn").onclick=()=>{ac();if(localStorage.getItem("dc2_run")){const b=openOv(`<h2>새 게임?</h2><p>진행 중인 게임이 사라져</p><div class="row"><button class="btn gold" id="y">새로 시작</button><button class="btn" id="n">취소</button></div>`);b.querySelector("#y").onclick=()=>{closeOv();newRun()};b.querySelector("#n").onclick=closeOv}else newRun()};
-$("#contBtn").onclick=()=>{ac();try{RUN=JSON.parse(localStorage.getItem("dc2_run"))}catch(e){RUN=null}if(RUN)startRound()};
+$("#contBtn").onclick=()=>{ac();try{RUN=JSON.parse(localStorage.getItem("dc2_run"))}catch(e){RUN=null}if(RUN){RUN.rules=[];startRound()}};
 BACK=backImg();document.documentElement.style.setProperty("--back",`url(${BACK})`);
 openTitle();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const k in CIMG)delete CIMG[k];if(G&&!$("#table").classList.contains("hide"))render();else if(!$("#title").classList.contains("hide"))openTitle()});
@@ -713,9 +788,9 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const
 /* ───────── 테스트용 ───────── */
 window.__dc={
   async sim(n=20){SPEED=0;const res=[];
-    for(let k=0;k<n;k++){RUN={stage:1,lives:3,coins:0,rules:Object.keys(RULES).sort(()=>Math.random()-.5).slice(0,k%3?2:0)};
+    for(let k=0;k<n;k++){RUN={stage:1,lives:3,coins:0,rules:[]};
       for(let s=0;s<STAGES&&RUN&&RUN.lives>0;s++){startRound();let g=0;
-        while(!G.over&&g++<3000){await new Promise(r=>setTimeout(r,0));if(G.turn===0&&!G.busy&&!G.over){const mv=aiMove(G.P[0]);if(mv&&!G.cur)await doPlay(0,mv);else if(mv)await doPlay(0,mv);else if(G.cur)await doPass(0);else await doPlay(0,[G.P[0].hand[0]])}}
+        while(!G.over&&g++<3000){await new Promise(r=>setTimeout(r,0));if(G.turn===0&&!G.busy&&!G.over){const a=aiAction(G.P[0],0);if(a){G.busy=true;await useAction(0,a.c,a.t);continue}const mv=aiMove(G.P[0]);if(mv&&!G.cur)await doPlay(0,mv);else if(mv)await doPlay(0,mv);else if(G.cur)await doPass(0);else{const c=G.P[0].hand.find(isCard);if(c)await doPlay(0,[c]);else{G.busy=true;const x=G.P[0].hand[0];await useAction(0,x,ACT[x.act].tg?1+(G.P.slice(1).findIndex(q=>!q.out)):null)}}}}
         if(g>=3000)res.push("STUCK");closeOv();if(RUN.lives<=0)break}
       res.push(RUN.stage-1+(RUN.lives>0?"✓":"✗"))}
     SPEED=1;return res}
