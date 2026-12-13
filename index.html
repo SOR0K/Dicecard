@@ -387,6 +387,31 @@ img.px{image-rendering:pixelated}
 .seat:has(.stx) .ava img{filter:grayscale(.7) brightness(.8)!important}
 #s2 .bub{top:auto!important;bottom:-4px;transform:translate(-50%,100%)!important;z-index:5}
 #s2 .stx{left:100%;top:50%;transform:translate(8px,-50%)}
+
+.sgrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))!important;gap:10px!important;padding:6px 4px;max-height:min(60vh,460px)!important}
+.si{position:relative;overflow:hidden;padding:24px 8px 10px!important;border-radius:16px!important;gap:6px!important;background:linear-gradient(170deg,#1c2350,#0d1230)!important;box-shadow:inset 0 0 0 1.5px var(--rc,#ffffff22),0 6px 14px #0006!important;transition:transform .15s}
+.si:hover{transform:translateY(-3px)}
+.si::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--rc,#fff) 35%,transparent),transparent 65%);opacity:.55;pointer-events:none}
+.si.r4::after,.si.eq::after{content:"";position:absolute;top:-60%;left:-80%;width:50%;height:220%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,#ffffff22,transparent);animation:shn 3.2s ease-in-out infinite;pointer-events:none;will-change:transform}
+.si.r0{--rc:#94a3b8}.si.r1{--rc:#4ade80}.si.r2{--rc:#38bdf8}.si.r3{--rc:#c084fc}.si.r4{--rc:#fbbf24}
+.si.r4{box-shadow:inset 0 0 0 2px #fbbf24,0 0 18px #fbbf2455,0 6px 14px #0006!important}
+@keyframes shn{0%,60%{transform:translateX(0) rotate(25deg)}100%{transform:translateX(560%) rotate(25deg)}}
+.si.eq{box-shadow:inset 0 0 0 2.5px var(--gold),0 0 20px #e9c46a66!important}
+.srar{position:absolute;top:7px;left:8px;font-size:10.5px;font-weight:900;color:var(--rc);letter-spacing:.05em;z-index:1}
+.srib{position:absolute;top:10px;right:-26px;transform:rotate(35deg);background:linear-gradient(#ffe08a,#e9b83a);color:#2a1800;font-size:10px;font-weight:900;padding:2px 28px;z-index:2;box-shadow:0 2px 4px #0006}
+.sown{position:absolute;top:7px;right:8px;font-size:10.5px;font-weight:900;color:#6fdc8c;z-index:1}
+.sst{position:relative;height:78px;width:100%;display:grid;place-items:center;z-index:1}
+.sst.felt .spf{position:relative;width:108px;height:62px;border-radius:50%;box-shadow:0 0 0 3px #e9c46a,0 0 0 6px #3a2216,0 6px 12px #000a;display:flex;justify-content:center;align-items:center;gap:2px}
+.sst.felt .spf img{height:30px;border-radius:2px;box-shadow:0 1px 3px #0008}.sst.felt .spf img:first-child{transform:rotate(-10deg)}.sst.felt .spf img:last-child{transform:rotate(10deg)}
+.sst.back .spb{position:absolute;height:64px;border-radius:5px;box-shadow:0 4px 10px #000a}.sst.back .b1{transform:translateX(-22px) rotate(-14deg)}.sst.back .b3{transform:translateX(22px) rotate(14deg)}.sst.back .b2{z-index:1;transform:translateY(-4px)}
+.sst.char .spot{position:absolute;bottom:2px;width:84px;height:18px;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--rc) 70%,transparent),transparent 70%)}
+.sst.char .spc{position:relative;height:70px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #0008)}.si.eq .sst.char .spc,.si:hover .sst.char .spc{animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.si b{font-size:14px!important;z-index:1}
+.si .sb{z-index:1;min-width:96px;min-height:30px;padding:4px 12px;border-radius:999px;font:900 13px "Noto Sans KR",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.si .sb.buy{background:linear-gradient(#ffe08a,#e9b83a);color:#2a1800;box-shadow:0 3px 0 #8a6a1a}.si .sb.buy i{font-style:normal}
+.si .sb.eqb{background:#ffffff14;box-shadow:inset 0 0 0 1.5px var(--rc);color:#fff}.si .sb.on{background:transparent;color:var(--gold);box-shadow:none}
+@media (max-height:500px){.sst{height:54px}.sst.char .spc{height:50px}.sst.back .spb{height:46px}.sst.felt .spf{width:84px;height:46px}.si{padding-top:20px!important}}
 #table.rev::before{background:radial-gradient(ellipse at 50% 40%,#5a2a8a 0%,#45206e 45%,#2e1350 80%,#200c3a 100%)}
 .pill.rv{background:#5a1a3a;box-shadow:inset 0 0 0 1px #ff8aa8;color:#ffd0dc;font-weight:900;animation:revp 1s infinite alternate}
 </style>
@@ -398,7 +423,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 02:42";
+const VER="2026.12.14 02:57";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -624,16 +649,17 @@ function actCard(k){const A={...ACT[k],c:ACT[k].col},[c,g]=base();
  const gr=g.createRadialGradient(cx-10,cy-12,4,cx,cy,40);gr.addColorStop(0,A.c[0]);gr.addColorStop(1,A.c[1]);g.fillStyle=gr;g.beginPath();g.arc(cx,cy,40,0,7);g.fill();
  g.lineWidth=3;g.strokeStyle="#fff";g.beginPath();g.arc(cx,cy,34,0,7);g.stroke();icon(g,k,cx,cy,44,"#fff");return c}
 
+function blobURL(cv){const d=cv.toDataURL(),b=atob(d.split(",")[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type:"image/png"}))}
 function cardImg(c){
   const key=c.act?"A"+c.act:c.j?"J":c.r+c.s;if(CIMG[key])return CIMG[key];
   const cv=c.act?actCard(c.act):c.j?jokerCard():trumpCard(face(c.r),c.s);
-  return CIMG[key]=cv.toDataURL();
+  return CIMG[key]=blobURL(cv);
 }
 let BACK="";
-function backImg(k){const B=SKIN.back[k||META.eq.back]||SKIN.back.navy;const W=70,H=100,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+const BACKS={};function backImg(k){k=k||META.eq.back;if(BACKS[k])return BACKS[k];const B=SKIN.back[k]||SKIN.back.navy;const W=70,H=100,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
   rr(g,1,1,W-2,H-2,9);const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,B.bg[0]);gr.addColorStop(1,B.bg[1]);g.fillStyle=gr;g.fill();
   g.save();g.clip();g.fillStyle=B.dot;for(let y=6;y<H;y+=9)for(let x=(y/9|0)%2?6:10.5;x<W;x+=9){g.beginPath();g.arc(x,y,1.6,0,Math.PI*2);g.fill()}g.restore();
-  g.strokeStyle=B.dot;g.lineWidth=3;rr(g,2,2,W-4,H-4,8);g.stroke();return cv.toDataURL()}
+  g.strokeStyle=B.dot;g.lineWidth=3;rr(g,2,2,W-4,H-4,8);g.stroke();return BACKS[k]=blobURL(cv)}
 if(document.fonts&&document.fonts.load){Promise.all(["900 40px 'Noto Sans KR'","900 19px 'Noto Sans KR'"].map(f=>document.fonts.load(f,"가A1"))).then(()=>{for(const k in CIMG)delete CIMG[k];
   for(const id of["pile","past"]){const e=document.getElementById(id);if(e)e.dataset.k="~"}try{if(typeof G!=="undefined"&&G&&G.P)render()}catch(e){}if($("#title")&&!$("#title").classList.contains("hide"))try{openTitle()}catch(e){}}).catch(()=>{})}
 function cardEl(c){
@@ -661,7 +687,7 @@ function power(cb,rev,bonus=0){if(cb.type==="single"&&cb.r===16)return 1000;retu
 function beats(cb,cur,rev,bonus,curBonus){
   if(!cur)return true;
   if(cb.type==="four"&&cur.type!=="four")return true;
-  if(isCounter(cb,cur))return power(cb,rev,bonus)>power(cur,rev,curBonus);
+  if(isCounter(cb,cur))return power(cb,rev,bonus)>=power(cur,rev,curBonus);
   if(cb.type!==cur.type||cb.n!==cur.n)return false;
   return power(cb,rev,bonus)>power(cur,rev,curBonus);
 }
@@ -721,7 +747,7 @@ let META={runs:0,wins:0,best:0};try{const m=JSON.parse(localStorage.getItem("dc2
 META.coins=META.coins||0;META.own=META.own||{felt:["casino"],back:["navy"],char:["knight"]};META.eq=META.eq||{felt:"casino",back:"navy",char:"knight"};
 const saveMeta=()=>{try{localStorage.setItem("dc2_meta",JSON.stringify(META))}catch(e){}try{cloudPush()}catch(e){}};
 function applySkin(){const f=SKIN.felt[META.eq.felt]||SKIN.felt.casino,r=document.documentElement.style;f.c.forEach((c,k)=>r.setProperty("--f"+k,c));
-  if(typeof backImg==="function"){BACK=backImg();r.setProperty("--back",`url(${BACK})`)}}
+  if(typeof backImg==="function"){const nb=backImg();if(nb!==BACK){BACK=nb;r.setProperty("--back",`url(${BACK})`)}}}
 const saveRun=()=>{try{RUN?localStorage.setItem("dc2_run",JSON.stringify(RUN)):localStorage.removeItem("dc2_run")}catch(e){}};
 const has=k=>RUN&&RUN.rules.includes(k);
 function show(id){if($("#tRev")&&id!=="table")$("#tRev").classList.add("hide");for(const s of document.querySelectorAll(".screen"))s.classList.toggle("hide",s.id!==id);$("#top").classList.toggle("hide",id==="title"||!(RUN||ONLINE));if(RUN||ONLINE)topbar()}
@@ -962,11 +988,11 @@ function buildSeats(){
 }
 function seatEl(i){return i===0?$("#mySeat"):$("#s"+i)}
 function render(){
-  for(let i=1;i<4;i++){const p=G.P[i],el=$("#s"+i);el.querySelector("img").src=SPR[p.k];el.querySelector("img").style.transform=p.k==="wolf"?"scaleX(-1)":"";
+  for(let i=1;i<4;i++){const p=G.P[i],el=$("#s"+i);{const im=el.querySelector("img");if(im.getAttribute("src")!==SPR[p.k])im.src=SPR[p.k]}el.querySelector("img").style.transform=p.k==="wolf"?"scaleX(-1)":"";
     el.querySelector(".nm").textContent=p.n+(p.boss?" 👑":"");el.querySelector(".bk").innerHTML="<i></i>".repeat(Math.min(p.hand.length,8));
     el.querySelector(".cnt").textContent=p.out?"":`${p.hand.length}장`;el.classList.toggle("out",!!p.out);
     let pl=el.querySelector(".place");if(p.out){if(!pl){pl=document.createElement("div");pl.className="place";el.appendChild(pl)}pl.textContent=p.out+"등"}else if(pl)pl.remove()}
-  $("#mySeat img").src=SPR[G.P[0].k]||SPR.knight;
+  {const im=$("#mySeat img"),u=SPR[G.P[0].k]||SPR.knight;if(im.getAttribute("src")!==u)im.src=u}
   for(let i=0;i<4;i++){const el=seatEl(i),n=+G.P[i].sealed||0;let st=el.querySelector(".stx");
     if(n>0&&!G.P[i].out){if(!st){st=document.createElement("button");st.className="stx";el.querySelector(".ava").appendChild(st)}
       const d=`🚫 봉인 · 앞으로 ${n}번 차례를 쉬어 (${n}턴 뒤 풀림)`;st.textContent=n>1?`🚫 봉인 ×${n}`:"🚫 봉인";st.title=d;st.onclick=e=>{e.stopPropagation();cardTip(st,d)};st.onpointerleave=()=>$("#tip").classList.remove("on")}
@@ -1111,7 +1137,7 @@ function howTo(){
   const ch=(t,c)=>`<span class="hwk${c?" "+c:""}">${t}</span>`;
   const b=openOv(`<h2>게임 규칙</h2><div class="hwg">
   <div class="hwc wide"><div class="hwt">🏆 목표</div><div class="hwd">손패 17장을 <b>제일 먼저</b> 다 털기!</div></div>
-  <div class="hwc"><div class="hwt">🃏 내는 법</div><div class="hwd">앞사람과 <b>같은 모양</b>으로 <b>더 센 숫자</b><br><span class="hwx">싱글 · 페어 · 트리플 · 스트레이트</span><br>못 내면 <b>패스</b><br>⚔️ <b>역공</b>: 1장 더 많이 + 더 센 숫자 <span class="hwx">(8→99, 88→999)</span></div></div>
+  <div class="hwc"><div class="hwt">🃏 내는 법</div><div class="hwd">앞사람과 <b>같은 모양</b>으로 <b>더 센 숫자</b><br><span class="hwx">싱글 · 페어 · 트리플 · 스트레이트</span><br>못 내면 <b>패스</b><br>⚔️ <b>역공</b>: 1장 더 많이 + 같거나 센 숫자 <span class="hwx">(8→88, 88→999)</span></div></div>
   <div class="hwc"><div class="hwt">💪 센 순서</div><div class="hwd hwrow">${["3","4","…","10","J","Q","K","A"].map(x=>ch(x)).join("")}${ch("2","top")}</div><div class="hwd">조커 = 아무 숫자 · <b>1장만 내면 최강</b></div></div>
   <div class="hwc"><div class="hwt">✨ 특수 숫자</div><div class="hwd">${ch("7")} 다음 사람 건너뛰기<br>${ch("K")} 1장 뺏고 약한 카드 1장 주기<br>${ch("4장")} 포카드 = 무조건 이김 + <b>혁명</b><br>✨ <b>퍼펙트</b>: 3~2 다 있으면 바로 1등</div></div>
   <div class="hwc"><div class="hwt">😈 맥이기 카드</div><div class="hwd">카드 내는 <b>대신</b> 사용<br><span class="hwx">💣 폭탄 · 🚫 봉인 · 🧹 판 쓸기 · 🕵️ 강탈 · 🪞 반사 · 🌀 대혼란</span><br>카드를 <b>꾹 누르면</b> 설명이 떠</div></div>
@@ -1132,10 +1158,12 @@ $("#storeBtn").onclick=()=>openStore("felt");
 $("#friendBtn").onclick=()=>friendHome();
 $("#tiSet").onclick=()=>openSet();$("#tiAcc").onclick=()=>openSet();
 function openStore(tab){const T={felt:"🎨 배경",back:"🃏 카드",char:"🧙 캐릭터"};
-  const prev=(cat,k)=>cat==="felt"?`<div class="spf" style="background:radial-gradient(ellipse at 50% 40%,${SKIN.felt[k].c[0]},${SKIN.felt[k].c[1]} 45%,${SKIN.felt[k].c[2]} 80%,${SKIN.felt[k].c[3]})"></div>`
-    :cat==="back"?`<img class="spb" src="${backImg(k)}">`:`<img class="spc px" src="${SPR[k]}">`;
-  const items=Object.entries(SKIN[tab]).map(([k,v])=>{const own=META.own[tab].includes(k),eq=META.eq[tab]===k;
-    return `<div class="si${eq?" eq":""}">${prev(tab,k)}<b>${v.n}</b><button class="btn ${eq?"":own?"":"gold"} sb" data-k="${k}" ${eq?"disabled":""}>${eq?"장착 중":own?"장착":DEV?"🧪 무료":"🪙 "+v.p}</button></div>`}).join("");
+  const RAR=p=>p===0?["기본","r0"]:p<=150?["일반","r1"]:p<=250?["희귀","r2"]:p<=300?["영웅","r3"]:["전설","r4"];
+  const prev=(cat,k)=>{if(cat==="felt"){const c=SKIN.felt[k].c;return `<div class="sst felt"><div class="spf" style="background:radial-gradient(ellipse at 50% 40%,${c[0]},${c[1]} 45%,${c[2]} 80%,${c[3]})"><img src="${cardImg({r:14,s:"♠"})}"><img src="${cardImg({r:13,s:"♥"})}"></div></div>`}
+    if(cat==="back"){const im=backImg(k);return `<div class="sst back"><img class="spb b1" src="${im}"><img class="spb b2" src="${im}"><img class="spb b3" src="${im}"></div>`}
+    return `<div class="sst char"><div class="spot"></div><img class="spc px" src="${SPR[k]}"></div>`};
+  const items=Object.entries(SKIN[tab]).map(([k,v])=>{const own=META.own[tab].includes(k),eq=META.eq[tab]===k,[rn,rc]=RAR(v.p);
+    return `<div class="si ${rc}${eq?" eq":""}${own?" own":""}">${eq?`<div class="srib">장착 중</div>`:own?`<div class="sown">✓ 보유</div>`:""}<div class="srar">${rn}</div>${prev(tab,k)}<b>${v.n}</b><button class="sb ${eq?"on":own?"eqb":"buy"}" data-k="${k}" ${eq?"disabled":""}>${eq?"✔ 사용 중":own?"장착하기":DEV?"🧪 무료":`<i>🪙</i>${v.p}`}</button></div>`}).join("");
   const b=openOv(`<h2>🛒 상점</h2><div class="scoin">🪙 ${DEV?"∞ (테스트)":META.coins}</div><div class="stabs">${Object.entries(T).map(([k,n])=>`<button class="stab${k===tab?" on":""}" data-t="${k}">${n}</button>`).join("")}</div><div class="sgrid">${items}</div><button class="btn" id="sX">닫기</button>`);
   b.querySelectorAll(".stab").forEach(x=>x.onclick=()=>openStore(x.dataset.t));
   b.querySelectorAll(".sb").forEach(x=>x.onclick=()=>{const k=x.dataset.k,it=SKIN[tab][k];
@@ -1373,6 +1401,7 @@ window.__dc={
   evtDemo(n){if(n===1)evt(1,"💣",0,"폭탄!","약한 카드 2장이 <b>나</b>한테 넘어왔어","#ff7a3a",99999);if(n===2)evt(2,"🕵️",0,"강탈!",{taken:[{r:14,s:"♥"}],given:[{r:3,s:"♠"}]},"#a855f7",99999);if(n===4)evt(1,"💣",0,"폭탄!",{taken:[],given:[{r:3,s:"♣"},{r:4,s:"♦"}]},"#ff7a3a",99999);if(n===5)evt(1,"✋",3,"K 뺏기!",{taken:[{r:9,s:"♠"}],given:[{r:3,s:"♥"}]},"#ef4444",99999);if(n===3)evt(0,"⚔️",null,"역공!","페어 88 위에 트리플 999","#ffd75a",99999)},
   t(){const C=(r,s="♠")=>({r,s,id:Math.random()});return{
     p_t:beats(identify([C(9),C(9,"♥"),C(9,"♣")]),identify([C(8),C(8,"♥")]),false,0,0),
+    p_eq:beats(identify([{r:9,s:"♠",id:1},{r:9,s:"♥",id:2}]),identify([{r:9,s:"♣",id:3}]),false,0,0),
     p_t_low:beats(identify([C(7),C(7,"♥"),C(7,"♣")]),identify([C(8),C(8,"♥")]),false,0,0),
     s_p:beats(identify([C(9),C(9,"♥")]),identify([C(8)]),false,0,0),
     st:beats(identify([C(5),C(6,"♥"),C(7),C(8)]),identify([C(3),C(4),C(5)]),false,0,0),
