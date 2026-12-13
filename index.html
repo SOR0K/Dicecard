@@ -239,6 +239,9 @@ img.px{image-rendering:pixelated}
 .hwx{color:#b9b3cc;font-size:12.5px}
 .hwrow{display:flex!important;gap:3px;flex-wrap:wrap;margin:2px 0 6px}
 .hwk{display:inline-block;min-width:22px;padding:1px 5px;border-radius:6px;background:#fffdf6;color:#1b1530;font-weight:800;font-size:12.5px;text-align:center;line-height:1.5;box-shadow:0 1px 0 #0005}
+.hwc.boss{border-color:#ff6a6a55;background:#ff3a3a12}.hwc.boss .hwt{color:#ff9a8a}.hwc.boss .now{color:#ffd75a}.hwc.boss .now::after{content:" ← 지금!";color:#ffd75a}
+.box{max-height:calc(100% - 16px);overflow-y:auto}
+@media (max-height:500px) and (min-width:700px){.hwg{grid-template-columns:1fr 1fr 1fr;width:min(820px,100%)}.box h2{font-size:22px!important;margin:0!important}.box:has(.hwg){padding-top:8px!important;padding-bottom:8px!important}.hwg~.btn{min-height:28px;padding:3px 18px}.hwd{font-size:11.5px!important;line-height:1.4!important}.hwc{padding:5px 9px!important}.hwt{font-size:13px!important;margin-bottom:1px!important}.hwg{gap:5px!important;margin:4px auto 6px!important}.hwk{font-size:11px;line-height:1.35;min-width:18px}}
 .hwk.top{background:linear-gradient(#ffe08a,#e9b83a)}
 @media (max-height:500px){.hwd{font-size:12px;line-height:1.45}.hwc{padding:6px 10px}.hwg{gap:6px;margin:6px auto 8px}.hwt{font-size:13.5px;margin-bottom:2px}}
 
@@ -254,8 +257,11 @@ img.px{image-rendering:pixelated}
 .seat.turn .ava img{filter:drop-shadow(0 0 10px #ffd75acc)}
 .seat.turn .nm{transform:scale(1.12);box-shadow:0 0 18px #ffd75a!important}
 @keyframes tglow{from{opacity:.55;transform:translateX(-50%) scale(.9)}to{opacity:1;transform:translateX(-50%) scale(1.08)}}
+#s2.turn .ava::after{display:none}
+#s2.turn .cnt::after{content:"▲";display:block;text-align:center;color:#ffd75a;font-size:clamp(16px,2.6vh,24px);line-height:1;margin-top:2px;text-shadow:0 0 10px #ffb800,0 2px 0 #0008;animation:tbob2 .6s ease-in-out infinite alternate}
+@keyframes tbob2{from{transform:translateY(0)}to{transform:translateY(5px)}}
 @keyframes tbob{from{transform:translate(-50%,-100%)}to{transform:translate(-50%,-135%)}}
-#me{position:relative;padding:0 6px 8px 14px}
+#me{position:relative;padding:0 6px clamp(14px,3.5vh,28px) 14px}
 #mySeat{padding:0 6px}
 #hand{transition:box-shadow .3s;border-radius:16px;justify-self:center;width:max-content;max-width:100%;box-sizing:border-box;height:calc(var(--cw)*1.43 + 26px);padding-top:16px;padding-bottom:10px;padding-left:calc(var(--cw)*.22 + 6px);padding-right:calc(var(--cw)*.22 + 6px)}
 #hand .pc{-webkit-touch-callout:none;touch-action:manipulation}
@@ -267,6 +273,12 @@ img.px{image-rendering:pixelated}
 /* 카드 설명 말풍선 */
 #tip{position:absolute;z-index:9;padding:6px 14px;border-radius:12px;background:#fffdf6;color:#1b1530;font-weight:900;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px #000a;opacity:0;pointer-events:none;transition:opacity .15s}
 #tip.on{opacity:1}#tip::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;background:#fffdf6;transform:translateX(-50%) rotate(45deg)}
+
+.seat .ava{display:flex;align-items:flex-end;justify-content:center}
+.seat .ava img{image-rendering:pixelated;image-rendering:crisp-edges;flex:none}
+#s2 .ava{height:clamp(44px,11vh,84px)}
+#s2{padding-top:4px}
+#toast{top:26%!important}
 #table.rev::before{background:radial-gradient(ellipse at 50% 40%,#5a2a8a 0%,#45206e 45%,#2e1350 80%,#200c3a 100%)}
 .pill.rv{background:#5a1a3a;box-shadow:inset 0 0 0 1px #ff8aa8;color:#ffd0dc;font-weight:900;animation:revp 1s infinite alternate}
 </style>
@@ -570,7 +582,6 @@ function startRound(){
   // 선: 선공권이 있거나, ♣3을 가진 사람
   G.turn=has("first")?0:Math.max(0,P.findIndex(p=>p.hand.some(c=>c.r===3&&c.s==="♣")));
   show("table");closeOv();buildSeats();render();banner(boss?`보스전! ${boss.n}`:`스테이지 ${st}`);
-  if(boss)toast(`보스 룰: ${boss.rule}`,3000);
   setTimeout(()=>step(),SPEED?900:0);
 }
 // 공정 배분: 64장을 16장씩. 최강(2·A·조커 10장)은 2,2,3,3장으로 나누고 조커는 서로 다른 사람에게
@@ -790,8 +801,11 @@ function render(){
   const w=!!(G.watch&&!G.over);for(const id of["#playBtn","#passBtn","#hintBtn"])$(id).classList.toggle("hide",w);$("#skipBtn").classList.toggle("hide",!w);
   highlightTurn();topbar();fitOval();
 }
-function fitOval(){const t=$("#table"),m=$("#me");if(t&&m)t.style.setProperty("--handH",m.offsetHeight+"px")}
-addEventListener("resize",()=>{if(G)fitOval()});
+function fitOval(){const t=$("#table"),m=$("#me");if(t&&m)t.style.setProperty("--handH",m.offsetHeight+"px");fitSprites()}
+/* 도트 그림이 화면 픽셀에 딱 맞게 (한 칸 = 화면 픽셀 정수배) → 픽셀이 잘리지 않음 */
+function fitSprites(){const d=window.devicePixelRatio||1;for(const a of document.querySelectorAll(".seat .ava")){const im=a.querySelector("img");if(!im)continue;
+  const k=Math.max(1,Math.floor(a.clientHeight*d/30));im.style.height=(30*k/d)+"px";im.style.width=(24*k/d)+"px"}}
+addEventListener("resize",()=>{if(G)fitOval();else fitSprites()});
 function highlightTurn(){const mc=$("#mySeat .myc");if(mc&&G.P)mc.textContent=G.P[0].out?"":`${G.P[0].hand.length}장`;
   const my=G.turn===0&&!G.over&&!G.P[0].out;$("#hand").classList.toggle("myturn",my);$("#myTurn").classList.toggle("on",my);{const h=$("#hand"),mt=$("#myTurn");mt.style.left=(h.offsetLeft+h.offsetWidth/2)+"px";mt.style.top=(h.offsetTop-12)+"px"}for(let i=0;i<4;i++)seatEl(i).classList.toggle("turn",G.turn===i&&!G.over)}
 function bubble(i,t){if(SPEED===0)return;const b=seatEl(i).querySelector(".bub");if(!b)return;b.textContent=t;b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("on"),1300)}
@@ -863,8 +877,9 @@ function howTo(){
   <div class="hwc"><div class="hwt">🃏 내는 법</div><div class="hwd">앞사람과 <b>같은 모양</b>으로 <b>더 센 숫자</b><br><span class="hwx">싱글 · 페어 · 트리플 · 스트레이트</span><br>못 내면 <b>패스</b> → 다 패스하면 마지막 사람부터 새로</div></div>
   <div class="hwc"><div class="hwt">💪 센 순서</div><div class="hwd hwrow">${["3","4","…","10","J","Q","K","A"].map(x=>ch(x)).join("")}${ch("2","top")}</div><div class="hwd">조커 = 아무 숫자 · <b>1장만 내면 최강</b></div></div>
   <div class="hwc"><div class="hwt">✨ 특수 숫자</div><div class="hwd">${ch("7")} 다음 사람 건너뛰기<br>${ch("K")} 1장 뺏고 약한 카드 1장 주기<br>${ch("4장")} 포카드 = 무조건 이김 + <b>혁명</b> (숫자 반대로)</div></div>
-  <div class="hwc"><div class="hwt">😈 맥이기 카드</div><div class="hwd">카드 내는 <b>대신</b> 사용<br><span class="hwx">💣 폭탄 · 🚫 봉인 · 🧹 판 쓸기 · 🕵️ 강탈 · 🪞 반사</span><br>카드를 누르면 설명이 떠</div></div>
-  <div class="hwc wide"><div class="hwt">❤️ 목숨</div><div class="hwd"><b>꼴찌(4등)</b>면 목숨 -1 · 보스전은 3등부터 · 목숨 3개로 <b>8스테이지</b> 버티기 · 힌트는 판마다 3번</div></div>
+  <div class="hwc"><div class="hwt">😈 맥이기 카드</div><div class="hwd">카드 내는 <b>대신</b> 사용<br><span class="hwx">💣 폭탄 · 🚫 봉인 · 🧹 판 쓸기 · 🕵️ 강탈 · 🪞 반사</span><br>카드를 <b>꾹 누르면</b> 설명이 떠</div></div>
+  <div class="hwc"><div class="hwt">❤️ 목숨</div><div class="hwd"><b>꼴찌(4등)</b>면 목숨 -1<br>목숨 3개로 <b>8스테이지</b> 버티기<br><span class="hwx">힌트는 판마다 3번</span></div></div>
+  <div class="hwc boss"><div class="hwt">👑 보스</div><div class="hwd">${Object.entries(BOSS).map(([st,b])=>`<div class="bl${typeof RUN!=="undefined"&&RUN&&+st===RUN.stage&&G&&!G.over?' now':""}"><b>${st}스테이지 ${b.n}</b><br><span class="hwx">${b.rule}</span></div>`).join("")}<div class="hwx">보스전은 <b>3등부터</b> 목숨 -1</div></div></div>
   </div><button class="btn gold">알겠어!</button>`);b.querySelector("button").onclick=closeOv}
 /* 전체화면 */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
