@@ -70,7 +70,6 @@ img.px{image-rendering:pixelated}
 <section class="screen" id="title">
   <div id="tiCards"></div>
   <h1>DICECARD</h1>
-  <p>몬스터들과 둘러앉아 카드를 털어라 · 맥이기 카드로 판을 뒤집어라</p>
   <div class="row"><button class="btn fsb" id="fsBtn2">⛶ 전체화면</button><button class="btn gold" id="newBtn">새 게임</button><button class="btn" id="contBtn">이어하기</button><button class="btn" id="howBtn">규칙 보기</button></div>
   <small id="tiStat"></small>
 </section>
@@ -327,7 +326,7 @@ img.px{image-rendering:pixelated}
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const VER="2026.12.13 23:23";
+const VER="2026.12.13 23:31";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -972,7 +971,7 @@ $("#howBtn").onclick=howTo;
 function openTitle(){show("title");closeOv();const t=$("#tiCards");t.innerHTML="";
   [{r:7,s:"♥"},{r:13,s:"♠"},{j:1,r:0},{r:15,s:"◆"},{r:14,s:"♣"}].forEach((c,i)=>{const el=cardEl({...c,id:0});el.style.transform=`rotate(${(i-2)*10}deg)`;t.appendChild(el)});
   $("#contBtn").classList.toggle("hide",!localStorage.getItem("dc2_run"));
-  $("#tiStat").textContent=META.runs?`도전 ${META.runs}번 · 클리어 ${META.wins}번 · 최고 ${META.best}스테이지`:"처음이면 '규칙 보기'부터 눌러봐!"}
+  $("#tiStat").textContent=META.runs?`도전 ${META.runs}번 · 클리어 ${META.wins}번 · 최고 ${META.best}스테이지`:""}
 $("#newBtn").onclick=()=>{ac();if(localStorage.getItem("dc2_run")){const b=openOv(`<h2>새 게임?</h2><p>진행 중인 게임이 사라져</p><div class="row"><button class="btn gold" id="y">새로 시작</button><button class="btn" id="n">취소</button></div>`);b.querySelector("#y").onclick=()=>{closeOv();newRun()};b.querySelector("#n").onclick=closeOv}else newRun()};
 $("#contBtn").onclick=()=>{ac();try{RUN=JSON.parse(localStorage.getItem("dc2_run"))}catch(e){RUN=null}if(RUN){RUN.rules=[];startRound()}};
 BACK=backImg();document.documentElement.style.setProperty("--back",`url(${BACK})`);
