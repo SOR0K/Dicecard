@@ -325,6 +325,7 @@ img.px{image-rendering:pixelated}
 #evt .swa{font-size:22px;font-weight:900;color:var(--ec);min-width:14px;animation:swb .6s ease-in-out infinite alternate}
 #evt .swl.l .swa{--d:-5px}#evt .swl.r .swa{--d:5px}@keyframes swb{to{transform:translateX(var(--d))}}
 #evt .swm .ei{font-size:clamp(24px,4.5vh,34px)}
+#table.chaos #hand .pc,#table.chaos .seat .bk{animation:chs .35s ease-in-out 3}@keyframes chs{25%{transform:rotate(-6deg) translateY(-6px)}75%{transform:rotate(6deg) translateY(-6px)}}
 #table.rev::before{background:radial-gradient(ellipse at 50% 40%,#5a2a8a 0%,#45206e 45%,#2e1350 80%,#200c3a 100%)}
 .pill.rv{background:#5a1a3a;box-shadow:inset 0 0 0 1px #ff8aa8;color:#ffd0dc;font-weight:900;animation:revp 1s infinite alternate}
 </style>
@@ -335,7 +336,7 @@ img.px{image-rendering:pixelated}
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const VER="2026.12.13 23:38";
+const VER="2026.12.13 23:43";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -483,8 +484,8 @@ const FACE={11:"J",12:"Q",13:"K",14:"A",15:"2"};
 const face=r=>FACE[r]||String(r);
 // r: 3..15 (3 가장 약함, 2 가장 셈). 조커 r=0
 let CID=1;
-const ACT={bomb:{n:"폭탄",e:"💣",d:"약한 카드 2장\n떠넘기기",tg:1,col:["#ff7a3a","#c2410c"]},seal:{n:"봉인",e:"🚫",d:"상대 한 턴\n쉬게 하기",tg:1,col:["#64748b","#334155"]},sweep:{n:"판 쓸기",e:"🧹",d:"바닥 치우고\n내가 시작",tg:0,col:["#22c55e","#15803d"]},steal:{n:"강탈",e:"🕵️",d:"상대 패 보고\n1장 뺏기",tg:1,col:["#a855f7","#6b21a8"]},mirror:{n:"반사",e:"🪞",d:"맥이기 당하면\n되돌려줌",tg:0,col:["#38bdf8","#0369a1"]}};
-function newDeck(){const d=[];for(const s of SUITS)for(let r=3;r<=15;r++)d.push({r,s,id:CID++});for(let i=0;i<2;i++)d.push({r:0,s:"J",id:CID++,j:1});for(const a in ACT)for(let i=0;i<2;i++)d.push({r:-1,s:"",act:a,id:CID++});return shuffle(d)}
+const ACT={bomb:{n:"폭탄",e:"💣",d:"약한 카드 2장\n떠넘기기",tg:1,col:["#ff7a3a","#c2410c"]},seal:{n:"봉인",e:"🚫",d:"상대 한 턴\n쉬게 하기",tg:1,col:["#64748b","#334155"]},sweep:{n:"판 쓸기",e:"🧹",d:"바닥 치우고\n내가 시작",tg:0,col:["#22c55e","#15803d"]},steal:{n:"강탈",e:"🕵️",d:"상대 패 보고\n1장 뺏기",tg:1,col:["#a855f7","#6b21a8"]},chaos:{n:"대혼란",e:"🌀",d:"모두의 카드를 섞어서\n다시 나눠주기",tg:0,col:["#f472b6","#7c3aed"]},mirror:{n:"반사",e:"🪞",d:"맥이기 당하면\n되돌려줌",tg:0,col:["#38bdf8","#0369a1"]}};
+function newDeck(){const d=[];for(const s of SUITS)for(let r=3;r<=15;r++)d.push({r,s,id:CID++});for(let i=0;i<2;i++)d.push({r:0,s:"J",id:CID++,j:1});for(const a in ACT)for(let i=0;i<(a==="mirror"||a==="chaos"?1:2);i++)d.push({r:-1,s:"",act:a,id:CID++});return shuffle(d)}
 /* 카드 그림은 캔버스로 그려서 이미지로 씀 (폰 다크 모드가 색을 못 바꾸게) — B+ 디자인, 3배 해상도 */
 const CIMG={},CS=3,CW=140,CH=200,FONT="'Noto Sans KR','Roboto','Helvetica Neue',Arial,sans-serif";
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -509,6 +510,7 @@ function icon(g,k,x,y,z,col){g.save();g.translate(x,y);g.scale(z/100,z/100);g.fi
  else if(k==="mirror"){g.lineWidth=9;g.beginPath();g.ellipse(0,-6,28,38,0,0,7);g.stroke();g.beginPath();g.moveTo(0,32);g.lineTo(0,48);g.stroke();g.beginPath();g.moveTo(-16,48);g.lineTo(16,48);g.stroke();
    g.lineWidth=6;g.beginPath();g.moveTo(-12,-16);g.lineTo(4,-32);g.stroke();g.beginPath();g.moveTo(-10,0);g.lineTo(12,-22);g.stroke()}
  else if(k==="skip"){for(const o of[-16,10]){g.beginPath();g.moveTo(o-14,-22);g.lineTo(o+12,0);g.lineTo(o-14,22);g.closePath();g.fill()}g.fillRect(24,-22,8,44)}
+ else if(k==="chaos"){g.lineWidth=8;for(let a=0;a<3;a++){g.save();g.rotate(a*Math.PI*2/3);g.beginPath();for(let t=0;t<=1;t+=.05){const r=6+t*38,an=t*Math.PI*1.4;g.lineTo(Math.cos(an)*r,Math.sin(an)*r)}g.stroke();g.restore()}g.beginPath();g.arc(0,0,7,0,7);g.fill()}
  else if(k==="grab"){g.beginPath();rr(g,-26,-6,52,40,12);g.fill();for(let i=0;i<4;i++){rr(g,-26+i*13.5,-40,11,40,5.5);g.fill()}rr(g,22,-4,24,12,6);g.save();g.translate(30,6);g.rotate(-.7);rr(g,-6,-6,28,12,6);g.fill();g.restore()}
  g.restore()}
 function base(){const c=document.createElement("canvas");c.width=CW*CS;c.height=CH*CS;const g=c.getContext("2d");g.scale(CS,CS);
@@ -698,11 +700,14 @@ async function useAction(i,card,t){
     const gs=give.map(cn).join(", ")||"없음";evt(src,"💣",dst,"폭탄!",{taken:[],given:give},"#ff7a3a",S.me||T.me?3200:2400);SFX.cut();await sleep(S.me||T.me?2000:1300)}
   if(card.act==="seal"){T.sealed=true;evt(src,"🚫",dst,"봉인!","","#94a3b8",T.me?3000:2400);await sleep(T.me?1800:1300)}
   if(card.act==="steal"&&T.hand.length){let c;
-    if(S.me)c=await pickFrom(T);else{const pool=T.hand.filter(isCard);c=(pool.length?pool:T.hand).slice().sort((a,b)=>(b.j?99:(G.rev?18-b.r:b.r))-(a.j?99:(G.rev?18-a.r:a.r)))[0];
+    if(S.me)c=await pickFrom(T);else{const pool=T.hand.filter(x=>isCard(x)&&x.act!=="chaos");c=(pool.length?pool:T.hand).slice().sort((a,b)=>(b.j?99:(G.rev?18-b.r:b.r))-(a.j?99:(G.rev?18-a.r:a.r)))[0];
       const w0=weakest(S.hand,G.rev),pv=x=>x.act?5:x.j?99:(G.rev?18-x.r:x.r);if(c&&w0&&!c.j&&!c.act&&pv(c)<=pv(w0))c=null}
     if(!c){evt(src,"🕵️",dst,"강탈 포기","","#a855f7",2000);await sleep(1200)}else{
     T.hand.splice(T.hand.indexOf(c),1);S.hand.push(c);const w=weakest(S.hand.filter(x=>x!==c),G.rev);if(w){S.hand.splice(S.hand.indexOf(w),1);T.hand.push(w)}
     evt(src,"🕵️",dst,"강탈!",{taken:[c],given:w?[w]:[]},"#a855f7",S.me||T.me?3200:2400);await sleep(S.me||T.me?2000:1300)}}
+  if(card.act==="chaos"){const act=G.P.filter(q=>!q.out),cnt=act.map(q=>q.hand.length),pool=shuffle(act.flatMap(q=>q.hand));
+    act.forEach((q,k)=>{q.hand=pool.splice(0,cnt[k])});for(const q of G.P)sortHand(q.hand,G.rev);G.sel&&G.sel.clear();
+    SFX.rev();evt(i,"🌀",null,"대혼란!","","#e879f9",2600);document.getElementById("table").classList.add("chaos");setTimeout(()=>document.getElementById("table").classList.remove("chaos"),1400*Math.max(SPEED,.01));render();await sleep(1800)}
   if(card.act==="mirror"){evt(i,"🪞",null,"반사 카드 버림","","#38bdf8",1800)}
   for(const q of G.P)sortHand(q.hand,G.rev);render();await sleep(500);
   if(await checkOuts([i,src,dst].filter(x=>x!=null)))return;
@@ -714,17 +719,19 @@ async function useAction(i,card,t){
 function pickFrom(T){return new Promise(res=>{if(SPEED===0)return res(T.hand[0]);
   const b=openOv(`<h2>🕵️ ${T.n}의 패</h2><p>뺏을 카드를 1장 골라 (내 가장 약한 카드 1장이 넘어가)</p><div id="pk" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;--cw:clamp(44px,6vw,70px)"></div><button class="btn giveup">🗑 그냥 버리기</button>`);
   b.querySelector(".giveup").onclick=()=>{closeOv();res(null)};
-  for(const c of T.hand){const el=cardEl(c);el.style.cursor="pointer";el.onclick=()=>{closeOv();res(c)};b.querySelector("#pk").appendChild(el)}})}
+  for(const c of T.hand){const el=cardEl(c);if(c.act==="chaos"){el.style.opacity=".35";el.style.filter="grayscale(1)";b.querySelector("#pk").appendChild(el);continue}el.style.cursor="pointer";el.onclick=()=>{closeOv();res(c)};b.querySelector("#pk").appendChild(el)}})}
 function aiAction(p,i){
   const acts=p.hand.filter(c=>c.act);if(!acts.length)return null;
   const has=a=>acts.find(c=>c.act===a),others=G.P.map((q,j)=>j).filter(j=>j!==i&&!G.P[j].out);
   const threat=others.slice().sort((a,b)=>G.P[a].hand.length-G.P[b].hand.length)[0],tl=G.P[threat].hand.length;
   const canPlay=combosOf(p.hand,G.cur).some(cb=>beats(cb,G.cur,G.rev,bonusFor(p,cb),G.curBonus));
   const normal=p.hand.filter(isCard).length;
-  if(normal===0){const c=acts.find(c=>c.act!=="mirror")||acts[0];return{c,t:ACT[c.act].tg?threat:null}}
+  if(normal===0){const c=acts.find(c=>c.act!=="mirror"&&c.act!=="chaos")||acts.find(c=>c.act!=="chaos")||acts[0];return{c,t:ACT[c.act].tg?threat:null}}
   if(G.cur&&has("sweep")&&!canPlay&&Math.random()<.55+.3*G.diff)return{c:has("sweep"),t:null};
   if(tl<=5&&Math.random()<.45+.4*G.diff){for(const a of["bomb","seal","steal"])if(has(a))return{c:has(a),t:threat}}
   if(!canPlay&&G.cur&&Math.random()<.25){for(const a of["steal","bomb"])if(has(a))return{c:has(a),t:threat}}
+  if(has("chaos")){const nc=p.hand.filter(isCard),avg=nc.reduce((a,c)=>a+(c.j?16:(G.rev?18-c.r:c.r)),0)/Math.max(1,nc.length);
+    if((avg<8.5&&nc.length>=5)||(tl<=3&&Math.random()<.5))return{c:has("chaos"),t:null}}
   if(normal<=2&&has("mirror")&&!canPlay)return{c:has("mirror"),t:null};
   return null;
 }
@@ -773,7 +780,7 @@ async function kingSteal(i){
   let t;
   if(p.me){t=await chooseOpp(others,undefined,undefined,true);if(t==null){hist({k:"pass",w:i,t:"✋ K 뺏기 안 함"});return}}else{t=others.sort((a,b)=>G.P[a].hand.length-G.P[b].hand.length)[0]}
   const q=G.P[t],n=p.me&&has("king")?2:1;const got=[];
-  for(let k=0;k<n&&q.hand.length;k++){const c=q.hand.splice(Math.floor(Math.random()*q.hand.length),1)[0];p.hand.push(c);got.push(c)}
+  for(let k=0;k<n;k++){const pool=q.hand.filter(x=>x.act!=="chaos");if(!pool.length)break;const c=pool[Math.floor(Math.random()*pool.length)];q.hand.splice(q.hand.indexOf(c),1);p.hand.push(c);got.push(c)}
   const give=weakest(p.hand.filter(c=>!got.includes(c)),G.rev)||weakest(p.hand,G.rev);if(give){p.hand.splice(p.hand.indexOf(give),1);q.hand.push(give)}
   sortHand(p.hand,G.rev);sortHand(q.hand,G.rev);SFX.steal();
   const gs=got.map(cn).join(", ");
@@ -954,7 +961,7 @@ function howTo(){
   <div class="hwc"><div class="hwt">🃏 내는 법</div><div class="hwd">앞사람과 <b>같은 모양</b>으로 <b>더 센 숫자</b><br><span class="hwx">싱글 · 페어 · 트리플 · 스트레이트</span><br>못 내면 <b>패스</b><br>⚔️ <b>역공</b>: 1장 더 많이 + 더 센 숫자 <span class="hwx">(8→99, 88→999)</span></div></div>
   <div class="hwc"><div class="hwt">💪 센 순서</div><div class="hwd hwrow">${["3","4","…","10","J","Q","K","A"].map(x=>ch(x)).join("")}${ch("2","top")}</div><div class="hwd">조커 = 아무 숫자 · <b>1장만 내면 최강</b></div></div>
   <div class="hwc"><div class="hwt">✨ 특수 숫자</div><div class="hwd">${ch("7")} 다음 사람 건너뛰기<br>${ch("K")} 1장 뺏고 약한 카드 1장 주기<br>${ch("4장")} 포카드 = 무조건 이김 + <b>혁명</b><br>✨ <b>퍼펙트</b>: 3~2 다 있으면 바로 1등</div></div>
-  <div class="hwc"><div class="hwt">😈 맥이기 카드</div><div class="hwd">카드 내는 <b>대신</b> 사용<br><span class="hwx">💣 폭탄 · 🚫 봉인 · 🧹 판 쓸기 · 🕵️ 강탈 · 🪞 반사</span><br>카드를 <b>꾹 누르면</b> 설명이 떠</div></div>
+  <div class="hwc"><div class="hwt">😈 맥이기 카드</div><div class="hwd">카드 내는 <b>대신</b> 사용<br><span class="hwx">💣 폭탄 · 🚫 봉인 · 🧹 판 쓸기 · 🕵️ 강탈 · 🪞 반사 · 🌀 대혼란</span><br>카드를 <b>꾹 누르면</b> 설명이 떠</div></div>
   <div class="hwc"><div class="hwt">❤️ 목숨</div><div class="hwd"><b>꼴찌(4등)</b>면 목숨 -1<br>목숨 3개로 <b>8스테이지</b> 버티기<br><span class="hwx">힌트는 판마다 3번</span></div></div>
   <div class="hwc boss"><div class="hwt">👑 보스</div><div class="hwd">${Object.entries(BOSS).map(([st,b])=>`<div class="bl${typeof RUN!=="undefined"&&RUN&&+st===RUN.stage&&G&&!G.over?' now':""}"><b>${st}스테이지 ${b.n}</b><br><span class="hwx">${b.rule}</span></div>`).join("")}<div class="hwx">보스전은 <b>3등부터</b> 목숨 -1</div></div></div>
   </div><button class="btn gold">알겠어!</button>`);b.querySelector("button").onclick=closeOv}
@@ -997,6 +1004,9 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const
 
 /* ───────── 테스트용 ───────── */
 window.__dc={
+  img(a){return cardImg({act:a})},
+  deckInfo(){const d=newDeck();return{n:d.length,acts:d.filter(c=>c.act).map(c=>c.act).join(",")}},
+  chaosNow(){const c={r:-1,s:"",act:"chaos",id:7777};G.P[0].hand.push(c);G.busy=true;useAction(0,c,null)},
   evtDemo(n){if(n===1)evt(1,"💣",0,"폭탄!","약한 카드 2장이 <b>나</b>한테 넘어왔어","#ff7a3a",99999);if(n===2)evt(2,"🕵️",0,"강탈!",{taken:[{r:14,s:"♥"}],given:[{r:3,s:"♠"}]},"#a855f7",99999);if(n===4)evt(1,"💣",0,"폭탄!",{taken:[],given:[{r:3,s:"♣"},{r:4,s:"♦"}]},"#ff7a3a",99999);if(n===5)evt(1,"✋",3,"K 뺏기!",{taken:[{r:9,s:"♠"}],given:[{r:3,s:"♥"}]},"#ef4444",99999);if(n===3)evt(0,"⚔️",null,"역공!","페어 88 위에 트리플 999","#ffd75a",99999)},
   t(){const C=(r,s="♠")=>({r,s,id:Math.random()});return{
     p_t:beats(identify([C(9),C(9,"♥"),C(9,"♣")]),identify([C(8),C(8,"♥")]),false,0,0),
