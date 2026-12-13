@@ -53,6 +53,7 @@ img.px{image-rendering:pixelated}
   <div class="pill cn hide">🪙 <b id="tCn"></b></div>
   <div class="pill rv hide" id="tRev">🔄 혁명 중 · 낮은 숫자가 셈</div>
   <div id="rules"></div>
+  <button class="pill" id="histBtn" aria-label="기록">📜 기록</button>
   <button class="pill" id="setBtn" aria-label="설정">⚙️ 설정</button>
 </header>
 <main id="scr">
@@ -132,7 +133,7 @@ img.px{image-rendering:pixelated}
     <div id="hand"></div><div id="myTurn">내 차례!</div>
     <div id="acts"><button class="btn gold" id="playBtn">내기</button><button class="btn" id="passBtn">패스</button><button class="btn sm" id="hintBtn">💡 힌트</button><button class="btn gold hide" id="skipBtn">⏩ 결과 바로 보기</button></div>
   </div>
-  <div id="ban"></div><div id="toast"></div><div id="tip"></div>
+  <div id="ban"></div><div id="toast"></div><div id="tip"></div><div id="evt"></div>
 </section>
 
 <style>
@@ -283,6 +284,22 @@ img.px{image-rendering:pixelated}
 #s2 .ava{height:clamp(44px,11vh,84px)}
 #s2{padding-top:4px}
 #toast{top:26%!important}
+
+#evt{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.8);z-index:9;min-width:min(380px,70vw);padding:12px 22px 12px;border-radius:20px;background:linear-gradient(#141a3aee,#0a0e24ee);
+  box-shadow:0 0 0 2px var(--ec),0 0 30px color-mix(in srgb,var(--ec) 50%,transparent),0 10px 30px #000c;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,1.4,.4,1)}
+#evt.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#evt .er{display:flex;align-items:center;justify-content:center;gap:14px}
+#evt .ea{display:flex;flex-direction:column;align-items:center;gap:2px}#evt .ea img{height:clamp(40px,8vh,64px);image-rendering:pixelated}
+#evt .ea b{font-size:12px;padding:1px 8px;border-radius:999px;background:#ffffff1a}#evt .ea.me b{background:var(--gold);color:#2a1800}
+#evt .ei{font-size:clamp(30px,6vh,46px);filter:drop-shadow(0 0 10px var(--ec))}
+#evt .ear{font-size:26px;color:var(--ec);font-weight:900;animation:earr .6s ease-in-out infinite alternate}@keyframes earr{to{transform:translateX(6px)}}
+#evt .et{margin-top:6px;font-size:clamp(17px,3vh,22px);font-weight:900;color:var(--ec)}
+#evt .es{font-size:13px;color:#e8e6f0;margin-top:2px}
+
+#evt .es b{color:var(--ec)}
+.hist{max-height:min(52vh,360px);overflow-y:auto;text-align:left;margin:8px auto 12px;width:min(520px,80vw);display:flex;flex-direction:column;gap:4px}
+.hist>div{padding:5px 12px;border-radius:10px;background:#ffffff0b;font-size:13.5px}.hist>div.dim{opacity:.55}.hist>div.ev{background:#ffd75a14;box-shadow:inset 3px 0 0 #ffd75a}
+.hist b.me{color:var(--gold)}
 #table.rev::before{background:radial-gradient(ellipse at 50% 40%,#5a2a8a 0%,#45206e 45%,#2e1350 80%,#200c3a 100%)}
 .pill.rv{background:#5a1a3a;box-shadow:inset 0 0 0 1px #ff8aa8;color:#ffd0dc;font-weight:900;animation:revp 1s infinite alternate}
 </style>
@@ -293,7 +310,8 @@ img.px{image-rendering:pixelated}
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let SPEED=1;const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
+const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
+let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
 /* ───────── 도트 그림 ───────── */
 const PK='#1d1424';
@@ -626,7 +644,7 @@ async function step(){
   if(G.over)return;
   const p=G.P[G.turn];
   highlightTurn();
-  if(p.sealed){p.sealed=false;G.busy=true;bubble(G.turn,"🚫 봉인!");if(p.me)toast("봉인당해서 이번 차례는 쉬어야 해!");render();await sleep(700);return doPass(G.turn,true)}
+  if(p.sealed){p.sealed=false;G.busy=true;bubble(G.turn,"🚫 봉인!");hist(`${pn(G.turn)}: 🚫 봉인돼서 쉼`,"dim");render();await sleep(700);return doPass(G.turn,true)}
   if(p.me){G.busy=false;render();return}
   G.busy=true;render();await sleep(550+Math.random()*350);
   const a=aiAction(p,G.turn);if(a)return useAction(G.turn,a.c,a.t);
@@ -644,24 +662,23 @@ async function checkOuts(order){
 const isCard=c=>c&&!c.act;
 async function useAction(i,card,t){
   const p=G.P[i],A=ACT[card.act];p.hand.splice(p.hand.indexOf(card),1);
-  G.log=`${p.n}: ${A.e} ${A.n}${t!=null?" → "+G.P[t].n:""}`;bubble(i,`${A.e} ${A.n}`);SFX.steal();render();await sleep(500);
+  G.log="";hist(`${pn(i)}: ${A.e} ${A.n}${t!=null?" ➜ "+pn(t):""}`);bubble(i,`${A.e} ${A.n}`);SFX.steal();render();await sleep(500);
   let src=i,dst=t;
   if(t!=null&&A.tg){const q=G.P[t],m=q.hand.find(c=>c.act==="mirror");
-    if(m){q.hand.splice(q.hand.indexOf(m),1);bubble(t,"🪞 반사!");toast(`🪞 ${q.n}의 반사! ${A.n}이(가) ${p.n}에게 되돌아감`,2200);SFX.rev();src=t;dst=i;render();await sleep(800)}}
+    if(m){q.hand.splice(q.hand.indexOf(m),1);bubble(t,"🪞 반사!");evt(t,"🪞",i,"반사!",`${A.e} ${A.n} 카드가 ${G.P[i].me?"<b>나</b>한테":G.P[i].n+"에게"} 되돌아갔어`,"#38bdf8",2600);SFX.rev();src=t;dst=i;render();await sleep(2000)}}
   const S=G.P[src],T=dst!=null?G.P[dst]:null;
   if(card.act==="bomb"){const give=[];for(let k=0;k<2;k++){const w=weakest(S.hand.filter(c=>!give.includes(c)),G.rev);if(w)give.push(w)}
     for(const c of give){S.hand.splice(S.hand.indexOf(c),1);T.hand.push(c)}
-    toast(`💣 ${S.n} → ${T.n}: ${give.map(c=>c.j?"조커":face(c.r)+c.s).join(", ")||"줄 카드 없음"}`,2200);SFX.cut()}
-  if(card.act==="seal"){T.sealed=true;toast(`🚫 ${T.n}은(는) 다음 차례에 못 내!`,2000)}
+    const gs=give.map(cn).join(", ")||"없음";evt(src,"💣",dst,"폭탄!",T.me?`약한 카드 <b>${gs}</b>가 나한테 넘어왔어`:S.me?`<b>${gs}</b>를 떠넘겼어`:"약한 카드 2장을 떠넘김","#ff7a3a",S.me||T.me?3200:2400);SFX.cut();await sleep(S.me||T.me?2000:1300)}
+  if(card.act==="seal"){T.sealed=true;evt(src,"🚫",dst,"봉인!",T.me?"<b>내</b> 다음 차례는 쉬어야 해":`${T.n}은(는) 다음 차례에 못 내`,"#94a3b8",T.me?3000:2400);await sleep(T.me?1800:1300)}
   if(card.act==="steal"&&T.hand.length){let c;
     if(S.me)c=await pickFrom(T);else{const pool=T.hand.filter(isCard);c=(pool.length?pool:T.hand).slice().sort((a,b)=>(b.j?99:(G.rev?18-b.r:b.r))-(a.j?99:(G.rev?18-a.r:a.r)))[0]}
     T.hand.splice(T.hand.indexOf(c),1);S.hand.push(c);const w=weakest(S.hand.filter(x=>x!==c),G.rev);if(w){S.hand.splice(S.hand.indexOf(w),1);T.hand.push(w)}
-    const nm=x=>x.act?ACT[x.act].n:x.j?"조커":face(x.r)+x.s;
-    toast(S.me?`🕵️ ${T.n}에게서 ${nm(c)} 뺏음${w?`, ${nm(w)} 줌`:""}`:T.me?`🕵️ ${S.n}이(가) 내 ${nm(c)}을(를) 뺏어 갔다!`:`🕵️ ${S.n}이(가) ${T.n}의 카드를 뺏었다`,2400)}
-  if(card.act==="mirror")toast(`🪞 ${p.n}이(가) 반사 카드를 버렸다`);
+    evt(src,"🕵️",dst,"강탈!",S.me?`<b>${cn(c)}</b> 뺏고 ${w?cn(w):"없음"} 줬어`:T.me?`내 <b>${cn(c)}</b>를 뺏기고 ${w?cn(w):"없음"} 받았어`:"패를 보고 1장 뺏어 감","#a855f7",S.me||T.me?3200:2400);await sleep(S.me||T.me?2000:1300)}
+  if(card.act==="mirror"){evt(i,"🪞",null,"반사 카드 버림","","#38bdf8",1800)}
   for(const q of G.P)sortHand(q.hand,G.rev);render();await sleep(500);
   if(await checkOuts([i,src,dst].filter(x=>x!=null)))return;
-  if(card.act==="sweep"){G.cur=null;G.curBy=-1;for(const q of G.P)q.passed=false;G.log=`${p.n}: 🧹 판 쓸기! 새로 시작`;toast(`🧹 ${p.n}이(가) 바닥을 쓸었다!`);
+  if(card.act==="sweep"){G.cur=null;G.curBy=-1;for(const q of G.P)q.passed=false;G.log="";evt(i,"🧹",null,"판 쓸기!","바닥을 치우고 새로 시작해","#22c55e",2400);await sleep(1300);
     if(p.out){G.turn=nextIdx(i)}else G.turn=i;render();await sleep(300);return step()}
   if(G.cur)p.passed=true;
   G.turn=nextIdx(i);checkTrickEnd();step();
@@ -685,18 +702,18 @@ function aiAction(p,i){
 async function doPlay(i,cards){
   const p=G.P[i],cb=identify(cards);const bonus=bonusFor(p,cb);
   for(const c of cards)p.hand.splice(p.hand.indexOf(c),1);
-  const ctr=isCounter(cb,G.cur);
+  const ctr=isCounter(cb,G.cur),ctrFrom=G.cur&&G.cur.type;
   if(G.cur){G.past.push(...G.cur.cards);if(G.past.length>14)G.past.splice(0,G.past.length-14)}
   G.cur=cb;G.curBy=i;G.curBonus=bonus;for(const q of G.P)q.passed=false;
   SFX.card();const label=`${TN[cb.type]} ${cb.type==="straight"?face(cb.r-cb.n+1)+"~"+face(cb.r):cb.r===16?"조커":face(cb.r)}${bonus?` (+${bonus})`:""}`;
-  G.log="";bubble(i,ctr?"⚔️ 역공!":TN[cb.type]);if(ctr){banner("⚔️ 역공!");SFX.rev()}
+  G.log="";hist(`${pn(i)}: ${label}`);bubble(i,ctr?"⚔️ 역공!":TN[cb.type]);if(ctr){SFX.rev();evt(i,"⚔️",null,"역공!",`${TN[ctrFrom]} 위에 ${TN[cb.type]}을 냈어`,"#ffd75a",2600)}
   if(p.me&&has("diamond")){const n=cards.filter(c=>c.s==="◆").length;if(n){RUN.coins+=n;SFX.coin();toast(`다이아 상인: 코인 +${n}`)}}
   if(p.me&&has("str8")&&cb.type==="straight"){RUN.coins+=2;SFX.coin()}
-  render();await sleep(450);
+  render();await sleep(ctr?1800:450);
   let skip=0,cut=false;
   // 특수 효과
-  if(cb.type==="four"||(cb.type==="triple"&&p.me&&has("rev3"))){G.rev=!G.rev;SFX.rev();banner(G.rev?"혁명!":"혁명 끝!");for(const q of G.P)sortHand(q.hand,G.rev);render();await sleep(900)}
-  if(cb.r===7&&cb.type!=="straight"){skip=p.me&&has("seven")?2:1;SFX.skip();toast(`7! ${skip}명 건너뛰기`)}
+  if(cb.type==="four"||(cb.type==="triple"&&p.me&&has("rev3"))){G.rev=!G.rev;SFX.rev();evt(i,"🔄",null,G.rev?"혁명!":"혁명 끝!",G.rev?"이제 <b>낮은 숫자</b>가 더 세":"다시 <b>높은 숫자</b>가 세","#c084fc",2800);for(const q of G.P)sortHand(q.hand,G.rev);render();await sleep(1800)}
+  if(cb.r===7&&cb.type!=="straight"){skip=p.me&&has("seven")?2:1;SFX.skip();const sk=nextIdx(i);evt(i,"⏭",sk,"건너뛰기!",G.P[sk].me?"내 차례를 건너뛰었어":`${G.P[sk].n} 차례 건너뜀`,"#60a5fa",2000);await sleep(1200)}
   if(p.me&&has("club")&&cb.cards.every(c=>c.j||c.s==="♣")&&cb.cards.some(c=>!c.j)&&!skip){skip=1;SFX.skip();toast("클로버 행운: 건너뛰기")}
   if(cb.r===13&&cb.type!=="straight"&&p.hand.length)await kingSteal(i);
   if(p.me&&has("eight")&&cb.r===8&&cb.type!=="straight"){cut=true;SFX.cut();toast("8 자르기! 내가 새로 시작")}
@@ -714,7 +731,7 @@ function checkTrickEnd(){
   }
 }
 async function doPass(i,sealed){
-  const p=G.P[i];p.passed=true;if(!sealed)bubble(i,"패스");SFX.pass();
+  const p=G.P[i];p.passed=true;if(!sealed)bubble(i,"패스");hist(`${pn(i)}: 패스`,"dim");SFX.pass();
   if(p.me&&has("trash")&&G.trash>0&&p.hand.length>1){const w=weakest(p.hand,G.rev);if(w){p.hand.splice(p.hand.indexOf(w),1);G.trash--;toast(`쓰레기통: ${w.j?"조커":face(w.r)+w.s} 버림`)}}
   if(p.boss==="dtrash"&&p.hand.length>1){const w=weakest(p.hand,G.rev);if(w)p.hand.splice(p.hand.indexOf(w),1)}
   render();await sleep(300);
@@ -730,8 +747,9 @@ async function kingSteal(i){
   for(let k=0;k<n&&q.hand.length;k++){const c=q.hand.splice(Math.floor(Math.random()*q.hand.length),1)[0];p.hand.push(c);got.push(c)}
   const give=weakest(p.hand.filter(c=>!got.includes(c)),G.rev)||weakest(p.hand,G.rev);if(give){p.hand.splice(p.hand.indexOf(give),1);q.hand.push(give)}
   sortHand(p.hand,G.rev);sortHand(q.hand,G.rev);SFX.steal();
-  toast(p.me?`K! ${q.n}에게서 ${got.map(c=>c.j?"조커":face(c.r)+c.s).join(", ")} 뺏고 ${give?face(give.r)+give.s:""} 줌`:q.me?`${p.n}이(가) 내 ${got.map(c=>c.j?"조커":face(c.r)+c.s).join(", ")}을(를) 뺏어 갔다!`:`${p.n}이(가) ${q.n}의 카드를 뺏었다`,2400);
-  render();await sleep(600);
+  const gs=got.map(cn).join(", ");
+  evt(i,"✋",t,"K 뺏기!",p.me?`<b>${gs}</b> 뺏고 ${give?cn(give):"없음"} 줬어`:q.me?`내 <b>${gs}</b>를 뺏기고 ${give?cn(give):"없음"} 받았어`:"카드 1장을 뺏고 약한 카드 1장 줌","#ef4444",q.me||p.me?3200:2400);
+  render();await sleep(q.me||p.me?2200:1400);
 }
 function chooseOpp(list,title="👑 K! 누구 카드를 뺏을까?",desc="무작위로 1장 뺏고, 내 가장 약한 카드 1장을 줘"){return new Promise(res=>{if(SPEED===0)return res(list[0]);
   const b=openOv(`<h2>${title}</h2><p>${desc}</p><div class="opp">${list.map(j=>`<button data-j="${j}"><img class="px" src="${SPR[G.P[j].k]}" alt="">${G.P[j].n}<small>${G.P[j].hand.length}장</small></button>`).join("")}</div>`);
@@ -840,6 +858,10 @@ function longPress(el,c){let t=null;const hide=()=>{clearTimeout(t);$("#tip").cl
 let tipT=null;function cardTip(el,t){const T=$("#table"),tp=$("#tip"),r=el.getBoundingClientRect(),R=T.getBoundingClientRect();tp.textContent=t;tp.classList.add("on");
   const w=tp.offsetWidth;let x=r.left+r.width/2-R.left-w/2;x=Math.max(6,Math.min(R.width-w-6,x));tp.style.left=x+"px";tp.style.top=(r.top-R.top-tp.offsetHeight-22)+"px";
   }
+/* 이벤트 알림: [누가] 아이콘 → [누구] + 한 줄 */
+let eT=null;function evt(src,ico,dst,title,sub,col="#ffd75a",ms=2600){hist(`${ico} ${src!=null?pn(src):""}${dst!=null?" ➜ "+pn(dst):""} · <b>${title}</b>${sub?" "+sub:""}`,"ev");if(SPEED===0)return;const e=$("#evt"),av=i=>i==null?"":`<div class="ea${G.P[i].me?" me":""}"><img class="px" src="${SPR[G.P[i].me?"knight":G.P[i].k]}"><b>${G.P[i].me?"나":G.P[i].n}</b></div>`;
+  e.style.setProperty("--ec",col);e.innerHTML=`<div class="er">${av(src)}<div class="ei">${ico}</div>${dst!=null?`<div class="ear">➜</div>${av(dst)}`:""}</div><div class="et">${title}</div>${sub?`<div class="es">${sub}</div>`:""}`;
+  e.classList.remove("on");void e.offsetWidth;e.classList.add("on");clearTimeout(eT);eT=setTimeout(()=>e.classList.remove("on"),ms*SPEED)}
 let tT=null;function toast(t,ms=1600){if(SPEED===0)return;const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("on"),ms)}
 const ov=$("#ov");
 function openOv(h){ov.innerHTML=`<div class="box">${h}</div>`;ov.classList.remove("hide");return ov.firstChild}
@@ -910,9 +932,14 @@ function fsLabel(){const t=fsEl()?"⤢ 창 모드":"⛶ 전체화면";for(const 
 for(const b of document.querySelectorAll(".fsb")){b.onclick=toggleFS;if(!canFS||IS_APP)b.classList.add("hide")}
 document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("webkitfullscreenchange",fsLabel);
 $("#setBtn").onclick=openSet;
+$("#histBtn").onclick=()=>{const h=(G&&G.hist)||[];const b=openOv(`<h2>📜 최근 기록</h2><div class="hist">${h.length?h.slice(-14).map(x=>`<div class="${x.k||""}">${x.t}</div>`).join(""):"<div>아직 기록이 없어</div>"}</div><button class="btn gold">닫기</button>`);b.querySelector("button").onclick=closeOv;const L=b.querySelector(".hist");L.scrollTop=L.scrollHeight};
+function hist(t,k){if(!G)return;(G.hist=G.hist||[]).push({t,k});if(G.hist.length>40)G.hist.shift()}
+const cn=c=>c.act?ACT[c.act].n:c.j?"조커":face(c.r)+c.s;
+const pn=i=>G.P[i].me?"<b class=me>나</b>":G.P[i].n;
 function openSet(){const row=(id,ic,t)=>`<button class="setRow" id="${id}"><span>${ic}</span>${t}</button>`;
-  const b=openOv(`<h2>설정</h2><div class="setList">${row("sRule","📖","규칙 보기")}${row("sSnd",MUTE?"🔇":"🔊","소리 "+(MUTE?"꺼짐":"켜짐"))}${canFS&&!IS_APP?row("sFs","⛶",fsEl()?"창 모드로":"전체화면"):""}</div><button class="btn gold" id="sClose">닫기</button>`);
+  const b=openOv(`<h2>설정</h2><div class="setList">${row("sRule","📖","규칙 보기")}${row("sSnd",MUTE?"🔇":"🔊","소리 "+(MUTE?"꺼짐":"켜짐"))}${row("sSpd",SPEEDS[SPD][1].split(" ")[0],"게임 속도: "+SPEEDS[SPD][1].split(" ")[1])}${canFS&&!IS_APP?row("sFs","⛶",fsEl()?"창 모드로":"전체화면"):""}</div><button class="btn gold" id="sClose">닫기</button>`);
   b.querySelector("#sRule").onclick=howTo;b.querySelector("#sClose").onclick=closeOv;
+  b.querySelector("#sSpd").onclick=()=>{const ks=Object.keys(SPEEDS);SPD=ks[(ks.indexOf(SPD)+1)%ks.length];try{localStorage.setItem("dc_spd",SPD)}catch(e){}if(!(G&&G.watch))SPEED=SPEEDS[SPD][0];else G.prevSpeed=SPEEDS[SPD][0];openSet()};
   b.querySelector("#sSnd").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem("dc_mute",MUTE?"1":"0")}catch(e){}openSet()};
   const f=b.querySelector("#sFs");if(f)f.onclick=async()=>{await toggleFS();setTimeout(openSet,300)}}
 $("#howBtn").onclick=howTo;
@@ -929,6 +956,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const
 
 /* ───────── 테스트용 ───────── */
 window.__dc={
+  evtDemo(n){if(n===1)evt(1,"💣",0,"폭탄!","약한 카드 2장이 <b>나</b>한테 넘어왔어","#ff7a3a",99999);if(n===2)evt(2,"🕵️",0,"강탈!","내 <b>A♥</b>를 뺏기고 3♠를 받았어","#a855f7",99999);if(n===3)evt(0,"⚔️",null,"역공!","페어 88 위에 트리플 999","#ffd75a",99999)},
   t(){const C=(r,s="♠")=>({r,s,id:Math.random()});return{
     p_t:beats(identify([C(9),C(9,"♥"),C(9,"♣")]),identify([C(8),C(8,"♥")]),false,0,0),
     p_t_low:beats(identify([C(7),C(7,"♥"),C(7,"♣")]),identify([C(8),C(8,"♥")]),false,0,0),
@@ -944,7 +972,7 @@ window.__dc={
         while(!G.over&&g++<3000){await new Promise(r=>setTimeout(r,0));if(G.turn===0&&!G.busy&&!G.over){const a=aiAction(G.P[0],0);if(a){G.busy=true;await useAction(0,a.c,a.t);continue}const mv=aiMove(G.P[0]);if(mv&&!G.cur)await doPlay(0,mv);else if(mv)await doPlay(0,mv);else if(G.cur)await doPass(0);else{const c=G.P[0].hand.find(isCard);if(c)await doPlay(0,[c]);else{G.busy=true;const x=G.P[0].hand[0];await useAction(0,x,ACT[x.act].tg?1+(G.P.slice(1).findIndex(q=>!q.out)):null)}}}}
         if(g>=3000)res.push("STUCK");closeOv();if(RUN.lives<=0)break}
       res.push(RUN.stage-1+(RUN.lives>0?"✓":"✗"))}
-    SPEED=1;return res}
+    SPEED=SPEEDS[SPD][0];return res}
 };
 }
 </script>
