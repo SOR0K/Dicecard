@@ -395,7 +395,8 @@ img.px{image-rendering:pixelated}
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const VER="2026.12.14 02:34";
+let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
+const VER="2026.12.14 02:37";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1132,12 +1133,12 @@ function openStore(tab){const T={felt:"🎨 배경",back:"🃏 카드",char:"�
   const prev=(cat,k)=>cat==="felt"?`<div class="spf" style="background:radial-gradient(ellipse at 50% 40%,${SKIN.felt[k].c[0]},${SKIN.felt[k].c[1]} 45%,${SKIN.felt[k].c[2]} 80%,${SKIN.felt[k].c[3]})"></div>`
     :cat==="back"?`<img class="spb" src="${backImg(k)}">`:`<img class="spc px" src="${SPR[k]}">`;
   const items=Object.entries(SKIN[tab]).map(([k,v])=>{const own=META.own[tab].includes(k),eq=META.eq[tab]===k;
-    return `<div class="si${eq?" eq":""}">${prev(tab,k)}<b>${v.n}</b><button class="btn ${eq?"":own?"":"gold"} sb" data-k="${k}" ${eq?"disabled":""}>${eq?"장착 중":own?"장착":"🪙 "+v.p}</button></div>`}).join("");
-  const b=openOv(`<h2>🛒 상점</h2><div class="scoin">🪙 ${META.coins}</div><div class="stabs">${Object.entries(T).map(([k,n])=>`<button class="stab${k===tab?" on":""}" data-t="${k}">${n}</button>`).join("")}</div><div class="sgrid">${items}</div><button class="btn" id="sX">닫기</button>`);
+    return `<div class="si${eq?" eq":""}">${prev(tab,k)}<b>${v.n}</b><button class="btn ${eq?"":own?"":"gold"} sb" data-k="${k}" ${eq?"disabled":""}>${eq?"장착 중":own?"장착":DEV?"🧪 무료":"🪙 "+v.p}</button></div>`}).join("");
+  const b=openOv(`<h2>🛒 상점</h2><div class="scoin">🪙 ${DEV?"∞ (테스트)":META.coins}</div><div class="stabs">${Object.entries(T).map(([k,n])=>`<button class="stab${k===tab?" on":""}" data-t="${k}">${n}</button>`).join("")}</div><div class="sgrid">${items}</div><button class="btn" id="sX">닫기</button>`);
   b.querySelectorAll(".stab").forEach(x=>x.onclick=()=>openStore(x.dataset.t));
   b.querySelectorAll(".sb").forEach(x=>x.onclick=()=>{const k=x.dataset.k,it=SKIN[tab][k];
-    if(!META.own[tab].includes(k)){if(META.coins<it.p){x.textContent="코인 부족";SFX.bad&&SFX.bad();setTimeout(()=>openStore(tab),700);return}META.coins-=it.p;META.own[tab].push(k);SFX.coin&&SFX.coin()}
-    META.eq[tab]=k;saveMeta();applySkin();openStore(tab)});
+    if(!META.own[tab].includes(k)&&!DEV){if(META.coins<it.p){x.textContent="코인 부족";SFX.bad&&SFX.bad();setTimeout(()=>openStore(tab),700);return}META.coins-=it.p;META.own[tab].push(k);SFX.coin&&SFX.coin()}
+    if(DEV&&!META.own[tab].includes(k))META.own[tab].push(k);META.eq[tab]=k;saveMeta();applySkin();openStore(tab)});
   b.querySelector("#sX").onclick=()=>{closeOv();openTitle()}}
 $("#histBtn").onclick=()=>{const all=(G&&G.hist)||[],h=all.slice(-12).reverse(),cut=all.length>12;
   const who=i=>i==null?"":`<span class="hw${G.P[i].me?" me":""}"><img class="px" src="${SPR[G.P[i].k]}">${G.P[i].me?"나":G.P[i].n}</span>`;
@@ -1150,7 +1151,8 @@ function hist(e){if(!G)return;(G.hist=G.hist||[]).push(e);if(G.hist.length>40)G.
 const cn=c=>c.act?ACT[c.act].n:c.j?"조커":face(c.r)+c.s;
 const pn=i=>G.P[i].me?"<b class=me>나</b>":G.P[i].n;
 function openSet(){const row=(id,ic,t)=>`<button class="setRow" id="${id}"><span>${ic}</span>${t}</button>`;
-  const b=openOv(`<h2>설정</h2><div class="setList">${row("sRule","📖","규칙 보기")}${row("sSnd",MUTE?"🔇":"🔊","소리 "+(MUTE?"꺼짐":"켜짐"))}${row("sSpd",SPEEDS[SPD][1].split(" ")[0],"게임 속도: "+SPEEDS[SPD][1].split(" ")[1])}${isGoogle()?row("sG","✅","구글: "+(NET.user.displayName||NET.user.email||"로그인됨")+" · 로그아웃"):row("sG","🔑","구글로 로그인 (코인·아이템 저장)")}${canFS&&!IS_APP?row("sFs","⛶",fsEl()?"창 모드로":"전체화면"):""}</div><button class="btn gold" id="sClose">닫기</button><div class="ver">버전 ${VER}${IS_APP?" · 앱":" · 웹"}</div>`);
+  const b=openOv(`<h2>설정</h2><div class="setList">${row("sRule","📖","규칙 보기")}${row("sSnd",MUTE?"🔇":"🔊","소리 "+(MUTE?"꺼짐":"켜짐"))}${row("sSpd",SPEEDS[SPD][1].split(" ")[0],"게임 속도: "+SPEEDS[SPD][1].split(" ")[1])}${isGoogle()?row("sG","✅","구글: "+(NET.user.displayName||NET.user.email||"로그인됨")+" · 로그아웃"):row("sG","🔑","구글로 로그인 (코인·아이템 저장)")}${canFS&&!IS_APP?row("sFs","⛶",fsEl()?"창 모드로":"전체화면"):""}</div><button class="btn gold" id="sClose">닫기</button><div class="ver" id="verT">버전 ${VER}${IS_APP?" · 앱":" · 웹"}${DEV?" · 🧪 테스트 모드":""}</div>`);
+  {const v=b.querySelector("#verT");let n=0,t=null;v.onclick=()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,1500);if(n>=5){n=0;DEV=!DEV;try{localStorage.setItem("dc_dev",DEV?"1":"")}catch(e){}openSet();toast(DEV?"🧪 테스트 모드 켜짐: 상점 무료":"테스트 모드 꺼짐",2000)}}}
   b.querySelector("#sRule").onclick=howTo;b.querySelector("#sG").onclick=()=>isGoogle()?googleLogout():googleLogin();b.querySelector("#sClose").onclick=()=>{closeOv();if(!$("#title").classList.contains("hide"))openTitle()};
   b.querySelector("#sSpd").onclick=()=>{const ks=Object.keys(SPEEDS);SPD=ks[(ks.indexOf(SPD)+1)%ks.length];try{localStorage.setItem("dc_spd",SPD)}catch(e){}if(!(G&&G.watch))SPEED=SPEEDS[SPD][0];else G.prevSpeed=SPEEDS[SPD][0];openSet()};
   b.querySelector("#sSnd").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem("dc_mute",MUTE?"1":"0")}catch(e){}openSet()};
