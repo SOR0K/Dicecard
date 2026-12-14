@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f2a1e">
+<meta name="theme-color" content="#05060f">
 <meta name="color-scheme" content="dark">
 <meta name="darkreader-lock">
 <title>DICECARD</title>
@@ -670,6 +670,12 @@ img.px{image-rendering:pixelated}
 #s1,#s3{align-self:start!important;margin-top:4vh!important}
 #s1{margin-left:3vw!important}#s3{margin-right:3vw!important}
 #mid{--cw:clamp(36px,min(7.4vw,12.5vh),86px)!important}
+
+/* 이름 한 줄로, 넓은 캐릭터가 카드에 안 붙게, 화면 가장자리 흰 줄 방지 */
+.seat .nm{white-space:nowrap}
+#s1,#s3,#s2{column-gap:clamp(10px,2.4vh,20px)!important}
+html,body,:root:fullscreen,body:fullscreen{background:#05060f!important}::backdrop{background:#05060f}
+.seat.bossy .ava{cursor:pointer}
 </style>
 
 <script>
@@ -678,7 +684,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 18:01";
+const VER="2026.12.14 19:08";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1571,6 +1577,8 @@ $("#histBtn").onclick=()=>{const all=(G&&G.hist)||[],h=all.slice(-12).reverse(),
 function hist(e){if(!G)return;(G.hist=G.hist||[]).push(e);if(G.hist.length>40)G.hist.shift();if(e.k==="play"||e.k==="sep")(G.plays=G.plays||[]).push(e)}
 /* 가운데 카드 꾹 → 이번 판에 나온 카드 순서대로 */
 addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#mid")&&G&&!$("#table").classList.contains("hide")){showSeen(true);const off=()=>{showSeen(false);removeEventListener("pointerup",off);removeEventListener("pointercancel",off)};addEventListener("pointerup",off);addEventListener("pointercancel",off)}});
+addEventListener("click",e=>{const st=e.target.closest&&e.target.closest(".seat");if(!st||!G||ONLINE||typeof RUN==="undefined"||!RUN||!/^s[123]$/.test(st.id))return;const i=+st.id.slice(1);const p=G.P[i];if(!p||!p.boss)return;const b=BOSS[RUN.stage];if(!b)return;
+  const m=openOv(`<h2>👑 ${b.n}</h2><p class="bossR">${b.rule}</p><p class="hwx">보스전은 3등부터 목숨 -1</p><button class="btn gold">확인</button>`);m.querySelector("button").onclick=closeOv});
 function showSeen(on){let el=document.getElementById("seen");if(!on){if(el)el.remove();return}if(!G)return;
   const L=(G.plays||[]).filter((e,k,a)=>!(e.k==="sep"&&(k===0||a[k-1].k==="sep")));if(!L.length)return;
   el=document.createElement("div");el.id="seen";
