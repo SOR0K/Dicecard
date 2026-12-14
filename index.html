@@ -596,7 +596,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 11:17";
+const VER="2026.12.14 11:36";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -988,7 +988,7 @@ function applySkin(){const f=SKIN.felt[META.eq.felt]||SKIN.felt.casino,r=documen
 const saveRun=()=>{try{RUN?localStorage.setItem("dc2_run",JSON.stringify(RUN)):localStorage.removeItem("dc2_run")}catch(e){}};
 const has=k=>RUN&&RUN.rules.includes(k);
 function show(id){if($("#tRev")&&id!=="table")$("#tRev").classList.add("hide");for(const s of document.querySelectorAll(".screen"))s.classList.toggle("hide",s.id!==id);$("#top").classList.toggle("hide",id==="title"||!(RUN||ONLINE));if(RUN||ONLINE)topbar()}
-function topbar(){$("#tStL").textContent=RUN?"스테이지":"👥 방";$("#tLvL").textContent=RUN?"목숨":"판";if(!RUN){if(ONLINE){$("#tSt").textContent=ONLINE.code;$("#tLv").textContent=ONLINE.round||1;$("#rules").innerHTML=""}return}$("#tSt").textContent=`${Math.min(RUN.stage,STAGES)}/${STAGES}`;$("#tLv").textContent="♥".repeat(RUN.lives)+"♡".repeat(Math.max(0,3-RUN.lives));$("#tCn").textContent=RUN.coins;
+function topbar(){$("#tStL").textContent=RUN?"스테이지":"👥 방";$("#tLvL").textContent=RUN?"목숨":"스테이지";if(!RUN){if(ONLINE){$("#tSt").textContent=ONLINE.code;$("#tLv").textContent=ONLINE.round||1;$("#rules").innerHTML=""}return}$("#tSt").textContent=`${Math.min(RUN.stage,STAGES)}/${STAGES}`;$("#tLv").textContent="♥".repeat(RUN.lives)+"♡".repeat(Math.max(0,3-RUN.lives));$("#tCn").textContent=RUN.coins;
   $("#rules").innerHTML=RUN.rules.map(k=>`<button class="rc" data-k="${k}"><img src="${ICO[RULES[k].ic]}" alt="">${RULES[k].n}</button>`).join("");
   for(const b of $("#rules").children)b.onclick=()=>msg(RULES[b.dataset.k].n,RULES[b.dataset.k].d)}
 function newRun(){RUN={stage:1,lives:3,coins:0,rules:[]};saveRun();startRound()}
@@ -1610,7 +1610,7 @@ function hostStartRound(){const O=ONLINE;O.inLobby=false;O.round=(O.round||0)+1;
   const B=`rooms/${O.code}`;NET.remove(B+"/fx");NET.remove(B+"/act");NET.remove(B+"/ask");NET.remove(B+"/ans");NET.remove(B+"/res");
   if(!O.actOff)O.actOff=NET.on(B+"/act",v=>{O.act=v||{};const w=O.wait;if(w){const a=O.act[w.seat];if(a&&a.q!==O.lastAct[w.seat]){O.lastAct[w.seat]=a.q;w.res(a)}}}),O.offs.push(O.actOff);
   NET.update(B+"/meta",{st:"play",round:O.round});
-  closeOv();show("table");buildSeats();render();banner(`판 ${O.round}`);publish();
+  closeOv();show("table");buildSeats();render();banner(`스테이지 ${O.round}`);publish();
   setTimeout(async()=>{if(await perfects())return;step()},SPEED?1200:0)}
 let pubT=null;function pubSoon(){if(pubT)return;pubT=setTimeout(()=>{pubT=null;publish()},30)}
 function publish(){const O=ONLINE;if(!O||!O.host||!G)return;const B=`rooms/${O.code}`;
@@ -1673,7 +1673,7 @@ async function becomeHost(){const O=ONLINE,B=`rooms/${O.code}`;const full=await 
   setTimeout(()=>step(),600)}
 
 /* ───── 친구: 화면만 따라감 ───── */
-function clientStartRound(round,keep){const O=ONLINE;O.round=round;O.inLobby=false;if(!keep)closeOv();for(const f of O.goffs||[])try{f()}catch(e){}O.goffs=[];O.hand=[];O.snap=null;
+function clientStartRound(round,keep){const O=ONLINE;O.round=round;if(!keep)setTimeout(()=>{try{banner(`스테이지 ${round}`)}catch(e){}},500);O.inLobby=false;if(!keep)closeOv();for(const f of O.goffs||[])try{f()}catch(e){}O.goffs=[];O.hand=[];O.snap=null;
   G={P:[],cur:null,curBy:-1,rev:false,turn:-1,busy:true,sel:new Set(),hints:3,past:[],hist:[],over:false,diff:1,log:""};
   const B=`rooms/${O.code}`,t0=Date.now()-1500;show("table");buildSeats();
   O.goffs.push(NET.on(`${B}/hands/${O.seat}`,v=>{O.hand=v||[];applySnap()}));
