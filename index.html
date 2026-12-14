@@ -28,6 +28,15 @@ img.px{image-rendering:pixelated}
 .btn:disabled{opacity:.4;cursor:default;transform:none}
 #rot{position:fixed;inset:0;z-index:99;background:#08140e;display:none;place-items:center;text-align:center;font-size:18px;padding:24px}
 @media (orientation:portrait) and (max-width:900px){#rot{display:grid}}
+
+/* 손패 가운데 정렬: 양옆 칸을 같은 비율로 */
+#me{grid-template-columns:1fr auto 1fr!important}#me #mySeat{justify-self:start}#me #acts{justify-self:end}
+@media (max-height:520px){
+  .box:has(.rank) h2{margin:0 0 2px!important;font-size:24px!important}.box:has(.rank) p{margin:0 0 6px}
+  .rank{display:grid!important;grid-template-columns:1fr 1fr;max-width:560px!important;gap:5px!important;margin-bottom:8px!important}
+  .rank div{padding:2px 10px!important;font-size:13px;gap:8px!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rank img{height:26px!important}
+  .res{gap:6px!important;margin-bottom:8px!important}.res div{padding:4px 12px!important;font-size:16px!important}.res small{font-size:11px}
+}
 </style>
 
 
@@ -51,7 +60,7 @@ img.px{image-rendering:pixelated}
   <div class="pill"><span id="tStL">스테이지</span> <b id="tSt"></b></div>
   <div class="pill lv"><span id="tLvL">목숨</span> <b id="tLv"></b></div>
   <div class="pill cn hide">🪙 <b id="tCn"></b></div>
-  <div class="pill rv hide" id="tRev">🔄 혁명 중 · 낮은 숫자가 셈</div>
+  <div class="pill rv hide" id="tRev">🔄 혁명 중</div>
   <div id="rules"></div>
   <button class="pill" id="homeBtn" aria-label="나가기">🏠</button>
   <button class="pill" id="histBtn" aria-label="기록">📜 기록</button>
@@ -136,7 +145,7 @@ img.px{image-rendering:pixelated}
 <span class="sx s-t">♠</span><span class="sx s-b">♥</span><span class="sx s-l">◆</span><span class="sx s-r">♣</span><div id="past"></div></div>
   <div class="seat" id="s2"></div>
   <div class="seat" id="s1"></div>
-  <div id="mid"><div id="rev" class="hide">혁명 중! 낮은 숫자가 더 셈</div><div id="pile"></div><div id="pileLab">새로 시작할 차례</div><div id="log"></div></div>
+  <div id="mid"><div id="rev" class="hide">혁명 중!</div><div id="pile"></div><div id="pileLab">새로 시작할 차례</div><div id="log"></div></div>
   <div class="seat" id="s3"></div>
   <div id="me">
     <div id="mySeat" class="seat"></div>
@@ -284,7 +293,7 @@ img.px{image-rendering:pixelated}
 .seat.turn .nm{transform:scale(1.12);box-shadow:0 0 18px #ffd75a!important}
 @keyframes tglow{from{opacity:.55;transform:translateX(-50%) scale(.9)}to{opacity:1;transform:translateX(-50%) scale(1.08)}}
 #s2.turn .ava::after{display:none}
-#s2.turn .cnt::after{content:"▲";display:block;text-align:center;color:#ffd75a;font-size:clamp(16px,2.6vh,24px);line-height:1;margin-top:2px;text-shadow:0 0 10px #ffb800,0 2px 0 #0008;animation:tbob2 .6s ease-in-out infinite alternate}
+#s2 .cnt{position:relative}#s2.turn .cnt::after{content:"▲";position:absolute;left:50%;top:100%;transform:translateX(-50%);text-align:center;color:#ffd75a;font-size:clamp(16px,2.6vh,24px);line-height:1;margin-top:2px;text-shadow:0 0 10px #ffb800,0 2px 0 #0008;animation:tbob2 .6s ease-in-out infinite alternate}
 @keyframes tbob2{from{transform:translateY(0)}to{transform:translateY(5px)}}
 @keyframes tbob{from{transform:translate(-50%,-100%)}to{transform:translate(-50%,-135%)}}
 #me{position:relative;padding:0 6px clamp(14px,3.5vh,28px) 14px}
@@ -598,7 +607,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 12:08";
+const VER="2026.12.14 12:40";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1756,6 +1765,7 @@ let cloudT=null;function cloudPush(){if(!isGoogle())return;clearTimeout(cloudT);
 setTimeout(()=>{netReady().then(()=>{syncAcc();if(isGoogle())cloudPull();if(!$("#title").classList.contains("hide")&&$("#ov").classList.contains("hide"))openTitle()}).catch(()=>{})},gCache()?0:1500);
 /* ───────── 테스트용 ───────── */
 window.__dc={
+  rr(){G.P.forEach((p,i)=>{p.out=[2,1,3,4][i]});G.place=4;endRound()},
   fx(k){return fxDemo(k)},gs(){return G?`turn${G.turn} busy${G.busy} over${G.over} ${G.P.map(q=>q.hand.length).join(",")}`:"noG"},
   skin(a,f){META.eq.felt=a;META.eq.face=f;applySkin();if(G)render()},
   faces(){const o={};for(const f of Object.keys(FACES)){CFACE=f;o[f]=[cardImg({r:14,s:"♠"}),cardImg({r:13,s:"♥"}),cardImg({j:1,r:0}),cardImg({act:"bomb"})]}CFACE="classic";return o},
