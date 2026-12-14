@@ -657,11 +657,11 @@ img.px{image-rendering:pixelated}
 .seat .bk{height:clamp(26px,6.5vh,44px)!important}.seat .bk i{width:clamp(18px,4.4vh,30px)!important;margin-left:calc(clamp(18px,4.4vh,30px) * -.62)!important}
 .seat .cnt,#mySeat .cnt{font:900 12px "Noto Sans KR",system-ui,sans-serif!important;padding:1px 8px!important;border-radius:999px!important;background:#05060fcc!important;box-shadow:inset 0 0 0 1px #e9c46a44;color:#f4f1e8!important;line-height:1.5}
 .seat .nm{line-height:1.5}
-#seen{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:min(640px,92%);max-height:78%;display:flex;flex-direction:column;background:#05060f;border:1px solid #e9c46a66;border-radius:16px;padding:8px 12px;box-shadow:0 10px 40px #000c;pointer-events:none}
+#seen{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:max-content;max-width:min(760px,94%);max-height:78%;display:flex;flex-direction:column;background:#05060f;border:1px solid #e9c46a66;border-radius:16px;padding:8px 12px;box-shadow:0 10px 40px #000c;pointer-events:none}
 #seen .snh{font-weight:900;color:var(--gold);text-align:center;font-size:13px;margin-bottom:4px}
-#seen .snl{overflow:hidden;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-end;justify-content:center}
+#seen .snl{overflow:hidden;display:flex;flex-direction:column;align-items:center}#seen .snt{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;align-items:flex-end;padding:4px 0}#seen .snt+.snt{border-top:1px solid #e9c46a33}
 #seen .snr{display:flex;flex-direction:column;align-items:center;gap:1px}#seen .snw{max-width:70px;font:900 10px "Noto Sans KR",sans-serif;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#seen .snc{display:flex;--cw:clamp(26px,5.2vh,42px)}#seen .snc .pc+.pc{margin-left:calc(var(--cw) * -.35)}
+#seen .snc{display:flex;--cw:clamp(32px,7vh,54px)}#seen .snc .pc+.pc{margin-left:calc(var(--cw) * -.5)}
 #seen .sns{flex-basis:100%;height:1px;background:#e9c46a33}
 #pile,#past{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 
@@ -678,7 +678,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 17:51";
+const VER="2026.12.14 18:01";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1574,8 +1574,9 @@ addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#mid")
 function showSeen(on){let el=document.getElementById("seen");if(!on){if(el)el.remove();return}if(!G)return;
   const L=(G.plays||[]).filter((e,k,a)=>!(e.k==="sep"&&(k===0||a[k-1].k==="sep")));if(!L.length)return;
   el=document.createElement("div");el.id="seen";
-  el.innerHTML=`<div class="snh">이번 판에 나온 카드</div><div class="snl">${L.map(e=>e.k==="sep"?`<div class="sns"></div>`:`<div class="snr"><span class="snw">${G.P[e.w].me?"나":G.P[e.w].n}</span><span class="snc"></span></div>`).join("")}</div>`;
-  const rows=el.querySelectorAll(".snc");let r=0;for(const e of L){if(e.k!=="play")continue;const box=rows[r++];for(const c of e.cards)box.appendChild(cardEl(c))}
+  const T=[[]];for(const e of L){if(e.k==="sep"){if(T[T.length-1].length)T.push([])}else T[T.length-1].push(e)}if(!T[T.length-1].length)T.pop();
+  el.innerHTML=`<div class="snh">이번 판에 나온 카드</div><div class="snl">${T.map(t=>`<div class="snt">${t.map(e=>`<div class="snr"><span class="snw">${G.P[e.w].me?"나":G.P[e.w].n}</span><span class="snc"></span></div>`).join("")}</div>`).join("")}</div>`;
+  const rows=el.querySelectorAll(".snc");let r=0;for(const e of T.flat()){const box=rows[r++];for(const c of e.cards)box.appendChild(cardEl(c))}
   $("#table").appendChild(el);const l=el.querySelector(".snl");l.scrollTop=l.scrollHeight}
 const cn=c=>c.act?ACT[c.act].n:c.j?"조커":face(c.r)+c.s;
 const pn=i=>G.P[i].me?"<b class=me>나</b>":G.P[i].n;
