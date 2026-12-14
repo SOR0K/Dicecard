@@ -37,6 +37,17 @@ img.px{image-rendering:pixelated}
   .rank div{padding:2px 10px!important;font-size:13px;gap:8px!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rank img{height:26px!important}
   .res{gap:6px!important;margin-bottom:8px!important}.res div{padding:4px 12px!important;font-size:16px!important}.res small{font-size:11px}
 }
+
+/* 이벤트 창: 양쪽 캐릭터 칸 너비를 똑같이 → 가운데가 진짜 가운데 */
+#evt{--eaw:clamp(76px,12vw,120px)}
+#evt .er.s3{display:grid;grid-template-columns:var(--eaw) auto var(--eaw);justify-items:center;align-items:center;gap:10px}
+#evt .er.s4{display:grid;grid-template-columns:var(--eaw) auto auto var(--eaw);justify-items:center;align-items:center;gap:10px}
+#evt .ea{width:var(--eaw);min-width:0}#evt .ea b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}
+#evt .swl{display:grid!important;grid-template-columns:24px auto 24px;align-items:center;justify-items:center;gap:4px}
+#evt .swcs{display:flex}#evt .swcs .swc+.swc{margin-left:-14px}
+#evt .swm{min-width:0}
+/* 봉인 표시: 캐릭터 오른쪽 위 모서리 배지 */
+.stx{left:auto!important;right:0;top:0!important;transform:translate(45%,-35%)!important;padding:1px 7px!important;font-size:11px!important}
 </style>
 
 
@@ -607,7 +618,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 12:40";
+const VER="2026.12.14 13:25";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1249,7 +1260,7 @@ function render(){
   {const im=$("#mySeat img"),u=SPR[G.P[0].k]||SPR.knight;if(im.getAttribute("src")!==u)im.src=u}
   for(let i=0;i<4;i++){const el=seatEl(i),n=+G.P[i].sealed||0;let st=el.querySelector(".stx");
     if(n>0&&!G.P[i].out){if(!st){st=document.createElement("button");st.className="stx";el.querySelector(".ava").appendChild(st)}
-      const d=`🚫 봉인 · 앞으로 ${n}번 차례를 쉬어 (${n}턴 뒤 풀림)`;st.textContent=n>1?`🚫 봉인 ×${n}`:"🚫 봉인";st.title=d;st.onclick=e=>{e.stopPropagation();cardTip(st,d)};st.onpointerleave=()=>$("#tip").classList.remove("on")}
+      const d=`🚫 봉인 · 앞으로 ${n}번 차례를 쉬어 (${n}턴 뒤 풀림)`;st.textContent=n>1?`🚫×${n}`:"🚫";st.title=d;st.onclick=e=>{e.stopPropagation();cardTip(st,d)};st.onpointerleave=()=>$("#tip").classList.remove("on")}
     else if(st)st.remove()}
   // 판
   const past=$("#past"),pak=G.past.map(c=>c.id).join(",");if(past.dataset.k!==pak){past.dataset.k=pak;past.innerHTML="";
@@ -1296,7 +1307,7 @@ let tipT=null;function cardTip(el,t){const T=$("#table"),tp=$("#tip"),r=el.getBo
 const chipE=(c,sg)=>`<span class="ech ${sg==="+"?"p":"m"}">${sg}<i class="hc${c.j?" jk":RED(c.s)?" r":""}">${c.act?ACT[c.act].e:c.j?"조커":face(c.r)+c.s}</i></span>`;
 function swapHTML(src,dst,taken,given){const see=G.P[src].me||G.P[dst].me;
   const im=c=>`<img class="swc" src="${see?cardImg(c):BACK}">`;
-  const lane=(cs,dir)=>cs.length?`<div class="swl ${dir}"><span class="swa">${dir==="l"?"◀":""}</span>${cs.map(im).join("")}<span class="swa">${dir==="r"?"▶":""}</span></div>`:"";
+  const lane=(cs,dir)=>cs.length?`<div class="swl ${dir}"><span class="swa">${dir==="l"?"◀":""}</span><span class="swcs">${cs.map(im).join("")}</span><span class="swa">${dir==="r"?"▶":""}</span></div>`:"";
   return `<div class="sw">${lane(taken,"l")}${lane(given,"r")}</div>`}
 /* 대혼란 연출: 모든 카드가 가운데로 모였다가 소용돌이치고 다시 흩어짐 */
 let FX=null;const THUMB={};
@@ -1333,7 +1344,7 @@ async function chaosFx(act,cnt){if(!FX||!SPEED){FX=null;const X=$("#chx");if(X)X
   for(const h of $("#hand").children)h.style.visibility="";for(const b of document.querySelectorAll(".seat .bk"))b.style.visibility=""}
 let eT=null,EVT_UNTIL=0;async function waitFx(){while(SPEED&&Date.now()<EVT_UNTIL)await new Promise(r=>setTimeout(r,Math.min(120,EVT_UNTIL-Date.now()+10)))}
 function evt(src,ico,dst,title,sub,col="#ffd75a",ms=2600){fxOut("evt",[src,ico,dst,title,sub,col,ms]);if(title!=="역공!")hist({k:"ev",w:src,to:dst,ico,t:title.replace("!",""),col});if(SPEED===0)return;const e=$("#evt"),av=i=>i==null?"":`<div class="ea${G.P[i].me?" me":""}"><img class="px" src="${SPR[G.P[i].k]}"><b>${G.P[i].me?"나":G.P[i].n}</b></div>`;
-  e.style.setProperty("--ec",col);const swp=typeof sub==="object"&&sub;e.innerHTML=swp?`<div class="er">${av(src)}<div class="swm"><div class="ei">${ico}</div>${swapHTML(src,dst,swp.taken,swp.given)}</div>${av(dst)}</div>`:`<div class="er">${av(src)}<div class="ei">${ico}</div>${dst!=null?`<div class="ear">➜</div>${av(dst)}`:""}</div><div class="et">${title}</div>${sub&&!swp?`<div class="es">${sub}</div>`:""}`;
+  e.style.setProperty("--ec",col);const swp=typeof sub==="object"&&sub;e.innerHTML=swp?`<div class="er s3">${av(src)}<div class="swm"><div class="ei">${ico}</div>${swapHTML(src,dst,swp.taken,swp.given)}</div>${av(dst)}</div><div class="et">${title}</div>`:`<div class="er${dst!=null?" s4":""}">${av(src)}<div class="ei">${ico}</div>${dst!=null?`<div class="ear">➜</div>${av(dst)}`:""}</div><div class="et">${title}</div>${sub&&!swp?`<div class="es">${sub}</div>`:""}`;
   e.classList.remove("on");void e.offsetWidth;e.classList.add("on");clearTimeout(eT);EVT_UNTIL=Date.now()+ms*SPEED+150;eT=setTimeout(()=>e.classList.remove("on"),ms*SPEED)}
 let tT=null;function toast(t,ms=1600){if(SPEED===0)return;const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("on"),ms)}
 const ov=$("#ov");
