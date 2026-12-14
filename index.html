@@ -73,6 +73,7 @@ img.px{image-rendering:pixelated}
 .hwk{background:#262c4a!important;color:#fff!important;box-shadow:inset 0 0 0 1px #e9c46a77!important}.hwk.top{background:#3a2a08!important;color:#ffd75a!important;box-shadow:inset 0 0 0 1.5px #ffd75a!important}
 #pkMe{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;--cw:clamp(30px,3.8vw,44px);margin:4px 0 8px}#pkMe .pc{cursor:default}#pkMe .pc.give{outline:2px solid #ff7a7a;outline-offset:1px}
 .pkh{font-size:12px;color:var(--dim);margin-top:8px}
+#ov .peekBack{display:none}#ov.peek{background:transparent;pointer-events:none}#ov.peek>.box{visibility:hidden}#ov.peek .peekBack{display:block;position:absolute;top:10px;left:50%;transform:translateX(-50%);pointer-events:auto;z-index:2;box-shadow:0 4px 18px #000a}
 </style>
 
 
@@ -642,7 +643,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 14:19";
+const VER="2026.12.14 15:57";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1131,8 +1132,9 @@ async function useAction(i,card,t){
   G.turn=nextIdx(i);checkTrickEnd();step();
 }
 function pickFrom(T){return new Promise(res=>{if(SPEED===0)return res(T.hand[0]);
-  const b=openOv(`<h2>🕵️ ${T.n}의 패</h2><p>뺏을 카드 1장 골라</p><div id="pk" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;--cw:clamp(36px,min(6vw,13vh),70px)"></div><div class="pkh">내 패 · <span style="color:#ff9a9a">빨간 테두리는 넘어감</span></div><div id="pkMe"></div><button class="btn giveup">🗑 그냥 버리기</button>`);
-  {const me=G.P.find(q=>q.me),box=b.querySelector("#pkMe");if(me&&box){const w=weakest(me.hand.filter(x=>x.act!=="steal"),G.rev);for(const c of me.hand){const el=cardEl(c);if(c===w)el.classList.add("give");el.onclick=null;box.appendChild(el)}}}
+  const b=openOv(`<h2>🕵️ ${T.n}의 패</h2><p>뺏을 카드 1장 골라</p><div id="pk" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;--cw:clamp(36px,min(6vw,13vh),70px)"></div><div class="row"><button class="btn" id="pkEye">👁 내 패</button><button class="btn giveup">🗑 그냥 버리기</button></div>`);
+  {const eye=document.createElement("button");eye.className="btn gold peekBack";eye.textContent="👁 다시 고르기";ov.appendChild(eye);
+   const tog=on=>ov.classList.toggle("peek",on);b.querySelector("#pkEye").onclick=()=>tog(true);eye.onclick=()=>tog(false)}
   b.querySelector(".giveup").onclick=()=>{closeOv();res(null)};
   for(const c of T.hand){const el=cardEl(c);if(c.act==="chaos"){el.style.opacity=".35";el.style.filter="grayscale(1)";b.querySelector("#pk").appendChild(el);continue}el.style.cursor="pointer";el.onclick=()=>{closeOv();res(c)};b.querySelector("#pk").appendChild(el)}})}
 function aiAction(p,i){
@@ -1374,7 +1376,7 @@ function evt(src,ico,dst,title,sub,col="#ffd75a",ms=2600){fxOut("evt",[src,ico,d
 let tT=null;function toast(t,ms=1600){if(SPEED===0)return;const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("on"),ms)}
 const ov=$("#ov");
 function openOv(h){ov.innerHTML=`<div class="box">${h}</div>`;ov.classList.remove("hide");return ov.firstChild}
-function closeOv(){ov.classList.add("hide");ov.innerHTML=""}
+function closeOv(){ov.classList.add("hide");ov.classList.remove("peek");ov.innerHTML=""}
 function msg(t,d){const b=openOv(`<h2>${t}</h2><p>${d}</p><button class="btn gold">확인</button>`);b.querySelector("button").onclick=closeOv}
 
 /* ───────── 판 끝 / 상점 ───────── */
