@@ -241,6 +241,13 @@ img.px{image-rendering:pixelated}
 #past .pc{position:absolute;--cw:clamp(30px,min(5.4vw,8vh),62px);opacity:.55;filter:saturate(.7) brightness(.85);box-shadow:0 2px 6px #0008!important}
 #table.rev #deco .emb,#table.rev #deco .sx{filter:hue-rotate(250deg)}
 
+.fxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin:10px auto 12px;width:min(620px,100%)}.fxg .btn{min-width:0;font-size:13px;padding:6px 8px}
+.dexh{margin:4px 0 6px;color:var(--gold);font-size:16px}
+.dex{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(640px,100%);margin:0 auto 12px;text-align:left}
+.dxi{display:flex;gap:10px;align-items:center;background:#ffffff0d;border:1px solid #e9c46a33;border-radius:12px;padding:6px 10px}
+.dxi img{width:46px;flex:none;border-radius:5px;box-shadow:0 2px 6px #0008}.dxi b{font-size:14px;margin-left:4px}
+.dxt{font:900 10.5px "Noto Sans KR",sans-serif;padding:1px 7px;border-radius:8px;color:#fff;background:#666}.dxt.ev{background:#c2410c}.dxt.st{background:#475569}.dxt.df{background:#0369a1}.dxt.nm{background:#15803d}.dxt.jk{background:#7c3aed}
+@media (max-height:500px) and (min-width:700px){.dex{grid-template-columns:1fr 1fr 1fr;width:min(820px,100%)}.dxi img{width:36px}}
 .hwg{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:10px auto 14px;text-align:left;width:min(640px,100%)}
 .hwc{display:block!important;background:#ffffff0d;border:1px solid #e9c46a33;border-radius:14px;padding:10px 13px}
 .hwc.wide{grid-column:1/-1;display:flex!important;gap:12px;align-items:center}
@@ -588,7 +595,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 10:37";
+const VER="2026.12.14 10:50";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1377,7 +1384,43 @@ function howTo(){
   <div class="hwc"><div class="hwt">😈 맥이기 카드</div><div class="hwd">카드 내는 <b>대신</b> 사용<br><span class="hwx">💣 폭탄 · 🚫 봉인 · 🧹 판 쓸기 · 🕵️ 강탈 · 🪞 반사 · 🌀 대혼란</span><br>카드를 <b>꾹 누르면</b> 설명이 떠</div></div>
   <div class="hwc"><div class="hwt">❤️ 목숨</div><div class="hwd"><b>꼴찌(4등)</b>면 목숨 -1<br>목숨 3개로 <b>8스테이지</b> 버티기<br><span class="hwx">힌트는 판마다 3번</span></div></div>
   <div class="hwc boss"><div class="hwt">👑 보스</div><div class="hwd">${Object.entries(BOSS).map(([st,b])=>`<div class="bl${typeof RUN!=="undefined"&&RUN&&+st===RUN.stage&&G&&!G.over?' now':""}"><b>${st}스테이지 ${b.n}</b><br><span class="hwx">${b.rule}</span></div>`).join("")}<div class="hwx">보스전은 <b>3등부터</b> 목숨 -1</div></div></div>
-  </div><button class="btn gold">알겠어!</button>`);b.querySelector("button").onclick=closeOv}
+  </div>
+  <h3 class="dexh">🃏 카드 도감</h3><div class="dex">${DEX.map(([c,tag,cls,n,d])=>`<div class="dxi"><img src="${cardImg(c)}" alt=""><div><span class="dxt ${cls}">${tag}</span><b>${n}</b><div class="hwx">${d}</div></div></div>`).join("")}</div>
+  <button class="btn gold">알겠어!</button>`);b.querySelector("button.btn.gold").onclick=closeOv}
+const DEX=[
+ [{act:"bomb"},"이벤트","ev","💣 폭탄","상대 1명 골라서 내 약한 카드 2장 떠넘기기"],
+ [{act:"steal"},"이벤트","ev","🕵️ 강탈","상대 패를 보고 1장 뺏고, 내 제일 약한 카드 1장 주기"],
+ [{act:"sweep"},"이벤트","ev","🧹 판 쓸기","바닥 카드를 치우고 내가 새로 시작"],
+ [{act:"chaos"},"이벤트","ev","🌀 대혼란","모두의 카드를 섞어서 다시 나눠주기 (덱에 1장)"],
+ [{act:"seal"},"상태이상","st","🚫 봉인","상대 1명이 한 턴 쉼. 최대 2번까지 쌓임"],
+ [{act:"mirror"},"방어","df","🪞 반사","들고만 있으면 자동 발동. 나한테 온 폭탄·봉인·강탈·K 뺏기·7 건너뛰기를 되돌림"],
+ [{r:7,s:"♠"},"특수 숫자","nm","7","내면 다음 사람 건너뛰기"],
+ [{r:13,s:"♥"},"특수 숫자","nm","K","내면 상대 1장 뺏고 내 약한 카드 1장 주기"],
+ [{r:15,s:"♠"},"제일 센 숫자","nm","2","숫자 중에 제일 셈"],
+ [{j:1,r:0},"조커","jk","조커","아무 숫자로 쓸 수 있음. 1장만 내면 최강"]];
+/* 테스트 모드: 연출 미리보기 */
+async function fxDemo(k){closeOv();if(ONLINE)return toast("친구 대전 중엔 안 돼");
+  if(!G||G.over){RUN={stage:1,lives:3,coins:0,rules:[]};startRound();G.turn=0;await sleep(1600)}
+  const A=a=>{const c={r:-1,s:"",act:a,id:Math.floor(Math.random()*1e9)};G.P[0].hand.push(c);return c};
+  const tg=1;G.busy=true;
+  try{
+  if(k==="bomb"||k==="seal"||k==="steal")await useAction(0,A(k),tg);
+  else if(k==="sweep"){if(!G.cur)G.cur=identify([{r:9,s:"♠",id:1e9+1}]),G.curBy=1;render();await useAction(0,A(k),null)}
+  else if(k==="chaos")await useAction(0,A(k),null);
+  else if(k==="mirror")await window.__dc.mirrorDemo();
+  else if(k==="king"){G.busy=true;await kingSteal(0)}
+  else if(k==="seven"){SFX.skip();evt(0,"⏭",1,"건너뛰기!","","#60a5fa",2000);await sleep(2200)}
+  else if(k==="rev"){G.rev=!G.rev;SFX.rev();evt(0,"🔄",null,G.rev?"혁명!":"혁명 끝!","","#c084fc",2800);for(const q of G.P)sortHand(q.hand,G.rev);render();await sleep(2800)}
+  else if(k==="ctr"){evt(1,"⚔️",null,"역공!","","#ffd75a",2200);await sleep(2400)}
+  else if(k==="sealed")window.__dc.sealDemo();
+  else if(k==="pf")window.__dc.pfShow();
+  else if(k==="end")return window.__dc.endDemo(3);
+  else if(k==="go")return window.__dc.goDemo();
+  }catch(e){console.log(e)}
+  if(G&&!G.over){G.busy=false;render();if(G.turn!==0)step()}}
+function openFx(){const L=[["bomb","💣 폭탄"],["seal","🚫 봉인"],["sweep","🧹 판 쓸기"],["steal","🕵️ 강탈"],["mirror","🪞 반사"],["chaos","🌀 대혼란"],["king","✋ K 뺏기"],["seven","⏭ 7 건너뛰기"],["rev","🔄 혁명"],["ctr","⚔️ 역공"],["sealed","🚫 봉인 상태 표시"],["pf","✨ 퍼펙트"],["end","🏆 엔딩"],["go","💀 게임 오버"]];
+  const b=openOv(`<h2>🎬 연출 보기</h2><p class="hwx">누르면 테스트 판에서 바로 나와</p><div class="fxg">${L.map(([k,n])=>`<button class="btn" data-k="${k}">${n}</button>`).join("")}</div><button class="btn gold" id="fxC">닫기</button>`);
+  b.querySelectorAll(".fxg .btn").forEach(x=>x.onclick=()=>fxDemo(x.dataset.k));b.querySelector("#fxC").onclick=closeOv}
 /* 전체화면 */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -1419,9 +1462,9 @@ function hist(e){if(!G)return;(G.hist=G.hist||[]).push(e);if(G.hist.length>40)G.
 const cn=c=>c.act?ACT[c.act].n:c.j?"조커":face(c.r)+c.s;
 const pn=i=>G.P[i].me?"<b class=me>나</b>":G.P[i].n;
 function openSet(){const row=(id,ic,t)=>`<button class="setRow" id="${id}"><span>${ic}</span>${t}</button>`;
-  const b=openOv(`<h2>설정</h2><div class="setList">${row("sRule","📖","규칙 보기")}${row("sSnd",MUTE?"🔇":"🔊","소리 "+(MUTE?"꺼짐":"켜짐"))}${row("sSpd",SPEEDS[SPD][1].split(" ")[0],"게임 속도: "+SPEEDS[SPD][1].split(" ")[1])}${isGoogle()?row("sG","✅","구글: "+(NET.user.displayName||NET.user.email||"로그인됨")+" · 로그아웃"):row("sG","🔑","구글로 로그인 (코인·아이템 저장)")}${canFS&&!IS_APP?row("sFs","⛶",fsEl()?"창 모드로":"전체화면"):""}</div><button class="btn gold" id="sClose">닫기</button><div class="ver" id="verT">버전 ${VER}${IS_APP?" · 앱":" · 웹"}${DEV?" · 🧪 테스트 모드":""}</div>`);
+  const b=openOv(`<h2>설정</h2><div class="setList">${row("sRule","📖","규칙 보기")}${row("sSnd",MUTE?"🔇":"🔊","소리 "+(MUTE?"꺼짐":"켜짐"))}${row("sSpd",SPEEDS[SPD][1].split(" ")[0],"게임 속도: "+SPEEDS[SPD][1].split(" ")[1])}${isGoogle()?row("sG","✅","구글: "+(NET.user.displayName||NET.user.email||"로그인됨")+" · 로그아웃"):row("sG","🔑","구글로 로그인 (코인·아이템 저장)")}${DEV?row("sFx","🎬","연출 보기 (테스트)"):""}${canFS&&!IS_APP?row("sFs","⛶",fsEl()?"창 모드로":"전체화면"):""}</div><button class="btn gold" id="sClose">닫기</button><div class="ver" id="verT">버전 ${VER}${IS_APP?" · 앱":" · 웹"}${DEV?" · 🧪 테스트 모드":""}</div>`);
   {const v=b.querySelector("#verT");let n=0,t=null;v.onclick=()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,1500);if(n>=5){n=0;DEV=!DEV;try{localStorage.setItem("dc_dev",DEV?"1":"")}catch(e){}openSet();toast(DEV?"🧪 테스트 모드 켜짐: 상점 무료":"테스트 모드 꺼짐",2000)}}}
-  b.querySelector("#sRule").onclick=howTo;b.querySelector("#sG").onclick=()=>isGoogle()?googleLogout():googleLogin();b.querySelector("#sClose").onclick=()=>{closeOv();if(!$("#title").classList.contains("hide"))openTitle()};
+  b.querySelector("#sRule").onclick=howTo;{const fx=b.querySelector("#sFx");if(fx)fx.onclick=openFx}b.querySelector("#sG").onclick=()=>isGoogle()?googleLogout():googleLogin();b.querySelector("#sClose").onclick=()=>{closeOv();if(!$("#title").classList.contains("hide"))openTitle()};
   b.querySelector("#sSpd").onclick=()=>{const ks=Object.keys(SPEEDS);SPD=ks[(ks.indexOf(SPD)+1)%ks.length];try{localStorage.setItem("dc_spd",SPD)}catch(e){}if(!(G&&G.watch))SPEED=SPEEDS[SPD][0];else G.prevSpeed=SPEEDS[SPD][0];openSet()};
   b.querySelector("#sSnd").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem("dc_mute",MUTE?"1":"0")}catch(e){}openSet()};
   const f=b.querySelector("#sFs");if(f)f.onclick=async()=>{await toggleFS();setTimeout(openSet,300)}}
@@ -1659,6 +1702,7 @@ let cloudT=null;function cloudPush(){if(!isGoogle())return;clearTimeout(cloudT);
 setTimeout(()=>{netReady().then(()=>{if(isGoogle())cloudPull();if(!$("#title").classList.contains("hide")&&$("#ov").classList.contains("hide"))openTitle()}).catch(()=>{})},1500);
 /* ───────── 테스트용 ───────── */
 window.__dc={
+  fx(k){return fxDemo(k)},gs(){return G?`turn${G.turn} busy${G.busy} over${G.over} ${G.P.map(q=>q.hand.length).join(",")}`:"noG"},
   skin(a,f){META.eq.felt=a;META.eq.face=f;applySkin();if(G)render()},
   faces(){const o={};for(const f of Object.keys(FACES)){CFACE=f;o[f]=[cardImg({r:14,s:"♠"}),cardImg({r:13,s:"♥"}),cardImg({j:1,r:0}),cardImg({act:"bomb"})]}CFACE="classic";return o},
   kMirror(){G.P[1].hand.push({r:-1,s:"",act:"mirror",id:5551});G.busy=true;return kingSteal(0).then(()=>G.P.map(p=>p.hand.length).join(","))},
