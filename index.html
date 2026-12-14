@@ -74,7 +74,8 @@ img.px{image-rendering:pixelated}
 #pkMe{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;--cw:clamp(30px,3.8vw,44px);margin:4px 0 8px}#pkMe .pc{cursor:default}#pkMe .pc.give{outline:2px solid #ff7a7a;outline-offset:1px}
 .pkh{font-size:12px;color:var(--dim);margin-top:8px}
 #ov .peekBack{display:none}#ov.peek{background:transparent;pointer-events:none}#ov.peek>.box{visibility:hidden}#ov.peek .peekBack{display:block;position:absolute;top:10px;left:50%;transform:translateX(-50%);pointer-events:auto;z-index:2;box-shadow:0 4px 18px #000a}
-.pkb .btn{min-height:0!important;padding:5px 14px!important;font-size:13px!important}#pkEye{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#ov .box:has(.pkb){position:relative}#ov .box .pkb{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;margin:0;pointer-events:none}
+#ov .box .pkb .btn{pointer-events:auto;min-height:0!important;min-width:0!important;height:auto!important;padding:3px 10px!important;font-size:12px!important;border-width:1px!important;box-shadow:none!important;transform:none!important;line-height:1.4}#ov .box .pkb #pkEye{padding:3px 10px!important;font-size:12px!important;min-height:0!important;background:#262c4a}#pkEye{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 </style>
 
 
@@ -644,7 +645,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 17:13";
+const VER="2026.12.14 17:17";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
