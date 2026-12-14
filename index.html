@@ -95,7 +95,7 @@ img.px{image-rendering:pixelated}
 .seat .bk{display:flex;height:clamp(26px,6vh,40px);margin-top:2px}
 .seat .bk i{width:calc(clamp(26px,6vh,40px)*.7);height:100%;margin-left:-14px;border-radius:4px;background:repeating-linear-gradient(45deg,#7a2a3a 0 4px,#5a1a2a 4px 8px);box-shadow:inset 0 0 0 2px #fff8,0 1px 2px #0008}
 .seat .bk i:first-child{margin-left:0}
-.seat .cnt{font:900 12px "Noto Sans KR",system-ui,sans-serif;color:var(--dim)}
+.seat .cnt{font:900 12px "Noto Sans KR",system-ui,sans-serif;color:#dfe6ee;background:#0008;padding:0 7px;border-radius:9px}
 .seat .bub{position:absolute;top:-4px;left:50%;transform:translate(-50%,-100%);padding:2px 10px;border-radius:10px;background:#fff;color:#222;font-weight:900;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .2s;z-index:3}
 .seat .bub.on{opacity:1}
 .seat .place{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);font:900 26px "Noto Sans KR",system-ui,sans-serif;color:var(--gold);text-shadow:0 3px 0 #000a;z-index:2}
@@ -457,6 +457,21 @@ img.px{image-rendering:pixelated}
 #table.th-lava .th2{background-image:radial-gradient(2.4px 2.4px at 20px 80px,#ffb020,transparent),radial-gradient(1.8px 1.8px at 70px 40px,#ff6a1a,transparent),radial-gradient(2px 2px at 120px 100px,#ffd24a,transparent);background-size:150px 120px;animation:emb 5s linear infinite}
 @keyframes lvg{from{opacity:.55}to{opacity:1}}@keyframes emb{from{background-position:0 0}to{background-position:-20px -240px}}
 /* 클래식 */
+#table.th-shore::before{box-shadow:0 0 0 4px #7fd6e0,0 0 0 8px #2a8fa4,0 0 0 18px #c9a468,0 0 0 20px #5e4526,0 30px 70px #000a,inset 0 0 50px #6a4e2c88!important}
+#table.th-shore .th{background-image:radial-gradient(1.4px 1.4px at 12px 18px,#fff8,transparent),radial-gradient(1.2px 1.2px at 52px 44px,#7a5a3088,transparent),radial-gradient(1.6px 1.6px at 88px 12px,#fff6,transparent);background-size:110px 60px;box-shadow:inset 0 0 0 10px #7fd6e033,inset 0 0 0 14px #ffffff22}
+#table.th-blossom::before{box-shadow:0 0 0 4px #ffd1e0,0 0 0 8px #b86a8a,0 0 0 18px #5a3a2a,0 0 0 20px #2a1810,0 30px 70px #000a,inset 0 0 50px #5e344888!important}
+#table.th-blossom .th{background-image:radial-gradient(5px 3px at 30px 26px,#fff4f8aa,transparent),radial-gradient(4px 3px at 120px 70px,#ffe0ebaa,transparent),radial-gradient(5px 3px at 180px 20px,#fff0f5aa,transparent),radial-gradient(4px 2.5px at 80px 110px,#ffd6e4aa,transparent);background-size:220px 140px}
+#table.th-polar::before{box-shadow:0 0 0 4px #9ff5e6,0 0 0 8px #3a6aa8,0 0 0 18px #1a2050,0 0 0 20px #0a0c22,0 30px 70px #000a,inset 0 0 50px #2a246688!important}
+#table.th-polar .th{background:linear-gradient(115deg,transparent 20%,#7affd833 35%,transparent 50%,#b48aff33 65%,transparent 80%)}
+#table.th-ember::before{box-shadow:0 0 0 4px #ffc27a,0 0 0 8px #a4441a,0 0 0 18px #3a1a0e,0 0 0 20px #1a0804,0 30px 70px #000a,inset 0 0 50px #4a1a0a99!important}
+#table.th-ember .th{background:repeating-linear-gradient(28deg,transparent 0 58px,#ffdf9a22 58px 60px,transparent 60px 110px),repeating-linear-gradient(-62deg,transparent 0 80px,#ffdf9a1a 80px 82px,transparent 82px 150px)}
+#table.th-lagoon::before{box-shadow:0 0 0 4px #c8fbff,0 0 0 8px #2a9ab0,0 0 0 18px #0e4a62,0 0 0 20px #062634,0 30px 70px #000a,inset 0 0 50px #0e4a6288!important}
+#table.th-lagoon .th{background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 26px,#ffffff14 26px 28px)}
+#deco .prop{position:absolute;transform:translate(-50%,-50%) rotate(var(--r));font-size:calc(clamp(20px,5.6vh,44px)*var(--k));opacity:.88;filter:drop-shadow(0 2px 2px #0006);line-height:1}
+#table.th-shore .tide{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(0deg,#3fb8cc 0 40%,#7fe0ea 55%,#ffffffaa 60%,transparent 66%);opacity:.75}
+#table.th-polar .snowcap{position:absolute;inset:0;box-shadow:inset 0 -24px 36px -8px #ffffffaa,inset 0 18px 30px -12px #e6fffacc}
+#table.th-ember .glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 110%,#ffcf6a66,transparent 45%),radial-gradient(ellipse at 50% -10%,#ff8a3a44,transparent 40%)}
+#table.th-lagoon .ripple{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,#ffffff2a,transparent 30%),radial-gradient(ellipse at 70% 80%,#ffffff22,transparent 30%)}
 #table.th-classic::before{box-shadow:0 0 0 4px #c9a04a,0 0 0 7px #6b4a22,0 0 0 20px #5a3a1a,0 0 0 22px #2a1808,0 30px 70px #000c,inset 0 0 60px #000a!important}
 #table.th-classic .th{background:radial-gradient(circle at 12% 50%,#fff3 0 9px,transparent 10px),radial-gradient(circle at 88% 50%,#fff3 0 9px,transparent 10px)}
 /* 로열 */
@@ -467,13 +482,20 @@ img.px{image-rendering:pixelated}
 #table.th-rainbow .th{background:conic-gradient(from 0deg,#f472b633,#facc1533,#4ade8033,#38bdf833,#a855f733,#f472b633);animation:vxs 12s linear infinite;mix-blend-mode:screen}
 .seat .ava{flex:none}
 @media (max-height:520px){
+  #top{zoom:.78}
+  #hand{--cw:clamp(34px,min(5vw,12.5vh),56px);padding-top:10px}
+  #mid{--cw:clamp(28px,min(5.6vw,8.6vh),60px)}
+  #past .pc{--cw:clamp(24px,min(4.4vw,6.6vh),48px)}
+  #table::before,#deco{left:7%;right:7%}#table::after{left:calc(7% + 22px);right:calc(7% + 22px)}
+  .ava{height:clamp(34px,9.5vh,80px)!important}#s1 .ava,#s3 .ava{height:clamp(34px,11vh,54px)!important}
+  .seat .bk{height:18px}.seat .bk i{width:13px;margin-left:-9px}
   #s1,#s3{display:grid!important;grid-template-columns:auto auto;grid-template-areas:"ava nm" "ava bk" "ava cnt";align-items:center;justify-content:center;column-gap:6px;row-gap:2px}
   #s1 .ava,#s3 .ava{grid-area:ava;height:clamp(40px,13vh,64px)!important}#s1 .nm,#s3 .nm{grid-area:nm;justify-self:start}#s1 .bk,#s3 .bk{grid-area:bk;justify-self:start}#s1 .cnt,#s3 .cnt{grid-area:cnt;justify-self:start}
   .seat .nm{font-size:11px;padding:1px 7px}.seat .cnt{font-size:11px}
   #s1 .bub,#s3 .bub{left:30px}
   #acts{display:grid!important;grid-template-columns:1fr 1fr;gap:4px!important;align-self:end}
   #acts .btn{min-width:0!important;min-height:30px!important;padding:3px 8px!important;font-size:12.5px!important}
-  #acts #playBtn{grid-column:1/-1;min-height:38px!important;font-size:15px!important}#acts #passBtn{grid-column:1/-1}
+  #acts #playBtn{grid-column:1/-1;min-height:32px!important;font-size:14px!important}#acts #passBtn{grid-column:1/-1}
   #acts #skipBtn{grid-column:1/-1}
 }
 
@@ -566,7 +588,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 07:54";
+const VER="2026.12.14 10:37";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -904,11 +926,29 @@ const SCENES={beach:`<div class="sea"><div class="wv w1">${WAVE("#2f8fc4",0)}${W
  lavacave:`<svg class="lv" viewBox="0 0 400 240" preserveAspectRatio="none"><path class="lr" d="M-10 60 C 60 40, 100 110, 170 90 S 260 30, 330 70 S 400 120, 420 100"/><path class="lr l2" d="M-10 190 C 70 170, 120 220, 200 200 S 300 150, 420 180"/></svg><div class="erupt e1"></div><div class="erupt e2"></div><div class="rocks"></div>`,
  aurora:`<div class="aur a1"></div><div class="aur a2"></div><div class="aur a3"></div><div class="snowf"></div><div class="hills"></div>`,
  deepsea:`<div class="rays"></div>${FISH.map((f,i)=>`<span class="fish" style="--y:${18+i*13}%;--d:${i*2.3}s;--s:${11+i*2}s;--f:${i%2?-1:1}">${f}</span>`).join("")}<div class="bbl"></div><div class="weed w1"></div><div class="weed w2"></div><div class="weed w3"></div>`};
+/* 안 움직이는 테마 소품: [이모지, x%, y%, 크기배율, 회전] */
+const PROP=l=>l.map(([e,x,y,k,r])=>`<span class="prop" style="left:${x}%;top:${y}%;--k:${k||1};--r:${r||0}deg">${e}</span>`).join("");
+Object.assign(SCENES,{
+ shore:`<div class="tide"></div>`+PROP([["🐚",20,22,1,-20],["⭐",78,20,.9,15],["🦀",24,74,1.1,0],["🐚",73,78,.8,30],["🌴",12,40,1.5,-8],["🌴",88,42,1.4,8]]),
+ blossom:PROP([["🌸",18,20,1.3,-10],["🌸",22,26,.8,20],["🌸",80,19,1.2,15],["🍃",76,26,.8,40],["🌸",20,78,1,0],["🍃",25,74,.8,-30],["🌸",80,78,1.3,10],["🌸",75,82,.7,-15]]),
+ polar:`<div class="snowcap"></div>`+PROP([["❄️",20,20,1,0],["✨",78,18,.9,0],["❄️",82,26,.7,20],["🏔️",20,76,1.5,0],["🏔️",78,76,1.3,0],["✨",30,26,.6,0]]),
+ ember:`<div class="glow"></div>`+PROP([["🔥",20,22,1,0],["🪨",78,20,1.2,10],["🔥",80,76,1.1,0],["🪨",22,76,1.3,-10],["✨",30,24,.7,0],["✨",70,80,.7,0]]),
+ lagoon:`<div class="ripple"></div>`+PROP([["🐠",20,22,1.1,0],["🐢",78,20,1.2,-10],["🫧",30,26,.7,0],["🐚",22,76,1,20],["🐙",78,76,1.2,0],["🫧",70,24,.6,0]])});
 const SKIN={
  felt:{casino:{n:"카지노",p:0,c:["#8a1f3c","#6a1630","#470d20","#330816"]},classic:{n:"클래식 그린",p:150,c:["#2f8a4a","#1f6a36","#0f4722","#08331a"]},
   night:{n:"밤하늘",p:200,c:["#2a3a8a","#1a2468","#0e1545","#070c2e"]},ice:{n:"얼음 동굴",p:200,c:["#5ab4d8","#2f7fa8","#1a5578","#0e3a55"]},
   lava:{n:"용암",p:250,c:["#c2410c","#7c2d12","#431407","#2a0a04"]},royal:{n:"로열 퍼플",p:300,c:["#7c3aed","#5b21b6","#3b0f80","#240a50"]},
   space:{n:"🚀 우주 정거장",p:400,arena:1,c:["#1b2a55","#0f1a3a","#070d22","#03050f"]},pirate:{n:"🏴‍☠️ 해적선",p:400,arena:1,c:["#9a6a3a","#8a5a2e","#6b4423","#3a2412"]},
+  shorec:{n:"해변 색",p:150,c:["#ecd29a","#d8b67a","#b8925a","#6a4e2c"],bg:"radial-gradient(ellipse at 50% 30%,#1f7f96,#0d4a5c 60%,#072c38)"},
+  blossomc:{n:"벚꽃 색",p:150,c:["#e7a3bc","#cf819f","#a6607e","#5e3448"],bg:"radial-gradient(ellipse at 50% 30%,#4a2a3c,#2a1722 65%,#170c13)"},
+  polarc:{n:"오로라 색",p:150,c:["#3cc8b0","#2f9fa8","#4f5fb0","#2a2466"],bg:"linear-gradient(160deg,#0c3a3e,#141a44 55%,#0a0c22)"},
+  emberc:{n:"화산 색",p:150,c:["#f0954a","#d06a2a","#97401a","#4a1a0a"],bg:"radial-gradient(ellipse at 50% 30%,#3a1a0e,#200e07 65%,#110603)"},
+  lagoonc:{n:"바다 색",p:150,c:["#4fd0dc","#2fa8c0","#1c7c98","#0e4a62"],bg:"radial-gradient(ellipse at 50% 30%,#0e4a66,#072f44 65%,#041b28)"},
+  shore:{n:"🏖️ 해변",p:250,arena:1,c:["#ecd29a","#d8b67a","#b8925a","#6a4e2c"],bg:"radial-gradient(ellipse at 50% 30%,#1f7f96,#0d4a5c 60%,#072c38)"},
+  blossom:{n:"🌸 벚꽃",p:250,arena:1,c:["#e7a3bc","#cf819f","#a6607e","#5e3448"],bg:"radial-gradient(ellipse at 50% 30%,#4a2a3c,#2a1722 65%,#170c13)"},
+  polar:{n:"🌌 오로라",p:300,arena:1,c:["#3cc8b0","#2f9fa8","#4f5fb0","#2a2466"],bg:"linear-gradient(160deg,#0c3a3e,#141a44 55%,#0a0c22)"},
+  ember:{n:"🌋 화산",p:300,arena:1,c:["#f0954a","#d06a2a","#97401a","#4a1a0a"],bg:"radial-gradient(ellipse at 50% 30%,#3a1a0e,#200e07 65%,#110603)"},
+  lagoon:{n:"🐠 바다",p:350,arena:1,c:["#4fd0dc","#2fa8c0","#1c7c98","#0e4a62"],bg:"radial-gradient(ellipse at 50% 30%,#0e4a66,#072f44 65%,#041b28)"},
   champ:{n:"황금 챔피언",p:-1,lock:10,c:["#f5c542","#c98a12","#7a4e08","#3d2604"]},rainbow:{n:"무지개 왕좌",p:-1,lock:1000,c:["#f472b6","#8b5cf6","#2563eb","#0f172a"]}},
 face:{classic:{n:"클래식",p:0},ink:{n:"수묵",p:200},pixel:{n:"도트",p:250},neon:{n:"네온",p:300},gold:{n:"금박",p:400},holo:{n:"홀로그램",p:500}},
  back:{navy:{n:"네이비 골드",p:0,bg:["#26348a","#141c52"],dot:"#e9c46a"},red:{n:"레드 다이아",p:100,bg:["#c0263a","#7a1020"],dot:"#ffd6d6"},
@@ -935,7 +975,7 @@ META.coins=META.coins||0;META.own=META.own||{felt:["casino"],back:["navy"],char:
 /* 없앤 움직이는 아레나: 산 코인 돌려주기 (한 번만) */
 const GONE={beach:800,sakura:800,lavacave:900,aurora:900,deepsea:1000};function dropGone(){META.rf=META.rf||[];for(const k in GONE){if(META.own.felt.includes(k)&&!META.rf.includes(k)){META.rf.push(k);META.coins+=GONE[k]}}META.own.felt=META.own.felt.filter(k=>!GONE[k]);if(GONE[META.eq.felt])META.eq.felt="casino";try{localStorage.setItem("dc2_meta",JSON.stringify(META))}catch(e){}}dropGone();
 const saveMeta=()=>{try{localStorage.setItem("dc2_meta",JSON.stringify(META))}catch(e){}try{cloudPush()}catch(e){}};
-function applySkin(){const f=SKIN.felt[META.eq.felt]||SKIN.felt.casino,r=document.documentElement.style;f.c.forEach((c,k)=>r.setProperty("--f"+k,c));{const T=document.getElementById("table");if(T){T.className=T.className.replace(/\b(th|ar)-\w+/g,"").trim();const ff=META.eq.felt||"casino";T.classList.add("th-"+ff);if(SKIN.felt[ff]&&SKIN.felt[ff].arena)T.classList.add("ar-"+ff);const sc=T.querySelector("#deco .scn");if(sc)sc.innerHTML=SCENES[ff]||""}}{const nf=META.eq.face||"classic";if(nf!==CFACE){CFACE=nf;for(const id of["pile","past"]){const e=document.getElementById(id);if(e)e.dataset.k="~"}}}
+function applySkin(){const f=SKIN.felt[META.eq.felt]||SKIN.felt.casino,r=document.documentElement.style;f.c.forEach((c,k)=>r.setProperty("--f"+k,c));{const T=document.getElementById("table");if(T){T.className=T.className.replace(/\b(th|ar)-\w+/g,"").trim();const ff=META.eq.felt||"casino";T.classList.add("th-"+ff);{const A=document.getElementById("app");if(A)A.style.background=(SKIN.felt[ff]&&SKIN.felt[ff].bg)||""}if(SKIN.felt[ff]&&SKIN.felt[ff].arena)T.classList.add("ar-"+ff);const sc=T.querySelector("#deco .scn");if(sc)sc.innerHTML=SCENES[ff]||""}}{const nf=META.eq.face||"classic";if(nf!==CFACE){CFACE=nf;for(const id of["pile","past"]){const e=document.getElementById(id);if(e)e.dataset.k="~"}}}
   if(typeof backImg==="function"){const nb=backImg();if(nb!==BACK){BACK=nb;r.setProperty("--back",`url(${BACK})`)}}}
 const saveRun=()=>{try{RUN?localStorage.setItem("dc2_run",JSON.stringify(RUN)):localStorage.removeItem("dc2_run")}catch(e){}};
 const has=k=>RUN&&RUN.rules.includes(k);
