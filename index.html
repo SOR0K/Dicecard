@@ -76,6 +76,12 @@ img.px{image-rendering:pixelated}
 #ov .peekBack{display:none}#ov.peek{background:transparent;pointer-events:none}#ov.peek>.box{visibility:hidden}#ov.peek .peekBack{display:block;position:absolute;top:10px;left:50%;transform:translateX(-50%);pointer-events:auto;z-index:2;box-shadow:0 4px 18px #000a}
 #ov .box:has(.pkb){position:relative}#ov .box .pkb{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;margin:0;pointer-events:none}
 #ov .box .pkb .btn{pointer-events:auto;min-height:0!important;min-width:0!important;height:auto!important;padding:3px 10px!important;font-size:12px!important;border-width:1px!important;box-shadow:none!important;transform:none!important;line-height:1.4}#ov .box .pkb #pkEye{padding:3px 10px!important;font-size:12px!important;min-height:0!important;background:#262c4a}#pkEye{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+
+/* 위쪽 띠 없애고 칩만 화면 모서리에 띄우기 */
+#top{position:absolute!important;top:env(safe-area-inset-top);left:env(safe-area-inset-left);right:env(safe-area-inset-right);background:none!important;border:0!important;box-shadow:none!important;pointer-events:none;padding:6px 8px!important;z-index:6}
+#top>*{pointer-events:auto}#top #rules{pointer-events:none}
+#top .pill{background:#05060fb0;backdrop-filter:blur(3px)}
+#top #homeBtn,#top #histBtn,#top #setBtn{padding-left:9px;padding-right:9px}
 </style>
 
 
@@ -102,8 +108,8 @@ img.px{image-rendering:pixelated}
   <div class="pill rv hide" id="tRev">🔄 혁명 중</div>
   <div id="rules"></div>
   <button class="pill" id="homeBtn" aria-label="나가기">🏠</button>
-  <button class="pill" id="histBtn" aria-label="기록">📜 기록</button>
-  <button class="pill" id="setBtn" aria-label="설정">⚙️ 설정</button>
+  <button class="pill" id="histBtn" aria-label="기록">📜</button>
+  <button class="pill" id="setBtn" aria-label="설정">⚙️</button>
 </header>
 <main id="scr">
 
@@ -645,7 +651,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 17:17";
+const VER="2026.12.14 17:22";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
