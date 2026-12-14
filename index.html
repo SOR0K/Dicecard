@@ -70,6 +70,9 @@ img.px{image-rendering:pixelated}
   #mid{--cw:clamp(32px,min(6.6vw,10.5vh),72px)!important}
 }
 #pileLab:empty{visibility:hidden}
+.hwk{background:#262c4a!important;color:#fff!important;box-shadow:inset 0 0 0 1px #e9c46a77!important}.hwk.top{background:#3a2a08!important;color:#ffd75a!important;box-shadow:inset 0 0 0 1.5px #ffd75a!important}
+#pkMe{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;--cw:clamp(30px,3.8vw,44px);margin:4px 0 8px}#pkMe .pc{cursor:default}#pkMe .pc.give{outline:2px solid #ff7a7a;outline-offset:1px}
+.pkh{font-size:12px;color:var(--dim);margin-top:8px}
 </style>
 
 
@@ -307,7 +310,7 @@ img.px{image-rendering:pixelated}
 @keyframes pfs{to{background-position:200% 0}}
 .pfrow{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin-top:10px}
 .pfc{animation:pfin .4s backwards cubic-bezier(.2,1.4,.4,1)}@keyframes pfin{from{opacity:0;transform:translateY(30px) scale(.6)}}
-.hwk.top{background:linear-gradient(#ffe08a,#e9b83a)}
+.hwk.top{background:#3a2a08;color:#ffd75a;box-shadow:inset 0 0 0 1.5px #ffd75a}
 @media (max-height:500px){.hwd{font-size:12px;line-height:1.45}.hwc{padding:6px 10px}.hwg{gap:6px;margin:6px auto 8px}.hwt{font-size:13.5px;margin-bottom:2px}}
 
 /* 설정 */
@@ -639,7 +642,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 13:53";
+const VER="2026.12.14 14:19";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1128,7 +1131,8 @@ async function useAction(i,card,t){
   G.turn=nextIdx(i);checkTrickEnd();step();
 }
 function pickFrom(T){return new Promise(res=>{if(SPEED===0)return res(T.hand[0]);
-  const b=openOv(`<h2>🕵️ ${T.n}의 패</h2><p>뺏을 카드를 1장 골라 (내 가장 약한 카드 1장이 넘어가)</p><div id="pk" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;--cw:clamp(44px,6vw,70px)"></div><button class="btn giveup">🗑 그냥 버리기</button>`);
+  const b=openOv(`<h2>🕵️ ${T.n}의 패</h2><p>뺏을 카드 1장 골라</p><div id="pk" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;--cw:clamp(36px,min(6vw,13vh),70px)"></div><div class="pkh">내 패 · <span style="color:#ff9a9a">빨간 테두리는 넘어감</span></div><div id="pkMe"></div><button class="btn giveup">🗑 그냥 버리기</button>`);
+  {const me=G.P.find(q=>q.me),box=b.querySelector("#pkMe");if(me&&box){const w=weakest(me.hand.filter(x=>x.act!=="steal"),G.rev);for(const c of me.hand){const el=cardEl(c);if(c===w)el.classList.add("give");el.onclick=null;box.appendChild(el)}}}
   b.querySelector(".giveup").onclick=()=>{closeOv();res(null)};
   for(const c of T.hand){const el=cardEl(c);if(c.act==="chaos"){el.style.opacity=".35";el.style.filter="grayscale(1)";b.querySelector("#pk").appendChild(el);continue}el.style.cursor="pointer";el.onclick=()=>{closeOv();res(c)};b.querySelector("#pk").appendChild(el)}})}
 function aiAction(p,i){
