@@ -596,7 +596,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 11:14";
+const VER="2026.12.14 11:17";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1533,14 +1533,19 @@ function gameOverScene(stage,st){const b=openOv(`<div class="gov"><h2>💀 쓰�
 /* ───────── 친구 모드 (Firebase) ───────── */
 const FB_CFG={apiKey:"AIzaSyD_1NFZONRF6iXNaRYUnAI3cC9iWNFLV6Y",authDomain:"dicecard.firebaseapp.com",databaseURL:"https://dicecard-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"dicecard",storageBucket:"dicecard.firebasestorage.app",messagingSenderId:"372333598980",appId:"1:372333598980:web:f93573384ebf39f910d851"};
 function loadScript(src){return new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=()=>no(new Error("load"));document.head.appendChild(e)})}
-async function netReady(){if(NET&&NET.uid)return NET;
+/* 동시에 여러 번 불려도 한 번만 연결 (예전엔 로딩 도중 또 부르면 꼬여서 "인터넷 연결" 오류가 났음) */
+let NETP=null,NETERR="";
+function netReady(){if(NET&&NET.uid)return Promise.resolve(NET);if(NETP)return NETP;
+  NETP=(async()=>{let last;for(let k=0;k<2;k++){try{return await netReady0()}catch(e){last=e;NETERR=(e&&(e.code||e.message))||"?";console.error("net",e);await new Promise(r=>setTimeout(r,800))}}throw last})().finally(()=>{NETP=null});return NETP}
+const loadOnce=src=>{window.__ls=window.__ls||{};return window.__ls[src]=window.__ls[src]||loadScript(src).catch(e=>{delete window.__ls[src];throw e})};
+async function netReady0(){if(NET&&NET.uid)return NET;
   if(window.__MOCKNET){NET=window.__MOCKNET;await NET.init();return NET}
   const V="10.12.2",B=`https://www.gstatic.com/firebasejs/${V}/`;
-  if(!window.firebase){await loadScript(B+"firebase-app-compat.js");await loadScript(B+"firebase-auth-compat.js");await loadScript(B+"firebase-database-compat.js")}
+  await loadOnce(B+"firebase-app-compat.js");await loadOnce(B+"firebase-auth-compat.js");await loadOnce(B+"firebase-database-compat.js");
   if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
   const auth=firebase.auth(),db=firebase.database();
-  const u=await new Promise(res=>{const off=auth.onAuthStateChanged(x=>{if(x){off();res(x)}});if(!auth.currentUser)auth.signInAnonymously().catch(()=>res(null))});
-  if(!u)throw new Error("auth");
+  let aerr=null;const u=await new Promise(res=>{const tm=setTimeout(()=>{aerr={code:"timeout"};res(null)},15000);const off=auth.onAuthStateChanged(x=>{if(x){clearTimeout(tm);off();res(x)}});if(!auth.currentUser)auth.signInAnonymously().catch(e=>{aerr=e;clearTimeout(tm);res(null)})});
+  if(!u)throw aerr||new Error("auth");
   const R=p=>db.ref(p);
   NET={uid:u.uid,user:u,
     set:(p,v)=>R(p).set(v),update:(p,v)=>R(p).update(v),remove:p=>R(p).remove(),push:(p,v)=>R(p).push(v),
@@ -1561,7 +1566,7 @@ function friendHome(){ac();const nm=META.name||"";
   b.querySelector("#frX").onclick=closeOv;
   b.querySelector("#frNew").onclick=async()=>{if(!nameOk())return;await withNet(createRoom)};
   b.querySelector("#frJoin").onclick=async()=>{if(!nameOk())return;const c=b.querySelector("#frCode").value.trim();if(!/^\d{6}$/.test(c)){$("#frMsg").textContent="코드는 숫자 6자리야";return}await withNet(()=>joinRoom(c))}}
-async function withNet(f){const m=$("#frMsg");if(m)m.textContent="연결 중…";try{await netReady()}catch(e){if(m)m.textContent="인터넷 연결을 확인해줘";return}try{await f()}catch(e){console.error(e);if(m)m.textContent="문제가 생겼어. 다시 해줘"}}
+async function withNet(f){const m=$("#frMsg");if(m)m.textContent="연결 중…";try{await netReady()}catch(e){if(m)m.innerHTML=`연결이 안 됐어. 다시 눌러줘<br><small style="opacity:.6">(${NETERR})</small>`;return}try{await f()}catch(e){console.error(e);if(m)m.textContent="문제가 생겼어. 다시 해줘"}}
 const myChar=()=>META.eq.char||"knight";
 async function createRoom(){let code;for(let k=0;k<20;k++){code=String(rnd(100000,999999));const r=await NET.get(`rooms/${code}/meta`);if(!r||Date.now()-(r.t||0)>6*3600e3)break}
   await NET.set(`rooms/${code}`,{meta:{host:NET.uid,st:"lobby",t:Date.now(),round:0},hostOn:true,players:{[NET.uid]:{n:META.name,k:myChar(),seat:0,on:true}}});
@@ -1708,7 +1713,7 @@ async function answerAsk(q){const O=ONLINE,B=`rooms/${O.code}`;let v=null;
 /* ───── 구글 로그인 + 클라우드 저장 ───── */
 function isGoogle(){return !!(NET&&NET.user&&!NET.user.isAnonymous)}
 async function googleLogin(){if(IS_APP){msg("구글 로그인","앱에서 구글 로그인은 다음 업데이트에서 열려! 지금은 웹 버전에서 로그인하면 돼.");return}
-  try{await netReady()}catch(e){msg("구글 로그인","인터넷 연결을 확인해줘");return}
+  try{await netReady()}catch(e){msg("구글 로그인",`연결이 안 됐어. 다시 눌러줘<br><small style="opacity:.6">(${NETERR})</small>`);return}
   const auth=firebase.auth(),pv=new firebase.auth.GoogleAuthProvider();
   try{if(auth.currentUser&&auth.currentUser.isAnonymous)await auth.currentUser.linkWithPopup(pv);else await auth.signInWithPopup(pv)}
   catch(e){if(e&&e.code==="auth/credential-already-in-use"&&e.credential){await auth.signInWithCredential(e.credential)}else if(e&&e.code!=="auth/popup-closed-by-user"){msg("구글 로그인","로그인이 안 됐어 ("+(e.code||"오류")+")");return}}
