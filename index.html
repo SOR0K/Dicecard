@@ -271,6 +271,7 @@ img.px{image-rendering:pixelated}
 .box .giveup{margin-top:12px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff33}
 .ver{margin-top:10px;font-size:11px;color:var(--dim);opacity:.8}
 .setList{display:flex;flex-direction:column;gap:8px;margin:10px auto 14px;width:min(300px,80vw)}
+.accBox{display:flex;gap:12px;align-items:center;text-align:left;background:#ffffff0d;border:1px solid #e9c46a44;border-radius:14px;padding:12px 16px;margin:8px auto 10px;width:min(420px,100%)}.accIc{font-size:30px}.accBox b{font-size:16px}
 .setRow{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:14px;background:#ffffff0f;box-shadow:inset 0 0 0 1px #e9c46a44;font-weight:900;font-size:15px;text-align:left}
 .setRow span{font-size:20px;width:26px;text-align:center}.setRow:active{background:#e9c46a33}
 /* 누구 차례인지 */
@@ -596,7 +597,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 11:39";
+const VER="2026.12.14 11:43";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1456,7 +1457,7 @@ $("#homeBtn").onclick=()=>{if(ONLINE)return leaveRoom();const b=openOv(`<h2>🏠
   b.querySelector("#hN").onclick=closeOv;b.querySelector("#hY").onclick=()=>{if(G)G.over=true;closeOv();G=null;RUN=null;openTitle()}};
 $("#storeBtn").onclick=()=>openStore("felt");
 $("#friendBtn").onclick=()=>friendHome();
-$("#tiSet").onclick=()=>openSet();$("#tiAcc").onclick=()=>openSet();
+$("#tiSet").onclick=()=>openSet();$("#tiAcc").onclick=()=>openAcc();
 function openStore(tab){const T={felt:"🏟️ 아레나",face:"🃏 카드",back:"🎴 뒷면",char:"🧙 캐릭터"};
   const RAR=p=>p<0?["한정","r5"]:p===0?["기본","r0"]:p<=150?["일반","r1"]:p<=250?["희귀","r2"]:p<=450?["영웅","r3"]:["전설","r4"];
   const prev=(cat,k)=>{if(cat==="felt"){const c=SKIN.felt[k].c;return `<div class="sst felt"><div class="spf" style="background:radial-gradient(ellipse at 50% 40%,${c[0]},${c[1]} 45%,${c[2]} 80%,${c[3]})"><img src="${cardImg({r:14,s:"♠"})}"><img src="${cardImg({r:13,s:"♥"})}"></div></div>`}
@@ -1483,9 +1484,9 @@ function hist(e){if(!G)return;(G.hist=G.hist||[]).push(e);if(G.hist.length>40)G.
 const cn=c=>c.act?ACT[c.act].n:c.j?"조커":face(c.r)+c.s;
 const pn=i=>G.P[i].me?"<b class=me>나</b>":G.P[i].n;
 function openSet(){const row=(id,ic,t)=>`<button class="setRow" id="${id}"><span>${ic}</span>${t}</button>`;
-  const b=openOv(`<h2>설정</h2><div class="setList">${row("sRule","📖","규칙 보기")}${row("sSnd",MUTE?"🔇":"🔊","소리 "+(MUTE?"꺼짐":"켜짐"))}${row("sSpd",SPEEDS[SPD][1].split(" ")[0],"게임 속도: "+SPEEDS[SPD][1].split(" ")[1])}${isGoogle()?row("sG","✅","구글: "+(NET.user.displayName||NET.user.email||"로그인됨")+" · 로그아웃"):gCache()?row("sG","✅","구글: "+(gCache().e||gCache().n||"로그인됨")+" · 로그아웃"):row("sG","🔑","구글로 로그인 (코인·아이템 저장)")}${DEV?row("sFx","🎬","연출 보기 (테스트)"):""}${canFS&&!IS_APP?row("sFs","⛶",fsEl()?"창 모드로":"전체화면"):""}</div><button class="btn gold" id="sClose">닫기</button><div class="ver" id="verT">버전 ${VER}${IS_APP?" · 앱":" · 웹"}${DEV?" · 🧪 테스트 모드":""}</div>`);
+  const b=openOv(`<h2>설정</h2><div class="setList">${row("sRule","📖","규칙 보기")}${row("sSnd",MUTE?"🔇":"🔊","소리 "+(MUTE?"꺼짐":"켜짐"))}${row("sSpd",SPEEDS[SPD][1].split(" ")[0],"게임 속도: "+SPEEDS[SPD][1].split(" ")[1])}${row("sG",isGoogle()||gCache()?"✅":"👤","계정: "+(isGoogle()||gCache()?"구글 로그인됨":"게스트"))}${DEV?row("sFx","🎬","연출 보기 (테스트)"):""}${canFS&&!IS_APP?row("sFs","⛶",fsEl()?"창 모드로":"전체화면"):""}</div><button class="btn gold" id="sClose">닫기</button><div class="ver" id="verT">버전 ${VER}${IS_APP?" · 앱":" · 웹"}${DEV?" · 🧪 테스트 모드":""}</div>`);
   {const v=b.querySelector("#verT");let n=0,t=null;v.onclick=()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,1500);if(n>=5){n=0;DEV=!DEV;try{localStorage.setItem("dc_dev",DEV?"1":"")}catch(e){}openSet();toast(DEV?"🧪 테스트 모드 켜짐: 상점 무료":"테스트 모드 꺼짐",2000)}}}
-  b.querySelector("#sRule").onclick=howTo;{const fx=b.querySelector("#sFx");if(fx)fx.onclick=openFx}b.querySelector("#sG").onclick=()=>isGoogle()?googleLogout():googleLogin();b.querySelector("#sClose").onclick=()=>{closeOv();if(!$("#title").classList.contains("hide"))openTitle()};
+  b.querySelector("#sRule").onclick=howTo;{const fx=b.querySelector("#sFx");if(fx)fx.onclick=openFx}b.querySelector("#sG").onclick=openAcc;b.querySelector("#sClose").onclick=()=>{closeOv();if(!$("#title").classList.contains("hide"))openTitle()};
   b.querySelector("#sSpd").onclick=()=>{const ks=Object.keys(SPEEDS);SPD=ks[(ks.indexOf(SPD)+1)%ks.length];try{localStorage.setItem("dc_spd",SPD)}catch(e){}if(!(G&&G.watch))SPEED=SPEEDS[SPD][0];else G.prevSpeed=SPEEDS[SPD][0];openSet()};
   b.querySelector("#sSnd").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem("dc_mute",MUTE?"1":"0")}catch(e){}openSet()};
   const f=b.querySelector("#sFs");if(f)f.onclick=async()=>{await toggleFS();setTimeout(openSet,300)}}
@@ -1713,18 +1714,34 @@ async function answerAsk(q){const O=ONLINE,B=`rooms/${O.code}`;let v=null;
 /* ───── 구글 로그인 + 클라우드 저장 ───── */
 function isGoogle(){return !!(NET&&NET.user&&!NET.user.isAnonymous)}
 /* 로그인 유지: 구글 계정 이름을 기억해 두고 켜자마자 보여줌, 연결은 바로 시작 */
-function gCache(){try{return JSON.parse(localStorage.getItem("dc_gacc")||"null")}catch(e){return null}}
-function syncAcc(){try{if(isGoogle()){localStorage.setItem("dc_gacc",JSON.stringify({n:NET.user.displayName||"",e:NET.user.email||""}))}else if(NET&&NET.user)localStorage.removeItem("dc_gacc")}catch(e){}
+let KEEP=true;try{KEEP=localStorage.getItem("dc_keep")!=="0"}catch(e){}
+const gStore=()=>KEEP?localStorage:sessionStorage;
+function gCache(){try{return JSON.parse(localStorage.getItem("dc_gacc")||sessionStorage.getItem("dc_gacc")||"null")}catch(e){return null}}
+async function applyKeep(){try{if(window.firebase&&firebase.auth)await firebase.auth().setPersistence(KEEP?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION)}catch(e){}}
+/* 계정 창: 로그인 · 로그인 유지 · 로그아웃 */
+function openAcc(){const g=isGoogle(),c=gCache(),on=g||c;
+  const who=g?(NET.user.displayName||""):(c?c.n:""),mail=g?(NET.user.email||""):(c?c.e:"");
+  const b=openOv(`<h2>👤 계정</h2>
+  <div class="accBox">${on?`<div class="accIc">✅</div><div><b>${who||"구글 계정"}</b><div class="hwx">${mail}</div><div class="hwx">코인·아이템·기록이 계정에 저장돼</div></div>`:`<div class="accIc">👤</div><div><b>게스트</b><div class="hwx">이 기기에만 저장돼. 로그인하면 다른 기기에서도 이어서 할 수 있어</div></div>`}</div>
+  <div class="setList">${on?`<button class="setRow" id="aOut"><span>🚪</span>로그아웃</button>`:`<button class="setRow" id="aIn"><span>🔑</span>구글로 로그인</button>`}
+  <button class="setRow" id="aKeep"><span>${KEEP?"☑️":"⬜"}</span>로그인 유지 <small class="hwx" style="margin-left:auto">${KEEP?"껐다 켜도 로그인":"브라우저 닫으면 로그아웃"}</small></button></div>
+  <button class="btn gold" id="aC">닫기</button>`);
+  const i=b.querySelector("#aIn"),o=b.querySelector("#aOut");
+  if(i)i.onclick=async()=>{if(await googleLogin()!==false)openAcc()};
+  if(o)o.onclick=async()=>{await googleLogout();openAcc()};
+  b.querySelector("#aKeep").onclick=async()=>{KEEP=!KEEP;try{localStorage.setItem("dc_keep",KEEP?"1":"0");const v=gCache();localStorage.removeItem("dc_gacc");sessionStorage.removeItem("dc_gacc");if(v)gStore().setItem("dc_gacc",JSON.stringify(v))}catch(e){}await applyKeep();openAcc()};
+  b.querySelector("#aC").onclick=()=>{closeOv();if(!$("#title").classList.contains("hide"))openTitle()}}
+function syncAcc(){try{if(isGoogle()){localStorage.removeItem("dc_gacc");sessionStorage.removeItem("dc_gacc");gStore().setItem("dc_gacc",JSON.stringify({n:NET.user.displayName||"",e:NET.user.email||""}))}else if(NET&&NET.user){localStorage.removeItem("dc_gacc");sessionStorage.removeItem("dc_gacc")}}catch(e){}
   const a=$("#tiAcc");if(a)a.textContent=accLabel()}
 function accLabel(){if(isGoogle())return `✅ ${(NET.user.displayName||"구글").slice(0,10)}`;const c=gCache();return c?`✅ ${(c.n||"구글").slice(0,10)}`:"👤 게스트 · 로그인"}
-async function googleLogin(){if(IS_APP){msg("구글 로그인","앱에서 구글 로그인은 다음 업데이트에서 열려! 지금은 웹 버전에서 로그인하면 돼.");return}
-  try{await netReady()}catch(e){msg("구글 로그인",`연결이 안 됐어. 다시 눌러줘<br><small style="opacity:.6">(${NETERR})</small>`);return}
-  if(isGoogle()){syncAcc();return openSet()}
-  const auth=firebase.auth(),pv=new firebase.auth.GoogleAuthProvider();
+async function googleLogin(){if(IS_APP){msg("구글 로그인","앱에서 구글 로그인은 다음 업데이트에서 열려! 지금은 웹 버전에서 로그인하면 돼.");return false}
+  try{await netReady()}catch(e){msg("구글 로그인",`연결이 안 됐어. 다시 눌러줘<br><small style="opacity:.6">(${NETERR})</small>`);return false}
+  if(isGoogle()){syncAcc();return false}
+  await applyKeep();const auth=firebase.auth(),pv=new firebase.auth.GoogleAuthProvider();
   try{if(auth.currentUser&&auth.currentUser.isAnonymous)await auth.currentUser.linkWithPopup(pv);else await auth.signInWithPopup(pv)}
-  catch(e){if(e&&e.code==="auth/credential-already-in-use"&&e.credential){await auth.signInWithCredential(e.credential)}else if(e&&e.code!=="auth/popup-closed-by-user"){msg("구글 로그인","로그인이 안 됐어 ("+(e.code||"오류")+")");return}}
-  NET.user=auth.currentUser;NET.uid=NET.user.uid;if(!META.name&&NET.user.displayName)META.name=NET.user.displayName.slice(0,8);syncAcc();await cloudPull();openSet()}
-async function googleLogout(){try{await firebase.auth().signOut()}catch(e){}try{localStorage.removeItem("dc_gacc")}catch(e){}NET=null;syncAcc();openSet()}
+  catch(e){if(e&&e.code==="auth/credential-already-in-use"&&e.credential){await auth.signInWithCredential(e.credential)}else if(e&&e.code!=="auth/popup-closed-by-user"){msg("구글 로그인","로그인이 안 됐어 ("+(e.code||"오류")+")");return false}}
+  NET.user=auth.currentUser;NET.uid=NET.user.uid;if(!META.name&&NET.user.displayName)META.name=NET.user.displayName.slice(0,8);syncAcc();await cloudPull()}
+async function googleLogout(){try{await firebase.auth().signOut()}catch(e){}try{localStorage.removeItem("dc_gacc");sessionStorage.removeItem("dc_gacc")}catch(e){}NET=null;syncAcc()}
 async function cloudPull(){if(!isGoogle())return;try{const c=await NET.get(`users/${NET.uid}/meta`);if(c){META.coins=Math.max(META.coins||0,c.coins||0);META.runs=Math.max(META.runs||0,c.runs||0);META.wins=Math.max(META.wins||0,c.wins||0);META.best=Math.max(META.best||0,c.best||0);
     for(const t of["felt","back","char","face"])META.own[t]=[...new Set([...(META.own[t]||[]),...((c.own&&c.own[t])||[])])];if(!META.name&&c.name)META.name=c.name;META.rf=[...new Set([...(META.rf||[]),...(c.rf||[])])];dropGone()}
   saveMeta()}catch(e){}}
