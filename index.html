@@ -703,7 +703,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.15 07:45";
+const VER="2026.12.15 08:58";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1116,7 +1116,7 @@ function startRound(){
 /* 퍼펙트 연출: 어두워짐 → 금빛 회전 광선 → 카드 13장이 부채꼴로 촤라락 → 번쩍 + PERFECT 쾅 → 반짝이 */
 function showPerfect(p,show){closePerfect();const W=document.createElement("div");W.id="pfx";
   const sp=document.createElement("div");sp.className="pfsp";for(let k=0;k<28;k++){const d=document.createElement("i");d.style.cssText=`--x:${(Math.random()*2-1)*48}vw;--y:${(Math.random()*2-1)*42}vh;--d:${1.5+Math.random()*1.2}s;--s:${.6+Math.random()*.9}`;sp.appendChild(d)}
-  W.innerHTML=`<div class="pfrays"></div><div class="pffan"></div><div class="pfflash"></div><div class="pftx"><img class="px" src="${SPR[p.k]||""}" alt=""><b>PERFECT</b><small>${p.me?"1등 확정":`${p.n} 1등 확정`}</small></div>`;
+  W.innerHTML=`<div class="pfrays"></div><div class="pffan"></div><div class="pfflash"></div><div class="pftx"><img class="px" src="${SPR[p.k]||""}" alt=""><b>PERFECT!</b></div>`;
   W.appendChild(sp);document.body.appendChild(W);
   const fan=W.querySelector(".pffan"),n=show.length;
   show.forEach((c,k)=>{if(!c)return;const el=cardEl(c);const t=k-(n-1)/2;el.style.setProperty("--a",(t*7)+"deg");el.style.setProperty("--ty",(Math.abs(t)*Math.abs(t)*1.1)+"px");el.style.animationDelay=(.25+k*.07)+"s";el.classList.add("pfc2");fan.appendChild(el);
@@ -1156,7 +1156,7 @@ async function step(){
   if(p.sealed){p.sealed=Math.max(0,(+p.sealed||1)-1);G.busy=true;bubble(G.turn,"🚫 봉인!");hist({k:"pass",w:G.turn,t:"🚫 봉인돼서 쉼"});render();await sleep(700);return doPass(G.turn,true)}
   if(p.me){G.busy=false;render();return}
   if(p.rh){G.busy=true;render();return remoteTurn(G.turn)}
-  G.busy=true;render();await sleep(550+Math.random()*350);
+  G.busy=true;render();await sleep(850+Math.random()*400);
   const a=aiAction(p,G.turn);if(a)return useAction(G.turn,a.c,a.t);
   const mv=aiMove(p);
   if(mv)await doPlay(G.turn,mv);else await doPass(G.turn);
