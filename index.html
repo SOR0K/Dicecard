@@ -597,7 +597,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 11:43";
+const VER="2026.12.14 11:51";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1722,9 +1722,9 @@ async function applyKeep(){try{if(window.firebase&&firebase.auth)await firebase.
 function openAcc(){const g=isGoogle(),c=gCache(),on=g||c;
   const who=g?(NET.user.displayName||""):(c?c.n:""),mail=g?(NET.user.email||""):(c?c.e:"");
   const b=openOv(`<h2>👤 계정</h2>
-  <div class="accBox">${on?`<div class="accIc">✅</div><div><b>${who||"구글 계정"}</b><div class="hwx">${mail}</div><div class="hwx">코인·아이템·기록이 계정에 저장돼</div></div>`:`<div class="accIc">👤</div><div><b>게스트</b><div class="hwx">이 기기에만 저장돼. 로그인하면 다른 기기에서도 이어서 할 수 있어</div></div>`}</div>
+  <div class="accBox">${on?`<div class="accIc">✅</div><div><b>${who||"구글 계정"}</b><div class="hwx">${mail}</div><div class="hwx">계정에 저장 중</div></div>`:`<div class="accIc">👤</div><div><b>게스트</b><div class="hwx">이 기기에만 저장</div></div>`}</div>
   <div class="setList">${on?`<button class="setRow" id="aOut"><span>🚪</span>로그아웃</button>`:`<button class="setRow" id="aIn"><span>🔑</span>구글로 로그인</button>`}
-  <button class="setRow" id="aKeep"><span>${KEEP?"☑️":"⬜"}</span>로그인 유지 <small class="hwx" style="margin-left:auto">${KEEP?"껐다 켜도 로그인":"브라우저 닫으면 로그아웃"}</small></button></div>
+  <button class="setRow" id="aKeep"><span>${KEEP?"☑️":"⬜"}</span>로그인 유지</button></div>
   <button class="btn gold" id="aC">닫기</button>`);
   const i=b.querySelector("#aIn"),o=b.querySelector("#aOut");
   if(i)i.onclick=async()=>{if(await googleLogin()!==false)openAcc()};
