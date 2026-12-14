@@ -664,6 +664,12 @@ img.px{image-rendering:pixelated}
 #seen .snc{display:flex;--cw:clamp(26px,5.2vh,42px)}#seen .snc .pc+.pc{margin-left:calc(var(--cw) * -.35)}
 #seen .sns{flex-basis:100%;height:1px;background:#e9c46a33}
 #pile,#past{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* 빈 공간 줄이기: 상대 캐릭터 크게, 양옆 상대는 위로 올려서 모서리 채우기 */
+#s1 .ava,#s3 .ava{height:clamp(52px,16vh,120px)!important}#s2 .ava{height:clamp(46px,13vh,100px)!important}
+#s1,#s3{align-self:start!important;margin-top:4vh!important}
+#s1{margin-left:3vw!important}#s3{margin-right:3vw!important}
+#mid{--cw:clamp(36px,min(7.4vw,12.5vh),86px)!important}
 </style>
 
 <script>
@@ -672,7 +678,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 17:47";
+const VER="2026.12.14 17:51";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
