@@ -69,6 +69,7 @@ img.px{image-rendering:pixelated}
   #s1{justify-self:end!important;margin-right:2vw}#s3{justify-self:start!important;margin-left:2vw}
   #mid{--cw:clamp(32px,min(6.6vw,10.5vh),72px)!important}
 }
+#pileLab:empty{visibility:hidden}
 </style>
 
 
@@ -177,7 +178,7 @@ img.px{image-rendering:pixelated}
 <span class="sx s-t">♠</span><span class="sx s-b">♥</span><span class="sx s-l">◆</span><span class="sx s-r">♣</span><div id="past"></div></div>
   <div class="seat" id="s2"></div>
   <div class="seat" id="s1"></div>
-  <div id="mid"><div id="rev" class="hide">혁명 중!</div><div id="pile"></div><div id="pileLab">새로 시작할 차례</div><div id="log"></div></div>
+  <div id="mid"><div id="rev" class="hide">혁명 중!</div><div id="pile"></div><div id="pileLab"></div><div id="log"></div></div>
   <div class="seat" id="s3"></div>
   <div id="me">
     <div id="mySeat" class="seat"></div>
@@ -638,7 +639,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 13:50";
+const VER="2026.12.14 13:53";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1290,7 +1291,7 @@ function render(){
     if(G.cur){const D=[[0,"140px"],["-200px",0],[0,"-140px"],["200px",0]][G.curBy]||[0,0];
       G.cur.cards.forEach((c,k)=>{const el=cardEl(c);el.classList.add("fly");el.style.setProperty("--fx",D[0]);el.style.setProperty("--fy",D[1]);
         el.style.setProperty("--rot",(((c.id*37)%11)-5)+"deg");el.style.animationDelay=(k*.04)+"s";pile.appendChild(el)})}}
-  $("#pileLab").textContent=G.cur?`${G.P[G.curBy].n} · ${TN[G.cur.type]}`:(G.turn===0?"내가 새로 시작! 아무 조합이나 내기":"새로 시작할 차례");
+  $("#pileLab").textContent=G.cur?`${G.P[G.curBy].n} · ${TN[G.cur.type]}`:"";
   $("#rev").classList.add("hide");$("#tRev").classList.toggle("hide",!G.rev);$("#table").classList.toggle("rev",G.rev);$("#log").textContent=G.log;
   // 손패
   const H=$("#hand");H.innerHTML="";
