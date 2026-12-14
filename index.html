@@ -241,6 +241,7 @@ img.px{image-rendering:pixelated}
 #past .pc{position:absolute;--cw:clamp(30px,min(5.4vw,8vh),62px);opacity:.55;filter:saturate(.7) brightness(.85);box-shadow:0 2px 6px #0008!important}
 #table.rev #deco .emb,#table.rev #deco .sx{filter:hue-rotate(250deg)}
 
+.fxtip{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:99999;background:#000b;color:#ffe9a8;font:900 12px "Noto Sans KR",sans-serif;padding:4px 12px;border-radius:12px;pointer-events:none}
 .fxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin:10px auto 12px;width:min(620px,100%)}.fxg .btn{min-width:0;font-size:13px;padding:6px 8px}
 .dexh{margin:4px 0 6px;color:var(--gold);font-size:16px}
 .dex{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(640px,100%);margin:0 auto 12px;text-align:left}
@@ -595,7 +596,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 10:50";
+const VER="2026.12.14 11:14";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1398,26 +1399,46 @@ const DEX=[
  [{r:13,s:"♥"},"특수 숫자","nm","K","내면 상대 1장 뺏고 내 약한 카드 1장 주기"],
  [{r:15,s:"♠"},"제일 센 숫자","nm","2","숫자 중에 제일 셈"],
  [{j:1,r:0},"조커","jk","조커","아무 숫자로 쓸 수 있음. 1장만 내면 최강"]];
-/* 테스트 모드: 연출 미리보기 */
-async function fxDemo(k){closeOv();if(ONLINE)return toast("친구 대전 중엔 안 돼");
-  if(!G||G.over){RUN={stage:1,lives:3,coins:0,rules:[]};startRound();G.turn=0;await sleep(1600)}
+/* 테스트 모드: 연출 미리보기 — 진짜 게임엔 아무 영향 없음. 끝나면 원래 화면으로 */
+let FXD=null;
+async function fxDemo(k){closeOv();if(ONLINE)return toast("친구 대전 중엔 안 돼");if(FXD)return;
+  const inGame=G&&!G.over&&!$("#table").classList.contains("hide");
+  if(inGame&&(G.busy||G.turn!==0))return toast("내 차례일 때 눌러줘",1600),setTimeout(openFx,1600);
+  let ls={};try{ls={m:localStorage.getItem("dc2_meta"),r:localStorage.getItem("dc2_run")}}catch(e){}
+  const D=FXD={G,RUN,meta:JSON.stringify(META),ls,inGame,spd:SPEED,ready:false,done:false};
+  if(SPEED===0)SPEED=1;
+  if(inGame){const cl=o=>JSON.parse(JSON.stringify(o,(k,v)=>v instanceof Set?[]:(v instanceof Node?undefined:v)));G=cl(D.G);G.sel=new Set();RUN=D.RUN?cl(D.RUN):null;G.over=true;G.busy=true}
+  else{RUN={stage:1,lives:3,coins:0,rules:[]};startRound();G.over=true;G.busy=true;await sleep(1200)}
   const A=a=>{const c={r:-1,s:"",act:a,id:Math.floor(Math.random()*1e9)};G.P[0].hand.push(c);return c};
-  const tg=1;G.busy=true;
+  const tg=G.P.findIndex((q,j)=>j>0&&!q.out&&q.hand.length)||1;
+  let wait=900;
   try{
-  if(k==="bomb"||k==="seal"||k==="steal")await useAction(0,A(k),tg);
-  else if(k==="sweep"){if(!G.cur)G.cur=identify([{r:9,s:"♠",id:1e9+1}]),G.curBy=1;render();await useAction(0,A(k),null)}
+  if(k==="bomb"||k==="seal"||k==="steal"){G.P[tg].hand=G.P[tg].hand.filter(c=>c.act!=="mirror");await useAction(0,A(k),tg)}
+  else if(k==="sweep"){if(!G.cur){G.cur=identify([{r:9,s:"♠",id:1e9+1}]);G.curBy=tg}render();await sleep(500);await useAction(0,A(k),null)}
   else if(k==="chaos")await useAction(0,A(k),null);
-  else if(k==="mirror")await window.__dc.mirrorDemo();
-  else if(k==="king"){G.busy=true;await kingSteal(0)}
-  else if(k==="seven"){SFX.skip();evt(0,"⏭",1,"건너뛰기!","","#60a5fa",2000);await sleep(2200)}
+  else if(k==="mirror"){const m=()=>({r:-1,s:"",act:"mirror",id:Math.floor(Math.random()*1e9)});G.P[tg].hand.push(m());await useAction(0,A("steal"),tg)}
+  else if(k==="king"){G.P.forEach(q=>q.hand=q.hand.filter(c=>c.act!=="mirror"));await kingSteal(0)}
+  else if(k==="seven"){SFX.skip();evt(0,"⏭",tg,"건너뛰기!","","#60a5fa",2000);await sleep(2200)}
   else if(k==="rev"){G.rev=!G.rev;SFX.rev();evt(0,"🔄",null,G.rev?"혁명!":"혁명 끝!","","#c084fc",2800);for(const q of G.P)sortHand(q.hand,G.rev);render();await sleep(2800)}
-  else if(k==="ctr"){evt(1,"⚔️",null,"역공!","","#ffd75a",2200);await sleep(2400)}
-  else if(k==="sealed")window.__dc.sealDemo();
-  else if(k==="pf")window.__dc.pfShow();
-  else if(k==="end")return window.__dc.endDemo(3);
-  else if(k==="go")return window.__dc.goDemo();
+  else if(k==="ctr"){evt(tg,"⚔️",null,"역공!","","#ffd75a",2200);await sleep(2400)}
+  else if(k==="sealed"){G.P[tg].sealed=2;G.P[0].sealed=1;render();bubble(tg,"패스");await sleep(2500)}
+  else if(k==="pf"){G.P[0].hand=[3,4,5,6,7,8,9,10,11,12,13,14,15].map(r=>({r,s:"♥",id:900+r})).concat([{j:1,r:0,s:"J",id:999}]);render();showPerfect(G.P[0],true);wait=4500}
+  else if(k==="end"){RUN={stage:9,lives:2,coins:0,rules:[],st:{r:11,f:6,c:4,a:9,pf:1,coin:280}};gameOver(true);wait=16000}
+  else if(k==="go"){RUN={stage:5,lives:0,coins:0,rules:[],st:{r:6,f:1,c:2,a:3,coin:80}};gameOver(false);wait=6000}
   }catch(e){console.log(e)}
-  if(G&&!G.over){G.busy=false;render();if(G.turn!==0)step()}}
+  if(FXD!==D)return;D.ready=true;
+  const tip=document.createElement("div");tip.className="fxtip";tip.textContent="아무 데나 누르면 돌아가";document.body.appendChild(tip);D.tip=tip;
+  D.t=setTimeout(fxEnd,wait)}
+function fxEnd(){const D=FXD;if(!D||D.done)return;D.done=true;clearTimeout(D.t);if(D.tip)D.tip.remove();
+  if(G)G.over=true;
+  setTimeout(()=>{closeOv();{const e=$("#evt");if(e)e.classList.remove("on")}EVT_UNTIL=0;
+    G=D.G;RUN=D.RUN;const m=JSON.parse(D.meta);for(const k of Object.keys(META))delete META[k];Object.assign(META,m);SPEED=D.spd;
+    try{D.ls.m!=null?localStorage.setItem("dc2_meta",D.ls.m):localStorage.removeItem("dc2_meta");D.ls.r!=null?localStorage.setItem("dc2_run",D.ls.r):localStorage.removeItem("dc2_run")}catch(e){}
+    try{cloudPush()}catch(e){}applySkin();
+    if(D.inGame){show("table");buildSeats();render();highlightTurn()}else openTitle();
+    FXD=null;openFx()},150)}
+document.addEventListener("click",e=>{if(FXD&&FXD.ready&&!FXD.done){e.preventDefault();e.stopPropagation();fxEnd()}},true);
+document.addEventListener("pointerdown",e=>{if(FXD&&FXD.ready&&!FXD.done){e.stopPropagation()}},true);
 function openFx(){const L=[["bomb","💣 폭탄"],["seal","🚫 봉인"],["sweep","🧹 판 쓸기"],["steal","🕵️ 강탈"],["mirror","🪞 반사"],["chaos","🌀 대혼란"],["king","✋ K 뺏기"],["seven","⏭ 7 건너뛰기"],["rev","🔄 혁명"],["ctr","⚔️ 역공"],["sealed","🚫 봉인 상태 표시"],["pf","✨ 퍼펙트"],["end","🏆 엔딩"],["go","💀 게임 오버"]];
   const b=openOv(`<h2>🎬 연출 보기</h2><p class="hwx">누르면 테스트 판에서 바로 나와</p><div class="fxg">${L.map(([k,n])=>`<button class="btn" data-k="${k}">${n}</button>`).join("")}</div><button class="btn gold" id="fxC">닫기</button>`);
   b.querySelectorAll(".fxg .btn").forEach(x=>x.onclick=()=>fxDemo(x.dataset.k));b.querySelector("#fxC").onclick=closeOv}
