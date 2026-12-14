@@ -52,6 +52,23 @@ img.px{image-rendering:pixelated}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex;position:fixed;inset:0;z-index:100000;background:#05060f;color:#ffe9a8;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:900 18px "Noto Sans KR",system-ui,sans-serif;text-align:center}
  #rot .ri{font-size:64px;animation:rotph 1.6s ease-in-out infinite}@keyframes rotph{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
  #rot button{margin-top:4px;padding:10px 22px;border-radius:999px;background:var(--gold);color:#2a1800;font-weight:900}}
+
+/* 큰 글씨(스테이지·등수) 뜨는 동안 가운데 글씨는 잠깐 숨기고, 글씨 뒤에 어두운 띠 */
+#ban span{display:block;width:100vw;padding:6px 0;background:linear-gradient(90deg,transparent,#000c 25%,#000c 75%,transparent)}
+#table.banOn #pileLab,#table.banOn #log,#table.banOn #myTurn,#table.banOn #toast{opacity:0;transition:opacity .15s}
+#pileLab,#log,#myTurn,#toast{transition:opacity .25s}
+@media (max-height:520px){
+  /* 위쪽 상대를 가로로 눕혀서 세로 공간 확보 */
+  #s2{display:grid!important;grid-template-columns:auto auto;grid-template-areas:"ava nm" "ava bk" "ava cnt";align-items:center;justify-content:center;column-gap:6px;row-gap:1px;padding-top:2px!important}
+  #s2 .ava{grid-area:ava;height:clamp(34px,10vh,52px)!important}#s2 .nm{grid-area:nm;justify-self:start}#s2 .bk{grid-area:bk;justify-self:start}#s2 .cnt{grid-area:cnt;justify-self:start}
+  #s2.turn .cnt::after{content:"◀";left:auto;right:-6px;top:50%;margin:0;transform:translate(100%,-50%)}
+  #s2 .bub{left:100%!important;top:50%!important;bottom:auto!important;transform:translate(10px,-50%)!important}
+}
+@media (max-height:520px){
+  /* 옆자리를 가운데 쪽으로 당겨서 빈 공간 줄이기 + 가운데 카드 크게 */
+  #s1{justify-self:end!important;margin-right:2vw}#s3{justify-self:start!important;margin-left:2vw}
+  #mid{--cw:clamp(32px,min(6.6vw,10.5vh),72px)!important}
+}
 </style>
 
 
@@ -621,7 +638,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.14 13:33";
+const VER="2026.12.14 13:50";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1029,7 +1046,7 @@ function startRound(){
   // 선: 선공권이 있거나, ♣3을 가진 사람
   G.turn=has("first")?0:Math.max(0,P.findIndex(p=>p.hand.some(c=>c.r===3&&c.s==="♣")));
   show("table");closeOv();buildSeats();render();banner(boss?`보스전! ${boss.n}`:`스테이지 ${st}`);
-  setTimeout(async()=>{if(await perfects())return;step()},SPEED?900:0);
+  setTimeout(async()=>{if(await perfects())return;step()},SPEED?1300:0);
 }
 function showPerfect(p,show){const b=openOv(`<h2 class="pf">✨ PERFECT ✨</h2><p>${p.me?"말도 안 돼! 3부터 2까지 다 있어. <b>바로 1등!</b>":`${p.n}이(가) 3부터 2까지 다 모았다! 바로 1등`}</p><div class="pfrow" style="--cw:clamp(30px,4.6vw,58px)"></div>`);
   show.forEach((c,k)=>{const el=cardEl(c);el.style.animationDelay=(k*.07)+"s";el.classList.add("pfc");b.querySelector(".pfrow").appendChild(el)})}
@@ -1295,7 +1312,7 @@ addEventListener("resize",()=>{if(G)fitOval();else fitSprites()});
 function highlightTurn(){const mc=$("#mySeat .myc");if(mc&&G.P)mc.textContent=G.P[0].out?"":`${G.P[0].hand.length}장`;
   const my=G.turn===0&&!G.over&&!G.P[0].out;$("#hand").classList.toggle("myturn",my);$("#myTurn").classList.toggle("on",my);{const h=$("#hand"),mt=$("#myTurn");mt.style.left=(h.offsetLeft+h.offsetWidth/2)+"px";mt.style.top=(h.offsetTop-12)+"px"}for(let i=0;i<4;i++)seatEl(i).classList.toggle("turn",G.turn===i&&!G.over)}
 function bubble(i,t){fxOut("bub",[i,t]);if(SPEED===0)return;const b=seatEl(i).querySelector(".bub");if(!b)return;b.textContent=t;b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("on"),1300)}
-function banner(t){fxOut("ban",[t]);if(SPEED===0)return;const b=$("#ban");b.textContent=t;b.classList.remove("on");void b.offsetWidth;b.classList.add("on")}
+function banner(t){fxOut("ban",[t]);if(SPEED===0)return;const b=$("#ban");b.innerHTML=`<span>${t}</span>`;b.classList.remove("on");void b.offsetWidth;b.classList.add("on");const T=$("#table");T.classList.add("banOn");clearTimeout(banner._t);banner._t=setTimeout(()=>T.classList.remove("banOn"),1300)}
 function cardDesc(c){if(c.act)return `${ACT[c.act].e} ${ACT[c.act].n} · ${ACT[c.act].d.replace("\n"," ")}`;if(c.j)return "🃏 조커 · 아무 숫자 대신 · 1장만 내면 최강";
   if(c.r===7)return "⏭ 7 · 내면 다음 사람 건너뛰기";if(c.r===13)return "✋ K · 내면 1장 뺏고 약한 카드 1장 주기";return `${face(c.r)}${c.s} · 센 순서 ${c.r-2}번째 (2가 제일 셈)`}
 for(const ev of["pointerup","pointercancel"])window.addEventListener(ev,()=>{const tp=document.getElementById("tip");if(tp)tp.classList.remove("on")});
