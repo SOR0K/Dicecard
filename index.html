@@ -732,7 +732,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.15 11:05";
+const VER="2026.12.15 11:11";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1737,7 +1737,7 @@ async function netReady0(){if(NET&&NET.uid)return NET;
 function friendHome(){ac();const nm=META.name||"";
   const b=openOv(`<h2>🌐 온라인</h2><div class="fr"><label>내 이름 <input id="frName" maxlength="8" value="${nm.replace(/"/g,"")}" placeholder="이름 (8자까지)"></label>
     <div class="onl">
-      <div class="onc"><div class="oni">⚡</div><b>빠른 매칭</b><small>아무나랑 바로</small><button class="btn gold" id="frQ">시작</button></div>
+      <div class="onc"><div class="oni">⚡</div><b>빠른 매칭</b><small>아무나랑 바로</small><button class="btn gold" id="frQ">플레이</button></div>
       <div class="onc"><div class="oni">👥</div><b>친구랑</b><small>방 코드로 같이</small><button class="btn gold" id="frNew">방 만들기</button>
         <div class="frj"><input id="frCode" inputmode="numeric" maxlength="6" placeholder="코드 6자리"><button class="btn" id="frJoin">참가</button></div></div>
     </div>
