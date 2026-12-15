@@ -695,6 +695,11 @@ html,body,:root:fullscreen,body:fullscreen{background:#05060f!important}::backdr
 @keyframes pfShine{from{background-position:120% 0}to{background-position:-120% 0}}
 #pfx .pfsp i{position:absolute;left:50%;top:50%;width:8px;height:8px;background:#fff6c8;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:pfSp var(--d) ease-out 1.3s infinite;transform:translate(var(--x),var(--y)) scale(var(--s))}
 @keyframes pfSp{0%{opacity:0;transform:translate(0,0) scale(0)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(var(--s)) rotate(180deg)}}
+
+/* 패드: 위쪽 상대는 원판 안쪽에, 캐릭터와 카드 사이 넉넉히, 바닥에 카드 있으면 문양 흐리게 */
+#s2{padding-top:clamp(8px,15vh,150px)!important}
+#s1,#s3,#s2{column-gap:clamp(14px,3.6vh,36px)!important}
+#deco .emb{transition:opacity .3s}#table.hasPile #deco .emb{opacity:.18}
 </style>
 
 <script>
@@ -703,7 +708,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.15 08:58";
+const VER="2026.12.15 10:06";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1347,7 +1352,7 @@ function buildSeats(){
   $("#mySeat").innerHTML=`<div class="bub"></div><div class="ava"><img class="px" alt="나"></div><div class="nm">나</div><div class="cnt myc"></div>`;
 }
 function seatEl(i){return i===0?$("#mySeat"):$("#s"+i)}
-function render(){
+function render(){requestAnimationFrame(()=>{const T=$("#table");if(T&&G)T.classList.toggle("hasPile",!!G.cur);placeEmb()});
   for(let i=1;i<4;i++){const p=G.P[i],el=$("#s"+i);{const im=el.querySelector("img");if(im.getAttribute("src")!==SPR[p.k])im.src=SPR[p.k]}el.querySelector("img").style.transform=p.k==="wolf"?"scaleX(-1)":"";
     el.querySelector(".nm").textContent=p.n+(p.boss?" 👑":"");el.querySelector(".bk").innerHTML="<i></i>".repeat(Math.min(p.hand.length,8));
     el.querySelector(".cnt").textContent=p.out?"":`${p.hand.length}장`;el.classList.toggle("out",!!p.out);el.classList.toggle("gone",!!p.x);
@@ -1379,7 +1384,10 @@ function render(){
   highlightTurn();topbar();fitOval();
   if(ONLINE&&ONLINE.host)pubSoon();
 }
-function fitOval(){const t=$("#table"),m=$("#me");if(t&&m)t.style.setProperty("--handH",m.offsetHeight+"px");fitSprites()}
+function fitOval(){const t=$("#table"),m=$("#me");if(t&&m)t.style.setProperty("--handH",m.offsetHeight+"px");fitSprites();placeEmb()}
+/* 가운데 문양을 바닥 카드 자리에 정확히 맞추기 */
+function placeEmb(){const e=document.querySelector("#deco .emb"),d=$("#deco"),p=$("#pile");if(!e||!d||!p)return;const D=d.getBoundingClientRect(),P=p.getBoundingClientRect();if(!P.width)return;
+  e.style.left=(P.left+P.width/2-D.left)+"px";e.style.top=(P.top+P.height/2-D.top)+"px"}
 /* 도트 그림이 화면 픽셀에 딱 맞게 (한 칸 = 화면 픽셀 정수배) → 픽셀이 잘리지 않음 */
 function fitSprites(){const d=window.devicePixelRatio||1;for(const a of document.querySelectorAll(".seat .ava")){const im=a.querySelector("img");if(!im)continue;
   const k=Math.max(1,Math.floor(a.clientHeight*d/32));im.style.height=(32*k/d)+"px";im.style.width=(26*k/d)+"px"}}
