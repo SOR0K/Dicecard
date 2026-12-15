@@ -30,12 +30,25 @@ jobs:
           cp index.html app/www/
           cd app
           npm init -y > /dev/null
-          npm i --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm i --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-firebase/authentication@6 firebase@10
           cat > capacitor.config.json <<'EOF'
-          {"appId":"com.soroma.dicecard","appName":"DICECARD","webDir":"www","android":{"backgroundColor":"#05060f"}}
+          {"appId":"com.soroma.dicecard","appName":"DICECARD","webDir":"www","android":{"backgroundColor":"#05060f"},"plugins":{"FirebaseAuthentication":{"skipNativeAuth":true,"providers":["google.com"]}}}
           EOF
           npx cap add android
           npx cap sync android
+
+      - name: 구글 로그인 설정 (google-services.json)
+        env:
+          GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          cd app/android
+          if [ -n "$GSJ" ]; then echo "$GSJ" > app/google-services.json
+          elif [ -f ../../android/google-services.json ]; then cp ../../android/google-services.json app/
+          else echo "google-services.json 없음 → 앱 구글 로그인 빠짐"; (cd .. && npm rm --no-audit --no-fund @capacitor-firebase/authentication && npx cap sync android); fi
+          # 구글 로그인 기능 켜기
+          sed -i 's/^ext {/ext {\n    rgcfaIncludeGoogle = true/' variables.gradle
+          grep -n "rgcfaIncludeGoogle" variables.gradle || echo "구글 로그인 옵션 못 넣음"
+          grep -n "google-services" build.gradle app/build.gradle || true
 
       - name: 가로 고정 · 전체화면
         run: |

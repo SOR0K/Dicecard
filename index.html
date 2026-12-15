@@ -762,7 +762,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.15 12:37";
+const VER="2026.12.15 12:52";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1805,21 +1805,31 @@ async function createRoom(fixed,qm){let code=fixed;if(!code)for(let k=0;k<20;k++
 const QM_WAIT=12000;
 async function quickMatch(){const m=$("#frMsg");const TX=NET.tx||(async(p,f)=>{const v=f(await NET.get(p));await NET.set(p,v);return v});
   for(let tries=0;tries<3;tries++){let mine=null;for(let k=0;k<10;k++){const c=String(rnd(100000,999999));const r=await NET.get(`rooms/${c}/meta`);if(!r||Date.now()-(r.t||0)>6*3600e3){mine=c;break}}
+    if(tries===0){const w=await NET.get("rooms/_match").catch(()=>null);const live=w&&w.code&&Date.now()-w.t<QM_WAIT-3000&&w.n<4;
+      if(!live&&await qmTryFill(TX))return}
     let v;try{v=await TX("rooms/_match",v=>{const now=Date.now();if(v&&v.code&&now-v.t<QM_WAIT-3000&&v.n<4){v.n++;return v}return{code:mine,t:now,n:1,by:NET.uid}})}catch(e){if(m)m.innerHTML=`빠른 매칭이 안 돼<br><small style="opacity:.6">(${e.code||e.message})</small>`;return}
     if(!v)continue;
     if(v.by===NET.uid&&v.code===mine&&v.n===1){await createRoom(mine,true);return}
     const ok=await joinRoom(v.code,true);if(ok)return;await new Promise(r=>setTimeout(r,500))}
   if(m)m.textContent="매칭이 안 잡혔어. 다시 눌러줘"}
+/* 빵꾸 메꾸기: 진행 중인 빠른 매칭 판의 AI 자리(rooms/_fill/방번호)에 들어감 */
+async function qmTryFill(TX){let all;try{all=await NET.get("rooms/_fill")}catch(e){return false}if(!all)return false;const now=Date.now();
+  const L=Object.entries(all).filter(([c,v])=>v&&v.open>0&&now-v.t<45000).sort((a,b)=>b[1].open-a[1].open);
+  for(const [c] of L){let got=false;try{await TX(`rooms/_fill/${c}`,v=>{got=!!(v&&v.open>0&&Date.now()-v.t<45000);if(got)v.open--;return v})}catch(e){continue}
+    if(got&&await joinRoom(c,true,true))return true}return false}
+function qmFill(){const O=ONLINE;if(!O||!O.host||!O.isQM||!NET)return;const k=`rooms/_fill/${O.code}`;
+  const open=(G&&!O.inLobby&&G.P)?G.P.filter((p,i)=>i>0&&!p.rh&&!p.x).length:0;
+  try{if(open)NET.set(k,{t:Date.now(),open});else NET.remove(k)}catch(e){}}
 /* 접속 중인 사람 수: 앱 켜고 서버에 붙어 있는 사람 (rooms/_online) */
 let PRES=null,ONCNT=0;function presence(){if(PRES||!NET||!NET.uid)return;const go=()=>{try{NET.set(`rooms/_online/${NET.uid}`,Date.now());NET.get("rooms/_online").then(v=>{const now=Date.now();ONCNT=Object.values(v||{}).filter(t=>now-t<90000).length}).catch(()=>{})}catch(e){}};
   try{NET.onDisc(`rooms/_online/${NET.uid}`,null)}catch(e){}go();PRES=setInterval(go,30000)}
 function qmClose(){try{if(ONLINE&&ONLINE.qm){const c=ONLINE.code;(NET.tx?NET.tx("rooms/_match",v=>v&&v.code===c?null:v):NET.get("rooms/_match").then(v=>{if(v&&v.code===c)NET.set("rooms/_match",null)})).catch(()=>{})}}catch(e){}}
-async function joinRoom(code,qm){const m=$("#frMsg");const meta=await NET.get(`rooms/${code}/meta`);
-  if(!meta){if(m)m.textContent="그 방은 없어";return false}if(meta.st!=="lobby"){if(m)m.textContent="이미 게임이 시작된 방이야";return false}
+async function joinRoom(code,qm,mid){const m=$("#frMsg");const meta=await NET.get(`rooms/${code}/meta`);
+  if(!meta){if(m)m.textContent="그 방은 없어";return false}mid=!!(mid&&meta.st==="play"&&meta.qm);if(meta.st!=="lobby"&&!mid){if(m)m.textContent="이미 게임이 시작된 방이야";return false}
   const pl=(await NET.get(`rooms/${code}/players`))||{};const mine=pl[NET.uid];const used=Object.values(pl).filter(x=>x.on!==false).map(x=>x.seat);
   let seat=mine?mine.seat:[1,2,3].find(s=>!used.includes(s));if(seat==null){if(m)m.textContent="방이 꽉 찼어 (4명)";return false}
   await NET.set(`rooms/${code}/players/${NET.uid}`,{n:META.name,k:myChar(),seat,on:true});NET.onDisc(`rooms/${code}/players/${NET.uid}/on`,false);
-  enterRoom(code,false);if(qm||meta.qm){ONLINE.qm=meta.qm||Date.now();ONLINE.isQM=true}return true}
+  enterRoom(code,false);if(mid){ONLINE.isQM=true;ONLINE.midR=meta.round;toast("🙋 진행 중인 판에 합류",2200)}else if(qm||meta.qm){ONLINE.qm=meta.qm||Date.now();ONLINE.isQM=true}return true}
 function enterRoom(code,host){ONLINE={code,host,seat:host?0:null,offs:[],players:{},round:0,scores:[0,0,0,0],act:{},lastAct:{}};const P=`rooms/${code}`;
   ONLINE.offs.push(NET.on(P+"/players",v=>{ONLINE.players=v||{};const me=ONLINE.players[NET.uid];if(me){const old=ONLINE.seat;ONLINE.seat=me.seat;if(!ONLINE.host&&old!=null&&old!==me.seat&&!ONLINE.inLobby&&ONLINE.round)clientStartRound(ONLINE.round,true)}if(ONLINE.host)hostPlayersChanged();if(!G||ONLINE.inLobby)lobby()}));
   ONLINE.offs.push(NET.on(P+"/meta",v=>{if(!v){if(ONLINE&&!ONLINE.host)leaveRoom("방이 닫혔어");return}ONLINE.meta=v;{const na=!!v.noAI;if(na!==!!ONLINE.noAI&&!ONLINE.host){ONLINE.noAI=na;if(ONLINE.inLobby)lobby()}}if(!ONLINE.host&&v.host===NET.uid&&!ONLINE.taking){ONLINE.taking=true;becomeHost();return}if(!ONLINE.host&&v.st==="play"&&v.round!==ONLINE.round)clientStartRound(v.round)}));
@@ -1835,7 +1845,7 @@ function lobby(){if(!ONLINE||!ONLINE.inLobby)return;const seats=[0,1,2,3].map(s=
     ${ONLINE.host?`<button class="btn gold" id="fGo">${QM?"바로 시작":"시작하기"}</button>`:`<p class="fwait">${QM?"곧 시작…":"방장이 시작하길 기다리는 중…"}</p>`}<button class="btn" id="fOut">나가기</button>`);
   const go=b.querySelector("#fGo");if(go)go.onclick=()=>{if(ONLINE.qm){qmClose();ONLINE.qm=0}const n=seats.filter(Boolean).length;if(ONLINE.noAI&&n<2)return toast("AI 없이 하려면 2명 이상 있어야 돼",2000);hostStartRound()};
   const ai=b.querySelector("#fAI");if(ai)ai.onclick=()=>{ONLINE.noAI=!ONLINE.noAI;NET.update(`rooms/${ONLINE.code}/meta`,{noAI:ONLINE.noAI});lobby()};b.querySelector("#fOut").onclick=()=>leaveRoom()}
-async function leaveRoom(why,skipPass){if(!ONLINE)return;const O=ONLINE;clearTimeout(O.qmT);if(O.host&&O.qm)qmClose();
+async function leaveRoom(why,skipPass){if(!ONLINE)return;const O=ONLINE;clearTimeout(O.qmT);clearInterval(O.fillT);if(O.host&&O.qm)qmClose();if(O.host&&O.isQM)try{NET.remove(`rooms/_fill/${O.code}`)}catch(e){}
   if(O.host&&!skipPass&&!why){const hs=Object.entries(O.players).filter(([u,x])=>u!==NET.uid&&x.on!==false).sort((a,b)=>a[1].seat-b[1].seat);
     if(hs.length){let pick=hs[0][0];if(hs.length>1){pick=await new Promise(res=>{const b=openOv(`<h2>👑 방장 넘기기</h2><p>누구한테 방장을 맡기고 나갈까?</p><div class="opp">${hs.map(([u,x])=>`<button data-u="${u}"><img class="px" src="${SPR[x.k]||SPR.knight}" alt="">${x.n}</button>`).join("")}</div><button class="btn" id="hc">취소</button>`);
         b.querySelectorAll(".opp button").forEach(x=>x.onclick=()=>{closeOv();res(x.dataset.u)});b.querySelector("#hc").onclick=()=>{closeOv();res(null)}});if(!pick){if(G&&G.over)friendResult(O.lastRes,0);else if(O.inLobby)lobby();return}}
@@ -1846,7 +1856,10 @@ async function leaveRoom(why,skipPass){if(!ONLINE)return;const O=ONLINE;clearTim
   G=null;RUN=null;FXLOCK=false;openTitle();if(why)msg("👥 친구랑 하기",why)}
 
 /* ───── 방장: 게임 진행 ───── */
-function hostPlayersChanged(){if(!G||G.over||ONLINE.inLobby)return;for(const p of G.P){if(p.rh&&!(ONLINE.players[p.rh]&&ONLINE.players[p.rh].on!==false)){p.rh=null;p.n+=" (AI)";hist({k:"pass",w:G.P.indexOf(p),t:"🔌 나가서 AI가 대신함"});const w=ONLINE.wait;if(w&&w.seat===G.P.indexOf(p))w.res({t:"ai"})}}}
+function hostPlayersChanged(){if(!G||G.over||ONLINE.inLobby)return;
+  for(const [u,x] of Object.entries(ONLINE.players)){if(x.on===false||!x.seat)continue;const p=G.P[x.seat];if(!p||p.me||p.rh||p.x||p.ff)continue;if(G.P.some(q=>q.rh===u))continue;
+    p.rh=u;p.n=x.n||"손님";p.k=x.k||"knight";hist({k:"pass",w:x.seat,t:"🙋 합류"});bubble(x.seat,"🙋 합류");render();pubSoon()}
+  setTimeout(qmFill,50);for(const p of G.P){if(p.rh&&!(ONLINE.players[p.rh]&&ONLINE.players[p.rh].on!==false)){p.rh=null;p.n+=" (AI)";hist({k:"pass",w:G.P.indexOf(p),t:"🔌 나가서 AI가 대신함"});const w=ONLINE.wait;if(w&&w.seat===G.P.indexOf(p))w.res({t:"ai"})}}}
 function hostStartRound(){const O=ONLINE;O.inLobby=false;O.round=(O.round||0)+1;O.lastAct={};
   if(O.noAI){/* 사람끼리: 1대1이면 마주 보게, 3명이면 양옆 */const hs=Object.entries(O.players).filter(([u,x])=>x.on!==false&&x.seat!==0).sort((a,b)=>a[1].seat-b[1].seat);
     const want=hs.length===1?[2]:hs.length===2?[1,3]:[1,2,3];const upd={};hs.forEach(([u,x],k)=>{if(x.seat!==want[k]){x.seat=want[k];upd[`${u}/seat`]=want[k]}});if(Object.keys(upd).length)NET.update(`rooms/${O.code}/players`,upd)}
@@ -1859,7 +1872,7 @@ function hostStartRound(){const O=ONLINE;O.inLobby=false;O.round=(O.round||0)+1;
   const B=`rooms/${O.code}`;NET.remove(B+"/fx");NET.remove(B+"/act");NET.remove(B+"/ask");NET.remove(B+"/ans");NET.remove(B+"/res");
   if(!O.actOff)O.actOff=NET.on(B+"/act",v=>{O.act=v||{};const w=O.wait;if(w){const a=O.act[w.seat];if(a&&a.q!==O.lastAct[w.seat]){O.lastAct[w.seat]=a.q;w.res(a)}}}),O.offs.push(O.actOff);
   NET.update(B+"/meta",{st:"play",round:O.round});
-  closeOv();show("table");buildSeats();render();banner(`스테이지 ${O.round}`);publish();
+  closeOv();show("table");buildSeats();render();banner(`스테이지 ${O.round}`);publish();if(O.isQM){if(!O.fillT){try{NET.onDisc(`rooms/_fill/${O.code}`,null)}catch(e){}O.fillT=setInterval(qmFill,15000)}setTimeout(qmFill,300)}
   setTimeout(async()=>{if(await perfects())return;step()},SPEED?1200:0)}
 let pubT=null;function pubSoon(){if(pubT)return;pubT=setTimeout(()=>{pubT=null;publish()},30)}
 function publish(){const O=ONLINE;if(!O||!O.host||!G)return;const B=`rooms/${O.code}`;
@@ -1887,7 +1900,7 @@ function friendEnd(){const O=ONLINE;const rest=G.P.filter(p=>!p.out).sort((a,b)=
   const N=G.P.filter(p=>!p.x).length;G.P.forEach((p,i)=>O.scores[i]+=p.x?0:Math.max(0,N-p.out));const res={round:O.round,order:G.P.map((p,i)=>({i,n:p.n,k:p.k,o:p.out,h:!!(p.me||p.rh),x:p.x?1:0})),scores:O.scores};
   O.lastRes=res;NET.set(`rooms/${O.code}/res`,res);render();publish();friendResult(res,0)}
 function friendResult(res,mySeat){const O=ONLINE;if(!O)return;const me=res.order.find(x=>x.i===mySeat);
-  const NN=res.order.filter(x=>!x.x).length;if(O.paid!==res.round){O.paid=res.round;const e=me.o>=NN?2:([0,15,10,5][me.o]||0);META.coins+=e;saveMeta();O.earn=e}
+  const NN=res.order.filter(x=>!x.x).length;if(O.paid!==res.round){O.paid=res.round;let e=me.o>=NN?2:([0,15,10,5][me.o]||0);if(O.midR===res.round)e=Math.max(e,5);META.coins+=e;saveMeta();O.earn=e}
   me.o<=Math.floor(NN/2)?SFX.win():SFX.lose();
   setTimeout(()=>{if(!ONLINE)return;const ord=res.order.filter(x=>!x.x).sort((a,b)=>a.o-b.o);
     const b=openOv(`<h2>${me.o===1?"🏆 1등!":me.o+"등"}</h2><div class="rank">${ord.map(x=>`<div class="${x.i===mySeat?"me":""}">${x.o}등 <img class="px" src="${SPR[x.k]||SPR.knight}" alt="">${x.n}<small class="fpt">${res.scores[x.i]}점</small></div>`).join("")}</div>
@@ -1982,14 +1995,18 @@ function openAcc(){const g=isGoogle(),c=gCache(),on=g||c;
 function syncAcc(){try{if(isGoogle()){localStorage.removeItem("dc_gacc");sessionStorage.removeItem("dc_gacc");gStore().setItem("dc_gacc",JSON.stringify({n:NET.user.displayName||"",e:NET.user.email||""}))}else if(NET&&NET.user){localStorage.removeItem("dc_gacc");sessionStorage.removeItem("dc_gacc")}}catch(e){}
   const a=$("#tiAcc");if(a)a.textContent=accLabel()}
 function accLabel(){if(isGoogle())return `✅ ${(NET.user.displayName||"구글").slice(0,10)}`;const c=gCache();return c?`✅ ${(c.n||"구글").slice(0,10)}`:"👤 게스트 · 로그인"}
-async function googleLogin(){if(IS_APP){msg("구글 로그인","앱에서 구글 로그인은 다음 업데이트에서 열려! 지금은 웹 버전에서 로그인하면 돼.");return false}
+async function googleLogin(){const FA=IS_APP&&window.Capacitor.Plugins&&window.Capacitor.Plugins.FirebaseAuthentication;if(IS_APP&&!FA){msg("구글 로그인","이 앱 버전은 구글 로그인이 아직 안 돼. 새 APK로 업데이트해 줘");return false}
   try{await netReady()}catch(e){msg("구글 로그인",`연결이 안 됐어. 다시 눌러줘<br><small style="opacity:.6">(${NETERR})</small>`);return false}
   if(isGoogle()){syncAcc();return false}
   await applyKeep();const auth=firebase.auth(),pv=new firebase.auth.GoogleAuthProvider();
-  try{if(auth.currentUser&&auth.currentUser.isAnonymous)await auth.currentUser.linkWithPopup(pv);else await auth.signInWithPopup(pv)}
+  try{if(FA){let r;try{r=await FA.signInWithGoogle({skipNativeAuth:true})}catch(e){const m=String(e&&(e.message||e.code)||"");if(/cancel/i.test(m))return false;throw{code:"app/"+m.slice(0,40)}}
+      const tok=r&&r.credential&&r.credential.idToken;if(!tok)throw{code:"app/no-token"};const cr=firebase.auth.GoogleAuthProvider.credential(tok);
+      try{if(auth.currentUser&&auth.currentUser.isAnonymous)await auth.currentUser.linkWithCredential(cr);else await auth.signInWithCredential(cr)}
+      catch(e){if(e&&e.code==="auth/credential-already-in-use")await auth.signInWithCredential(e.credential||cr);else throw e}}
+    else if(auth.currentUser&&auth.currentUser.isAnonymous)await auth.currentUser.linkWithPopup(pv);else await auth.signInWithPopup(pv)}
   catch(e){if(e&&e.code==="auth/credential-already-in-use"&&e.credential){await auth.signInWithCredential(e.credential)}else if(e&&e.code!=="auth/popup-closed-by-user"){msg("구글 로그인","로그인이 안 됐어 ("+(e.code||"오류")+")");return false}}
   NET.user=auth.currentUser;NET.uid=NET.user.uid;if(!META.name&&NET.user.displayName)META.name=NET.user.displayName.slice(0,8);syncAcc();await cloudPull()}
-async function googleLogout(){try{await firebase.auth().signOut()}catch(e){}try{localStorage.removeItem("dc_gacc");sessionStorage.removeItem("dc_gacc")}catch(e){}NET=null;syncAcc()}
+async function googleLogout(){try{await firebase.auth().signOut()}catch(e){}try{const FA=IS_APP&&window.Capacitor.Plugins&&window.Capacitor.Plugins.FirebaseAuthentication;if(FA)await FA.signOut()}catch(e){}try{localStorage.removeItem("dc_gacc");sessionStorage.removeItem("dc_gacc")}catch(e){}NET=null;syncAcc()}
 async function cloudPull(){if(!isGoogle())return;try{const c=await NET.get(`users/${NET.uid}/meta`);if(c){META.coins=Math.max(META.coins||0,c.coins||0);META.runs=Math.max(META.runs||0,c.runs||0);META.wins=Math.max(META.wins||0,c.wins||0);META.best=Math.max(META.best||0,c.best||0);
     for(const t of["felt","back","char","face"])META.own[t]=[...new Set([...(META.own[t]||[]),...((c.own&&c.own[t])||[])])];if(!META.name&&c.name)META.name=c.name;META.rf=[...new Set([...(META.rf||[]),...(c.rf||[])])];dropGone()}
   saveMeta()}catch(e){}}
