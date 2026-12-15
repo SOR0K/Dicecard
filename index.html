@@ -746,6 +746,11 @@ body.fsJust #top{transform:translateY(34px);transition:transform .3s}#top{transi
 /* 내 차례 화살표는 내 캐릭터 오른쪽(◀)에: 위쪽 옆자리 상대랑 안 겹치게 */
 #mySeat.turn .ava::after{content:"◀"!important;left:100%!important;top:50%!important;transform:translate(6px,-50%)!important;animation:mArr .6s ease-in-out infinite alternate!important}
 @keyframes mArr{from{margin-left:0}to{margin-left:6px}}
+#me.iOut #hand{opacity:.35;filter:grayscale(.6);pointer-events:none}#me.iOut #acts .btn:not(#skipBtn){opacity:.3;pointer-events:none}
+#ov .box:has(.sgrid){position:relative}.sX2{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;background:#ffffff18;font-size:17px;font-weight:900;z-index:5}
+.shd{display:flex;align-items:center;justify-content:center;gap:12px}.shd h2{margin:0}.shd .scoin{margin:0}
+@media (max-height:500px){#ov .box:has(.sgrid){padding:10px 14px!important;max-height:94vh}.shd h2{font-size:18px}.shd .scoin{font-size:15px}.stabs{margin:6px 0!important}.stab{padding:4px 11px;font-size:12.5px}
+ .sgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:7px!important;max-height:calc(94vh - 92px)!important;margin-bottom:0}#sX{display:none}.sgh{font-size:12px;padding:2px 4px 0}}
 </style>
 
 <script>
@@ -754,7 +759,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.15 12:09";
+const VER="2026.12.15 12:14";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1392,7 +1397,9 @@ $("#playBtn").onclick=async()=>{if(G.busy||G.turn!==0)return;if(ONLINE&&!ONLINE.
   const cb=myCombo();if(!cb){SFX.bad();toast(cb===false?"앞의 카드보다 세야 해!":"낼 수 없는 조합이야");return}G.busy=true;const cs=selCards();G.sel.clear();await doPlay(0,cs)};
 $("#passBtn").onclick=async()=>{if(G.busy||G.turn!==0)return;if(!G.cur){toast("새로 시작할 땐 패스할 수 없어");SFX.bad();return}if(ONLINE&&!ONLINE.host){G.sel.clear();G.pending=true;G.busy=true;render();return sendAct({t:"pass"})}G.busy=true;G.sel.clear();await doPass(0)};
 function ffSeat(i){const p=G.P[i];G.ffn=(G.ffn||0)+1;p.out=5-G.ffn;p.ff=true;p.passed=true;hist({k:"pass",w:i,t:"🏳️ 기권"});bubble(i,"🏳️ 기권");render();
-  if(!ONLINE||active().length<=1){endRound();return}G.turn=nextIdx(i);checkTrickEnd();step()}
+  if(active().length<=1){endRound();return}
+  if(p.me&&!ONLINE){G.watch=true;G.prevSpeed=SPEED;if(SPEED)SPEED=Math.min(SPEED,.5);toast("기권 · 끝날 때까지 구경",2000)}
+  G.turn=nextIdx(i);checkTrickEnd();step()}
 $("#ffBtn").onclick=()=>{if(!G||G.busy||G.turn!==0||G.over)return;
   const b=openOv(`<h2>🏳️ 기권</h2><p>${ONLINE?"이번 판을 포기하면 꼴찌가 돼":"이번 판을 포기하면 꼴찌가 되고 목숨이 1개 깎여"}</p><div class="setList"><button class="setRow" id="ff1"><span>🏳️</span>이번 판만 포기</button><button class="setRow" id="ff2"><span>${ONLINE?"🚪":"💀"}</span>${ONLINE?"방 나가기":"게임 전체 포기"}</button></div><button class="btn" id="ffX">취소</button>`);
   b.querySelector("#ffX").onclick=closeOv;
@@ -1408,7 +1415,7 @@ function buildSeats(){
   $("#mySeat").innerHTML=`<div class="bub"></div><div class="ava"><img class="px" alt="나"></div><div class="nm">나</div><div class="cnt myc"></div>`;
 }
 function seatEl(i){return i===0?$("#mySeat"):$("#s"+i)}
-function render(){requestAnimationFrame(()=>{const T=$("#table");if(T&&G)T.classList.toggle("hasPile",!!G.cur);placeEmb()});
+function render(){if(G&&G.P&&G.P[0]){const h=document.getElementById("me");if(h)h.classList.toggle("iOut",!!(G.P[0].ff))}requestAnimationFrame(()=>{const T=$("#table");if(T&&G)T.classList.toggle("hasPile",!!G.cur);placeEmb()});
   for(let i=1;i<4;i++){const p=G.P[i],el=$("#s"+i);{const im=el.querySelector("img");if(im.getAttribute("src")!==SPR[p.k])im.src=SPR[p.k]}el.querySelector("img").style.transform=p.k==="wolf"?"scaleX(-1)":"";
     el.querySelector(".nm").textContent=p.n+(p.boss?" 👑":"");el.querySelector(".bk").innerHTML="<i></i>".repeat(Math.min(p.hand.length,8));
     el.querySelector(".cnt").textContent=p.out?"":`${p.hand.length}장`;el.classList.toggle("out",!!p.out);el.classList.toggle("gone",!!p.x);
@@ -1653,12 +1660,12 @@ function openStore(tab){const T={felt:"🏟️ 아레나",face:"🃏 카드",bac
   const ord=v=>v.lock?3:v.arena===2?2:v.arena?1:0;const ent=Object.entries(SKIN[tab]).sort((a,b)=>tab==='felt'?ord(a[1])-ord(b[1])||a[1].p-b[1].p:0);let lastBase=null;
   const items=ent.map(([k,v])=>{const grp=tab==="felt"?(v.lock?"🎁 한정":v.arena?"🏟️ 아레나":"🎨 테이블 색"):null;const hb=tab==="char"&&!v.base?`<div class="sgh">${v.n}</div>`:grp&&grp!==lastBase?(lastBase=grp,`<div class="sgh">${grp}</div>`):"";const own=META.own[tab].includes(k),eq=META.eq[tab]===k,[rn,rc]=RAR(v.p);
     return hb+`<div class="si ${rc}${eq?" eq":""}${own?" own":""}">${eq?`<div class="srib">장착 중</div>`:own?`<div class="sown">✓ 보유</div>`:""}<div class="srar">${rn}</div>${prev(tab,k)}<b>${tab==="char"&&!v.base?"기본":v.n}</b><button class="sb ${eq?"on":own?"eqb":v.lock?"lock":"buy"}" data-k="${k}" ${eq||(v.lock&&!own&&!DEV)?"disabled":""}>${eq?"✔ 사용 중":own?"장착하기":v.lock?`🔒 클리어 ${META.wins||0}/${v.lock}`:DEV?"🧪 무료":`<i>🪙</i>${v.p}`}</button></div>`}).join("");
-  const b=openOv(`<h2>🛒 상점</h2><div class="scoin">🪙 ${DEV?"∞ (테스트)":META.coins}</div><div class="stabs">${Object.entries(T).map(([k,n])=>`<button class="stab${k===tab?" on":""}" data-t="${k}">${n}</button>`).join("")}</div><div class="sgrid">${items}</div><button class="btn" id="sX">닫기</button>`);
+  const b=openOv(`<button class="sX2" id="sX2">✕</button><div class="shd"><h2>🛒 상점</h2><div class="scoin">🪙 ${DEV?"∞ (테스트)":META.coins}</div></div><div class="stabs">${Object.entries(T).map(([k,n])=>`<button class="stab${k===tab?" on":""}" data-t="${k}">${n}</button>`).join("")}</div><div class="sgrid">${items}</div><button class="btn" id="sX">닫기</button>`);
   b.querySelectorAll(".stab").forEach(x=>x.onclick=()=>openStore(x.dataset.t));
   b.querySelectorAll(".sb").forEach(x=>x.onclick=()=>{const k=x.dataset.k,it=SKIN[tab][k];
     if(it.lock&&!META.own[tab].includes(k)&&!DEV)return;if(!META.own[tab].includes(k)&&!DEV){if(META.coins<it.p){x.textContent="코인 부족";SFX.bad&&SFX.bad();setTimeout(()=>openStore(tab),700);return}META.coins-=it.p;META.own[tab].push(k);SFX.coin&&SFX.coin()}
     if(DEV&&!META.own[tab].includes(k))META.own[tab].push(k);META.eq[tab]=k;saveMeta();applySkin();openStore(tab)});
-  b.querySelector("#sX").onclick=()=>{closeOv();openTitle()}}
+  b.querySelector("#sX").onclick=b.querySelector("#sX2").onclick=()=>{closeOv();openTitle()}}
 $("#histBtn").onclick=()=>{const all=(G&&G.hist)||[],h=all.slice(-12).reverse(),cut=all.length>12;
   const who=i=>i==null?"":`<span class="hw${G.P[i].me?" me":""}"><img class="px" src="${SPR[G.P[i].k]}">${G.P[i].me?"나":G.P[i].n}</span>`;
   const chip=c=>c.j?`<i class="hc jk">조커</i>`:`<i class="hc${RED(c.s)?" r":""}">${face(c.r)}${c.s}</i>`;
