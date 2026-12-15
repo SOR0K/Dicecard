@@ -762,7 +762,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.15 12:30";
+const VER="2026.12.15 12:37";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1274,6 +1274,8 @@ function pickFrom(T){return new Promise(res=>{if(SPEED===0)return res(T.hand[0])
    e.addEventListener("pointerdown",ev=>{ev.preventDefault();ov.classList.add("peek");addEventListener("pointerup",off);addEventListener("pointercancel",off)});e.oncontextmenu=ev=>ev.preventDefault()}
   b.querySelector(".giveup").onclick=()=>{closeOv();res(null)};
   for(const c of T.hand){const el=cardEl(c);if(c.act==="chaos"){el.style.opacity=".35";el.style.filter="grayscale(1)";b.querySelector("#pk").appendChild(el);continue}el.style.cursor="pointer";el.onclick=()=>{closeOv();res(c)};b.querySelector("#pk").appendChild(el)}})}
+function aiKnow(i){const m=liveActs();for(const c of G.P[i].hand)if(c.act)m[c.act]=(m[c.act]||0)-1;
+  let pool=(G.hid||[]).length+2;for(let j=0;j<4;j++)if(j!==i&&!G.P[j].ff&&!G.P[j].out)pool+=G.P[j].hand.length;return{m,pool}}
 function aiAction(p,i){
   const acts=p.hand.filter(c=>c.act);if(!acts.length)return null;
   const has=a=>acts.find(c=>c.act===a),others=G.P.map((q,j)=>j).filter(j=>j!==i&&!G.P[j].out);
@@ -1282,8 +1284,11 @@ function aiAction(p,i){
   const normal=p.hand.filter(isCard).length;
   if(normal===0){const c=acts.find(c=>c.act!=="mirror"&&c.act!=="chaos"&&!(c.act==="seal"&&(+G.P[threat].sealed||0)>=SEAL_MAX))||acts.find(c=>c.act!=="chaos")||acts[0];return{c,t:ACT[c.act].tg?threat:null}}
   if(G.cur&&has("sweep")&&!canPlay&&Math.random()<.55+.3*G.diff)return{c:has("sweep"),t:null};
-  if(tl<=5&&Math.random()<.45+.4*G.diff){for(const a of["bomb","seal","steal"])if(has(a)&&!(a==="seal"&&(+G.P[threat].sealed||0)>=SEAL_MAX))return{c:has(a),t:threat}}
-  if(!canPlay&&G.cur&&Math.random()<.25){for(const a of["steal","bomb"])if(has(a))return{c:has(a),t:threat}}
+  // 눈치: 공개된 정보(나온 카드·포기한 패·내 패)로 상대 손에 반사가 있을 확률 계산. 어려울수록 잘 씀
+  const smart=Math.random()<G.diff,K=aiKnow(i),mr=K.m.mirror||0,risk=K.pool?Math.min(1,mr*tl/K.pool):0;
+  const safe=!smart||risk<.35,reach=smart&&mr===0?7:5;
+  if(safe&&tl<=reach&&Math.random()<.45+.4*G.diff){for(const a of["bomb","seal","steal"])if(has(a)&&!(a==="seal"&&(+G.P[threat].sealed||0)>=SEAL_MAX))return{c:has(a),t:threat}}
+  if(safe&&!canPlay&&G.cur&&Math.random()<.25){for(const a of["steal","bomb"])if(has(a))return{c:has(a),t:threat}}
   if(has("chaos")){const nc=p.hand.filter(isCard),avg=nc.reduce((a,c)=>a+(c.j?16:(G.rev?18-c.r:c.r)),0)/Math.max(1,nc.length);
     if((avg<8.5&&nc.length>=5)||(tl<=3&&Math.random()<.5))return{c:has("chaos"),t:null}}
   if(normal<=2&&has("mirror")&&!canPlay)return{c:has("mirror"),t:null};
@@ -1386,6 +1391,10 @@ function aiMove(p){
   const best=opts[0];
   // 아끼기: 이미 센 카드가 나와 있고 내 패가 많으면 가끔 패스
   if(G.cur&&!small){const pw=power(best,G.rev,bonus(best));if(pw>=(G.rev?12:13)&&Math.random()<.35+.4*d)return null}
+  // 눈치: 포기해서 공개된 패에 센 카드가 묶여 있으면, 지금 낼 카드가 사실상 최강인지 판단해서 아낌
+  if(G.cur&&!small&&Math.random()<d){const dead=G.P.filter(q=>q!==p&&q.ff).flatMap(q=>q.hand);if(dead.length&&best.type==="single"){
+    const top=G.rev?3:15,mine=p.hand.filter(c=>c.j||c.r===top).length,deadTop=dead.filter(c=>c.j||c.r===top).length;
+    if(deadTop>=2&&mine>=1&&power(best,G.rev,bonus(best))>=(G.rev?13:14)&&Math.random()<.5)return null}}
   // 앞사람이 거의 다 털었으면 무조건 막기
   return best.cards;
 }
