@@ -732,6 +732,16 @@ html,body,:root:fullscreen,body:fullscreen{background:#05060f!important}::backdr
 /* 양옆 상대 말풍선(싱글·페어·역공)은 캐릭터 머리 위 */
 #s1 .bub,#s3 .bub{left:0!important;right:auto!important;top:0!important;bottom:auto!important;transform:translate(0,calc(-100% - 6px))!important}
 @keyframes tBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,3px)}}
+
+.dfb{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:150px;padding:14px 10px 12px;border-radius:16px;background:#ffffff0c;border:1.5px solid #e9c46a40;color:var(--txt);transition:transform .12s,border-color .12s}
+.dfb:hover,.dfb:active{transform:translateY(-2px);border-color:#e9c46a}.dfb.last{border-color:#e9c46a;box-shadow:0 0 0 1px #e9c46a66 inset}
+.dfb .dfe{font-size:30px;line-height:1.1}.dfb b{font-size:18px;color:#fff}.dfb small{font-size:11.5px;color:var(--dim);font-weight:700}
+.dfb .dfl{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font:900 10px "Noto Sans KR",sans-serif;font-style:normal;background:#e9c46a;color:#2a1800;padding:1px 8px;border-radius:999px}
+.onc small.onlg{font-size:10.5px;color:#ffd75a;opacity:.85;margin-top:-2px}
+body.fsJust #top{transform:translateY(34px);transition:transform .3s}#top{transition:transform .3s}
+.btn.red{background:linear-gradient(#ef4444,#b91c1c)!important;color:#fff!important}
+/* 양옆 상대를 원판 안쪽으로 (폰·패드·PC 공통) */
+#s1{margin-left:5vw!important}#s3{margin-right:5.5vw!important}
 </style>
 
 <script>
@@ -740,7 +750,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.15 11:32";
+const VER="2026.12.15 11:58";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1135,13 +1145,15 @@ const dropRound=()=>{try{localStorage.removeItem("dc2_round")}catch(e){}};
 const saveRun=()=>{try{RUN?localStorage.setItem("dc2_run",JSON.stringify(RUN)):localStorage.removeItem("dc2_run")}catch(e){}};
 const has=k=>RUN&&RUN.rules.includes(k);
 function show(id){if($("#tRev")&&id!=="table")$("#tRev").classList.add("hide");for(const s of document.querySelectorAll(".screen"))s.classList.toggle("hide",s.id!==id);$("#top").classList.toggle("hide",id==="title"||!(RUN||ONLINE));if(RUN||ONLINE)topbar()}
-function topbar(){$("#tStL").textContent=RUN?`${DL().e} 스테이지`:"👥 방";$("#tLvL").textContent=RUN?"목숨":"스테이지";if(!RUN){if(ONLINE){$("#tSt").textContent=ONLINE.code;$("#tLv").textContent=ONLINE.round||1;$("#rules").innerHTML=""}return}$("#tSt").textContent=`${Math.min(RUN.stage,STAGES)}/${STAGES}`;$("#tLv").textContent="♥".repeat(Math.max(0,RUN.lives))+"♡".repeat(Math.max(0,DL().lv-RUN.lives));$("#tCn").textContent=RUN.coins;
+function topbar(){$("#tStL").textContent=RUN?`${DL().e} 스테이지`:"👥 방";$("#tLvL").textContent=RUN?"목숨":"스테이지";if(!RUN){if(ONLINE){$("#tStL").textContent=ONLINE.isQM?"⚡ 빠른 매칭":"👥 방";$("#tSt").textContent=ONLINE.isQM?"":ONLINE.code;$("#tLv").textContent=ONLINE.round||1;$("#rules").innerHTML=""}return}$("#tSt").textContent=`${Math.min(RUN.stage,STAGES)}/${STAGES}`;$("#tLv").textContent="♥".repeat(Math.max(0,RUN.lives))+"♡".repeat(Math.max(0,DL().lv-RUN.lives));$("#tCn").textContent=RUN.coins;
   $("#rules").innerHTML=RUN.rules.map(k=>`<button class="rc" data-k="${k}"><img src="${ICO[RULES[k].ic]}" alt="">${RULES[k].n}</button>`).join("");
   for(const b of $("#rules").children)b.onclick=()=>msg(RULES[b.dataset.k].n,RULES[b.dataset.k].d)}
 const DIFF=[{n:"쉬움",e:"🌱",lv:4,ai:-.2,c:.6,d:"목숨 4 · 코인 ×0.6"},{n:"보통",e:"⚔️",lv:3,ai:0,c:1,d:"목숨 3 · 코인 ×1"},{n:"어려움",e:"🔥",lv:2,ai:.3,c:1.5,d:"목숨 2 · 코인 ×1.5"}];
 const DL=()=>DIFF[(RUN&&RUN.dl!=null)?RUN.dl:1]||DIFF[1];
-function pickDiff(){const b=openOv(`<h2>난이도</h2><div class="dfg">${DIFF.map((d,i)=>`<button class="btn dfb${i===1?" gold":""}" data-i="${i}"><span class="dfe">${d.e}</span><b>${d.n}</b><small>${d.d}</small></button>`).join("")}</div><button class="btn" id="dfX">닫기</button>`);
-  b.querySelectorAll(".dfb").forEach(x=>x.onclick=()=>{closeOv();newRun(+x.dataset.i)});b.querySelector("#dfX").onclick=closeOv}
+function pickDiff(){let last=-1;try{const v=localStorage.getItem("dc_dl");if(v!=null)last=+v}catch(e){}
+  const AIs=["AI 약함","AI 보통","AI 강함"];
+  const b=openOv(`<h2>난이도</h2><div class="dfg">${DIFF.map((d,i)=>`<button class="dfb${i===last?" last":""}" data-i="${i}">${i===last?`<i class="dfl">지난번</i>`:""}<span class="dfe">${d.e}</span><b>${d.n}</b><small>${AIs[i]}</small><small>${d.d}</small></button>`).join("")}</div><button class="btn" id="dfX">닫기</button>`);
+  b.querySelectorAll(".dfb").forEach(x=>x.onclick=()=>{closeOv();try{localStorage.setItem("dc_dl",x.dataset.i)}catch(e){}newRun(+x.dataset.i)});b.querySelector("#dfX").onclick=()=>{closeOv();if(!G||!RUN)openTitle()}}
 function newRun(dl=1){dropRound();RUN={stage:1,lives:DIFF[dl].lv,coins:0,rules:[],dl};saveRun();startRound()}
 
 /* ───────── 판 진행 ───────── */
@@ -1381,7 +1393,8 @@ $("#ffBtn").onclick=()=>{if(!G||G.busy||G.turn!==0||G.over)return;
   const b=openOv(`<h2>🏳️ 기권</h2><p>${ONLINE?"이번 판을 포기하면 꼴찌가 돼":"이번 판을 포기하면 꼴찌가 되고 목숨이 1개 깎여"}</p><div class="setList"><button class="setRow" id="ff1"><span>🏳️</span>이번 판만 포기</button><button class="setRow" id="ff2"><span>${ONLINE?"🚪":"💀"}</span>${ONLINE?"방 나가기":"게임 전체 포기"}</button></div><button class="btn" id="ffX">취소</button>`);
   b.querySelector("#ffX").onclick=closeOv;
   b.querySelector("#ff1").onclick=()=>{closeOv();if(ONLINE&&!ONLINE.host){G.pending=true;G.busy=true;render();return sendAct({t:"ff"})}G.busy=true;ffSeat(0)};
-  b.querySelector("#ff2").onclick=()=>{closeOv();if(ONLINE)return leaveRoom();G.over=true;gameOver(false)}};
+  b.querySelector("#ff2").onclick=()=>{const c=openOv(`<h2>${ONLINE?"🚪 방 나가기":"💀 게임 전체 포기"}</h2><p>${ONLINE?"정말 나갈까?":"이번 도전이 끝나. 정말 포기할까?"}</p><div class="row"><button class="btn red" id="ffY">${ONLINE?"나가기":"포기"}</button><button class="btn" id="ffN">취소</button></div>`);
+    c.querySelector("#ffN").onclick=closeOv;c.querySelector("#ffY").onclick=()=>{closeOv();if(ONLINE)return leaveRoom();G.over=true;gameOver(false)}}};
 $("#skipBtn").onclick=()=>{if(G&&G.watch&&!G.over){SPEED=0;toast("")}};
 $("#hintBtn").onclick=()=>{if(G.busy||G.turn!==0||G.hints<=0)return;G.hints--;const mv=aiMove(G.P[0]);G.sel.clear();if(mv){for(const c of mv)G.sel.add(c.id);toast("이렇게 내보는 건 어때?")}else toast("낼 수 있는 게 없어. 패스!");render()};
 
@@ -1615,7 +1628,7 @@ async function toggleFS(){try{if(fsEl()){(document.exitFullscreen||document.webk
 function fsLabel(){const t=fsEl()?"⤢ 창 모드":"⛶ 전체화면";for(const b of document.querySelectorAll(".fsb"))b.textContent=t}
 for(const b of document.querySelectorAll(".fsb")){b.onclick=toggleFS;if(!canFS||IS_APP)b.classList.add("hide")}
 {const f2=$("#fsBtn2");f2.onclick=toggleFS;if(!canFS||IS_APP)f2.classList.add("hide")}
-document.addEventListener("fullscreenchange",fsLabel);
+document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("fullscreenchange",()=>{if(fsEl()&&matchMedia("(pointer:coarse)").matches){document.body.classList.add("fsJust");clearTimeout(window.__fsj);window.__fsj=setTimeout(()=>document.body.classList.remove("fsJust"),3500)}});
 /* 폰 웹: 게임 시작 누르면 전체화면 + 가로 고정 */
 const isTouch=matchMedia("(pointer:coarse)").matches;
 async function autoLand(){if(IS_APP||!isTouch)return;try{if(!fsEl()&&canFS){const d=document.documentElement;await (d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:"hide"})}}catch(e){}try{await screen.orientation.lock("landscape")}catch(e){}}
@@ -1664,11 +1677,11 @@ function showSeen(on){let el=document.getElementById("seen");if(!on){if(el)el.re
 const cn=c=>c.act?ACT[c.act].n:c.j?"조커":face(c.r)+c.s;
 const pn=i=>G.P[i].me?"<b class=me>나</b>":G.P[i].n;
 function openSet(){const row=(id,ic,t)=>`<button class="setRow" id="${id}"><span>${ic}</span>${t}</button>`;
-  const b=openOv(`<h2>설정</h2><div class="setList">${row("sRule","📖","규칙 보기")}${row("sSnd",MUTE?"🔇":"🔊","소리 "+(MUTE?"꺼짐":"켜짐"))}${row("sSpd",SPEEDS[SPD][1].split(" ")[0],"게임 속도: "+SPEEDS[SPD][1].split(" ")[1])}${row("sG",isGoogle()||gCache()?"✅":"👤","계정: "+(isGoogle()||gCache()?"구글 로그인됨":"게스트"))}${DEV?row("sFx","🎬","연출 보기 (테스트)"):""}${canFS&&!IS_APP?row("sFs","⛶",fsEl()?"창 모드로":"전체화면"):""}</div><button class="btn gold" id="sClose">닫기</button><div class="ver" id="verT">버전 ${VER}${IS_APP?" · 앱":" · 웹"}${DEV?" · 🧪 테스트 모드":""}</div>`);
+  const b=openOv(`<h2>설정</h2><div class="setList">${row("sRule","📖","규칙 보기")}${row("sSnd",MUTE?"🔇":"🔊","소리 "+(MUTE?"꺼짐":"켜짐"))}${ONLINE&&!ONLINE.host?"":row("sSpd",SPEEDS[SPD][1].split(" ")[0],"게임 속도: "+SPEEDS[SPD][1].split(" ")[1]+(ONLINE?" (방 전체)":""))}${row("sG",isGoogle()||gCache()?"✅":"👤","계정: "+(isGoogle()||gCache()?"구글 로그인됨":"게스트"))}${DEV?row("sFx","🎬","연출 보기 (테스트)"):""}${canFS&&!IS_APP?row("sFs","⛶",fsEl()?"창 모드로":"전체화면"):""}</div><button class="btn gold" id="sClose">닫기</button><div class="ver" id="verT">버전 ${VER}${IS_APP?" · 앱":" · 웹"}${DEV?" · 🧪 테스트 모드":""}</div>`);
   {const v=b.querySelector("#verT");let n=0,t=null;v.onclick=()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,1500);if(n>=5){n=0;DEV=!DEV;try{localStorage.setItem("dc_dev",DEV?"1":"")}catch(e){}openSet();toast(DEV?"🧪 테스트 모드 켜짐: 상점 무료":"테스트 모드 꺼짐",2000)}}}
   b.querySelector("#sRule").onclick=howTo;{const fx=b.querySelector("#sFx");if(fx)fx.onclick=openFx}b.querySelector("#sG").onclick=openAcc;b.querySelector("#sClose").onclick=()=>{closeOv();if(!$("#title").classList.contains("hide"))openTitle()};
-  b.querySelector("#sSpd").onclick=()=>{const ks=Object.keys(SPEEDS);SPD=ks[(ks.indexOf(SPD)+1)%ks.length];try{localStorage.setItem("dc_spd",SPD)}catch(e){}if(!(G&&G.watch))SPEED=SPEEDS[SPD][0];else G.prevSpeed=SPEEDS[SPD][0];openSet()};
-  b.querySelector("#sSnd").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem("dc_mute",MUTE?"1":"0")}catch(e){}openSet()};
+  {const sp=b.querySelector("#sSpd");if(sp)sp.onclick=()=>{const ks=Object.keys(SPEEDS);SPD=ks[(ks.indexOf(SPD)+1)%ks.length];try{localStorage.setItem("dc_spd",SPD)}catch(e){}if(!(G&&G.watch))SPEED=SPEEDS[SPD][0];else G.prevSpeed=SPEEDS[SPD][0];openSet()};
+  }b.querySelector("#sSnd").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem("dc_mute",MUTE?"1":"0")}catch(e){}openSet()};
   const f=b.querySelector("#sFs");if(f)f.onclick=async()=>{await toggleFS();setTimeout(openSet,300)}}
 $("#howBtn").onclick=howTo;
 
@@ -1708,12 +1721,12 @@ function endingScene(st,lives){const E=document.createElement("div");E.id="endS"
   const cf=E.querySelector(".econf");const pool=[{r:14,s:"♠"},{r:13,s:"♥"},{j:1,r:0},{r:15,s:"◆"},{r:12,s:"♣"},{act:"chaos"}];
   for(let i=0;i<26;i++){const im=document.createElement("img");im.src=cardImg(pool[i%pool.length]);im.style.left=(Math.random()*100)+"%";im.style.animationDelay=(1.2+Math.random()*4)+"s";im.style.animationDuration=(3+Math.random()*3)+"s";im.style.setProperty("--r",(Math.random()*720-360)+"deg");cf.appendChild(im)}
   SFX.win();const close=()=>{alive=false;E.remove();openTitle()};
-  E.querySelector("#eHome").onclick=close;E.querySelector("#eAgain").onclick=()=>{alive=false;E.remove();newRun()};
+  E.querySelector("#eHome").onclick=close;E.querySelector("#eAgain").onclick=()=>{alive=false;E.remove();pickDiff()};
   addEventListener("resize",fit)}
 function gameOverScene(stage,st){const b=openOv(`<div class="gov"><h2>💀 쓰러졌다…</h2><img class="px govme" src="${SPR[META.eq.char]||SPR.knight}"><p><b>${stage}스테이지</b>까지 버텼어</p>
   <div class="erec small">${recRows(st).map((r,k)=>`<div class="${r[3]||""}" style="--k:${k}"><span>${r[0]}</span>${r[1]}<b>${r[2]}</b></div>`).join("")}</div>
   <div class="row"><button class="btn gold" id="gA">다시 도전</button><button class="btn" id="gH">처음으로</button></div></div>`);
-  SFX.lose();b.querySelector("#gA").onclick=()=>{closeOv();newRun()};b.querySelector("#gH").onclick=()=>{closeOv();openTitle()}}
+  SFX.lose();b.querySelector("#gA").onclick=()=>{closeOv();pickDiff()};b.querySelector("#gH").onclick=()=>{closeOv();openTitle()}}
 
 /* ───────── 친구 모드 (Firebase) ───────── */
 const FB_CFG={apiKey:"AIzaSyD_1NFZONRF6iXNaRYUnAI3cC9iWNFLV6Y",authDomain:"dicecard.firebaseapp.com",databaseURL:"https://dicecard-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"dicecard",storageBucket:"dicecard.firebasestorage.app",messagingSenderId:"372333598980",appId:"1:372333598980:web:f93573384ebf39f910d851"};
@@ -1745,7 +1758,7 @@ async function netReady0(){if(NET&&NET.uid)return NET;
 function friendHome(){ac();const nm=META.name||"";
   const b=openOv(`<h2>🌐 온라인</h2><div class="fr"><label>내 이름 <input id="frName" maxlength="8" value="${nm.replace(/"/g,"")}" placeholder="이름 (8자까지)"></label>
     <div class="onl">
-      <div class="onc"><div class="oni">⚡</div><b>빠른 매칭</b><small>아무나랑 바로</small><button class="btn gold" id="frQ">플레이</button></div>
+      <div class="onc"><div class="oni">⚡</div><b>빠른 매칭</b><small>아무나랑 바로${ONCNT?` · ${ONCNT}명 접속 중`:""}</small><small class="onlg">구글 로그인 필요</small><button class="btn gold" id="frQ">플레이</button></div>
       <div class="onc"><div class="oni">👥</div><b>친구랑</b><small>방 코드로 같이</small><button class="btn gold" id="frNew">방 만들기</button>
         <div class="frj"><input id="frCode" inputmode="numeric" maxlength="6" placeholder="코드 6자리"><button class="btn" id="frJoin">참가</button></div></div>
     </div>
@@ -1753,16 +1766,17 @@ function friendHome(){ac();const nm=META.name||"";
   const nameOk=()=>{const v=b.querySelector("#frName").value.trim().slice(0,8);if(!v){$("#frMsg").textContent="이름을 적어줘";return null}META.name=v;saveMeta();return v};
   b.querySelector("#frX").onclick=closeOv;
   b.querySelector("#frNew").onclick=async()=>{if(!nameOk())return;await withNet(createRoom)};
-  b.querySelector("#frQ").onclick=async()=>{if(!nameOk())return;await withNet(quickMatch)};
+  b.querySelector("#frQ").onclick=async()=>{if(!nameOk())return;await withNet(async()=>{presence();if(!isGoogle()){const m=$("#frMsg");m.innerHTML=`빠른 매칭은 구글 로그인이 필요해 <button class="btn gold" id="frLg" style="margin-left:6px;padding:3px 12px">로그인</button>`;
+    m.querySelector("#frLg").onclick=async()=>{if(await googleLogin()===false)return;friendHome();if(isGoogle())setTimeout(()=>$("#frQ")&&$("#frQ").click(),300)};return}await quickMatch()})};
   b.querySelector("#frJoin").onclick=async()=>{if(!nameOk())return;const c=b.querySelector("#frCode").value.trim();if(!/^\d{6}$/.test(c)){$("#frMsg").textContent="코드는 숫자 6자리야";return}await withNet(()=>joinRoom(c))}}
 async function withNet(f){const m=$("#frMsg");if(m)m.textContent="연결 중…";try{await netReady()}catch(e){if(m)m.innerHTML=`연결이 안 됐어. 다시 눌러줘<br><small style="opacity:.6">(${NETERR})</small>`;return}try{await f()}catch(e){console.error(e);if(m)m.textContent="문제가 생겼어. 다시 해줘"}}
 const myChar=()=>META.eq.char||"knight";
 async function createRoom(fixed,qm){let code=fixed;if(!code)for(let k=0;k<20;k++){code=String(rnd(100000,999999));const r=await NET.get(`rooms/${code}/meta`);if(!r||Date.now()-(r.t||0)>6*3600e3)break}
   await NET.set(`rooms/${code}`,{meta:{host:NET.uid,st:"lobby",t:Date.now(),round:0,qm:qm?Date.now():0},hostOn:true,players:{[NET.uid]:{n:META.name,k:myChar(),seat:0,on:true}}});
   NET.onDisc(`rooms/${code}/hostOn`,false);NET.onDisc(`rooms/${code}/players/${NET.uid}/on`,false);
-  enterRoom(code,true);if(qm){ONLINE.qm=Date.now();lobby()}}
+  enterRoom(code,true);if(qm){ONLINE.qm=Date.now();ONLINE.isQM=true;lobby()}}
 /* 빠른 매칭: 열려 있는 공개 방 하나(rooms/_match)를 같이 씀. 없거나 꽉 찼으면 내가 새로 만듦 */
-const QM_WAIT=25000;
+const QM_WAIT=12000;
 async function quickMatch(){const m=$("#frMsg");const TX=NET.tx||(async(p,f)=>{const v=f(await NET.get(p));await NET.set(p,v);return v});
   for(let tries=0;tries<3;tries++){let mine=null;for(let k=0;k<10;k++){const c=String(rnd(100000,999999));const r=await NET.get(`rooms/${c}/meta`);if(!r||Date.now()-(r.t||0)>6*3600e3){mine=c;break}}
     let v;try{v=await TX("rooms/_match",v=>{const now=Date.now();if(v&&v.code&&now-v.t<QM_WAIT-3000&&v.n<4){v.n++;return v}return{code:mine,t:now,n:1,by:NET.uid}})}catch(e){if(m)m.innerHTML=`빠른 매칭이 안 돼<br><small style="opacity:.6">(${e.code||e.message})</small>`;return}
@@ -1770,13 +1784,16 @@ async function quickMatch(){const m=$("#frMsg");const TX=NET.tx||(async(p,f)=>{c
     if(v.by===NET.uid&&v.code===mine&&v.n===1){await createRoom(mine,true);return}
     const ok=await joinRoom(v.code,true);if(ok)return;await new Promise(r=>setTimeout(r,500))}
   if(m)m.textContent="매칭이 안 잡혔어. 다시 눌러줘"}
+/* 접속 중인 사람 수: 앱 켜고 서버에 붙어 있는 사람 (rooms/_online) */
+let PRES=null,ONCNT=0;function presence(){if(PRES||!NET||!NET.uid)return;const go=()=>{try{NET.set(`rooms/_online/${NET.uid}`,Date.now());NET.get("rooms/_online").then(v=>{const now=Date.now();ONCNT=Object.values(v||{}).filter(t=>now-t<90000).length}).catch(()=>{})}catch(e){}};
+  try{NET.onDisc(`rooms/_online/${NET.uid}`,null)}catch(e){}go();PRES=setInterval(go,30000)}
 function qmClose(){try{if(ONLINE&&ONLINE.qm){const c=ONLINE.code;(NET.tx?NET.tx("rooms/_match",v=>v&&v.code===c?null:v):NET.get("rooms/_match").then(v=>{if(v&&v.code===c)NET.set("rooms/_match",null)})).catch(()=>{})}}catch(e){}}
 async function joinRoom(code,qm){const m=$("#frMsg");const meta=await NET.get(`rooms/${code}/meta`);
   if(!meta){if(m)m.textContent="그 방은 없어";return false}if(meta.st!=="lobby"){if(m)m.textContent="이미 게임이 시작된 방이야";return false}
   const pl=(await NET.get(`rooms/${code}/players`))||{};const mine=pl[NET.uid];const used=Object.values(pl).filter(x=>x.on!==false).map(x=>x.seat);
   let seat=mine?mine.seat:[1,2,3].find(s=>!used.includes(s));if(seat==null){if(m)m.textContent="방이 꽉 찼어 (4명)";return false}
   await NET.set(`rooms/${code}/players/${NET.uid}`,{n:META.name,k:myChar(),seat,on:true});NET.onDisc(`rooms/${code}/players/${NET.uid}/on`,false);
-  enterRoom(code,false);if(qm||meta.qm)ONLINE.qm=meta.qm||Date.now();return true}
+  enterRoom(code,false);if(qm||meta.qm){ONLINE.qm=meta.qm||Date.now();ONLINE.isQM=true}return true}
 function enterRoom(code,host){ONLINE={code,host,seat:host?0:null,offs:[],players:{},round:0,scores:[0,0,0,0],act:{},lastAct:{}};const P=`rooms/${code}`;
   ONLINE.offs.push(NET.on(P+"/players",v=>{ONLINE.players=v||{};const me=ONLINE.players[NET.uid];if(me){const old=ONLINE.seat;ONLINE.seat=me.seat;if(!ONLINE.host&&old!=null&&old!==me.seat&&!ONLINE.inLobby&&ONLINE.round)clientStartRound(ONLINE.round,true)}if(ONLINE.host)hostPlayersChanged();if(!G||ONLINE.inLobby)lobby()}));
   ONLINE.offs.push(NET.on(P+"/meta",v=>{if(!v){if(ONLINE&&!ONLINE.host)leaveRoom("방이 닫혔어");return}ONLINE.meta=v;{const na=!!v.noAI;if(na!==!!ONLINE.noAI&&!ONLINE.host){ONLINE.noAI=na;if(ONLINE.inLobby)lobby()}}if(!ONLINE.host&&v.host===NET.uid&&!ONLINE.taking){ONLINE.taking=true;becomeHost();return}if(!ONLINE.host&&v.st==="play"&&v.round!==ONLINE.round)clientStartRound(v.round)}));
@@ -1786,7 +1803,7 @@ function lobby(){if(!ONLINE||!ONLINE.inLobby)return;const seats=[0,1,2,3].map(s=
   const QM=!!ONLINE.qm,n=seats.filter(Boolean).length,left=QM?Math.max(0,Math.ceil((ONLINE.qm+QM_WAIT-Date.now())/1000)):0;
   if(QM&&ONLINE.host){clearTimeout(ONLINE.qmT);if(n>=4||left<=0){qmClose();ONLINE.qm=0;return hostStartRound()}ONLINE.qmT=setTimeout(lobby,1000)}
   else if(QM){clearTimeout(ONLINE.qmT);ONLINE.qmT=setTimeout(lobby,1000)}
-  const b=openOv(`${QM?`<h2>⚡ 매칭 중</h2><p class="qmn"><b>${n}</b>/4 · ${left}초 뒤 시작 <small>(빈자리는 AI)</small></p>`:`<h2>👥 대기실</h2><p>방 코드</p><div class="fcode">${ONLINE.code}</div><p>친구한테 이 숫자를 알려줘</p>`}
+  const b=openOv(`${QM?`<h2>⚡ 매칭 중</h2><p class="qmn"><b>${n}</b>/4 · ${left}초 뒤 시작 <small>(빈자리는 AI)</small></p>${ONCNT?`<p class="hwx">지금 ${ONCNT}명 접속 중</p>`:""}`:`<h2>👥 대기실</h2><p>방 코드</p><div class="fcode">${ONLINE.code}</div><p>친구한테 이 숫자를 알려줘</p>`}
     <div class="fseats">${seats.map((e,s)=>e?`<div class="fs on${e[0]===NET.uid?" me":""}"><img class="px" src="${SPR[e[1].k]||SPR.knight}"><b>${e[1].n}</b><small>${s===0?"👑 방장":""}</small></div>`:(ONLINE.noAI?`<div class="fs empty"><div class="fai">·</div><b>비어 있음</b><small>빈자리</small></div>`:`<div class="fs"><div class="fai">🤖</div><b>AI</b><small>빈자리</small></div>`)).join("")}</div>
     ${QM?"":ONLINE.host?`<button class="btn" id="fAI">🤖 빈자리 AI: <b>${ONLINE.noAI?"끔":"켬"}</b></button>`:ONLINE.noAI?`<p class="hwx">AI 없이 사람끼리</p>`:""}
     ${ONLINE.host?`<button class="btn gold" id="fGo">${QM?"바로 시작":"시작하기"}</button>`:`<p class="fwait">${QM?"곧 시작…":"방장이 시작하길 기다리는 중…"}</p>`}<button class="btn" id="fOut">나가기</button>`);
@@ -1953,7 +1970,7 @@ async function cloudPull(){if(!isGoogle())return;try{const c=await NET.get(`user
 let cloudT=null;function cloudPush(){if(!isGoogle())return;clearTimeout(cloudT);cloudT=setTimeout(()=>{try{NET.set(`users/${NET.uid}/meta`,JSON.parse(JSON.stringify({coins:META.coins,runs:META.runs,wins:META.wins,best:META.best,own:META.own,eq:META.eq,rf:META.rf||[],name:META.name||""})))}catch(e){}},800)}
 
 /* 시작할 때 몰래 연결해서 로그인 상태 불러오기 */
-setTimeout(()=>{netReady().then(()=>{syncAcc();if(isGoogle())cloudPull();if(!$("#title").classList.contains("hide")&&$("#ov").classList.contains("hide"))openTitle()}).catch(()=>{})},gCache()?0:1500);
+setTimeout(()=>{netReady().then(()=>{syncAcc();presence();if(isGoogle())cloudPull();if(!$("#title").classList.contains("hide")&&$("#ov").classList.contains("hide"))openTitle()}).catch(()=>{})},gCache()?0:1500);
 /* ───────── 테스트용 ───────── */
 window.__dc={
   seen(o){showSeen(o)},
