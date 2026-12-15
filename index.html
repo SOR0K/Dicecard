@@ -754,6 +754,9 @@ body.fsJust #top{transform:translateY(34px);transition:transform .3s}#top{transi
 .seat .bk.ffh{opacity:1!important;cursor:pointer;max-width:min(30vw,260px)}.seat .bk.ffh img{height:100%;border-radius:4px;box-shadow:0 1px 3px #000a;flex:none}.seat .bk.ffh img+img{margin-left:calc(clamp(26px,6vh,40px) * -.45)}
 #seen .sev{display:flex;gap:10px;justify-content:center;font:900 13px "Noto Sans KR",sans-serif;color:#fff;padding:2px 0 6px;border-bottom:1px solid #e9c46a33;margin-bottom:4px}#seen .sev .z{opacity:.35}#seen .sev b{color:var(--dim);font-size:11px;align-self:center}
 #seen .ffl{padding-bottom:4px;border-bottom:1px solid #e9c46a33;margin-bottom:4px}
+#table.chxH #hand .pc,#table.chxH .seat .bk{visibility:hidden!important}
+#table.chxH #mid{opacity:.18;transition:opacity .3s}#table.chxH #emb{opacity:0}
+#s3 .bk{margin-left:12px}
 </style>
 
 <script>
@@ -762,7 +765,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.15 19:44";
+const VER="2026.12.15 21:11";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1501,7 +1504,7 @@ async function chaosGather(act,cnt){await thumbs(act.filter(q=>q.me).flatMap(q=>
   const L=document.createElement("div");L.id="fx";T.appendChild(L);const cards=[];
   act.forEach((q,k)=>{const [x,y]=seatPt(q,R),n=Math.min(cnt[k],8);for(let m=0;m<n;m++){const im=document.createElement("img");im.src=q.me?thumbOf(q.hand[m]||q.hand[0]):BACK;im.className="fxc";
     im.style.transform=`translate3d(${x+(m-n/2)*8}px,${y}px,0) rotate(${(m-n/2)*5}deg)`;L.appendChild(im);cards.push(im)}});
-  for(const h of $("#hand").children)h.style.visibility="hidden";for(const b of document.querySelectorAll(".seat .bk"))b.style.visibility="hidden";
+  T.classList.add("chxH");
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const N=cards.length,T_=ms=>ms*SPEED,mv=(im,x,y,r,d,del=0)=>{im.style.transition=`transform ${T_(d)}ms cubic-bezier(.45,0,.25,1) ${T_(del)}ms`;im.style.transform=`translate3d(${x}px,${y}px,0) rotate(${r}deg)`};
   /* 1. 가운데로 모이기 */
@@ -1515,13 +1518,13 @@ async function chaosGather(act,cnt){await thumbs(act.filter(q=>q.me).flatMap(q=>
     cards.splice(0,N,...order)}
   /* 3. 탁 정리 */
   L.classList.add("spin");cards.forEach((im,k)=>mv(im,cx,cy-k*.4,0,160));await sleep(260);FX={L,cards,cx,cy}}
-async function chaosFx(act,cnt){if(!FX||!SPEED){FX=null;const X=$("#chx");if(X)X.remove();return}await thumbs(act.filter(q=>q.me).flatMap(q=>q.hand.slice(0,8)));if(!FX)return;const {L,cards}=FX,R=$("#table").getBoundingClientRect();for(const h of $("#hand").children)h.style.visibility="hidden";for(const b of document.querySelectorAll(".seat .bk"))b.style.visibility="hidden";
-  if(!L.isConnected){FX=null;return}
+async function chaosFx(act,cnt){const unH=()=>$("#table").classList.remove("chxH");if(!FX||!SPEED){FX=null;const X=$("#chx");if(X)X.remove();unH();return}await thumbs(act.filter(q=>q.me).flatMap(q=>q.hand.slice(0,8)));if(!FX){unH();return}const {L,cards}=FX,R=$("#table").getBoundingClientRect();for(const h of $("#hand").children)h.style.visibility="hidden";for(const b of document.querySelectorAll(".seat .bk"))b.style.visibility="hidden";
+  if(!L.isConnected){FX=null;unH();return}
   const tg=act.map((q,pi)=>({q,pt:seatPt(q,R),n:Math.min(cnt[pi],8),m:0}));let k=0,left=true;
   while(left&&k<cards.length){left=false;for(const t of tg){if(t.m>=t.n||k>=cards.length)continue;left=true;const im=cards[k],m=t.m++;if(t.q.me)im.src=thumbOf(t.q.hand[m]||t.q.hand[0]);
     im.style.transition=`transform ${420*SPEED}ms cubic-bezier(.3,0,.2,1) ${k*28*SPEED}ms`;im.style.transform=`translate3d(${t.pt[0]+(m-t.n/2)*8}px,${t.pt[1]}px,0) rotate(${(m-t.n/2)*5}deg)`;k++}}
   await sleep(460+k*28);L.remove();FX=null;{const X=$("#chx");if(X){X.classList.add("out");setTimeout(()=>X.remove(),500)}}
-  for(const h of $("#hand").children)h.style.visibility="";for(const b of document.querySelectorAll(".seat .bk"))b.style.visibility=""}
+  for(const h of $("#hand").children)h.style.visibility="";for(const b of document.querySelectorAll(".seat .bk"))b.style.visibility="";unH()}
 let eT=null,EVT_UNTIL=0;async function waitFx(){while(SPEED&&Date.now()<EVT_UNTIL)await new Promise(r=>setTimeout(r,Math.min(120,EVT_UNTIL-Date.now()+10)))}
 function evt(src,ico,dst,title,sub,col="#ffd75a",ms=2600){fxOut("evt",[src,ico,dst,title,sub,col,ms]);if(title!=="역공!")hist({k:"ev",w:src,to:dst,ico,t:title.replace("!",""),col});if(SPEED===0)return;const e=$("#evt"),av=i=>i==null?"":`<div class="ea${G.P[i].me?" me":""}"><img class="px" src="${SPR[G.P[i].k]}"><b>${G.P[i].me?"나":G.P[i].n}</b></div>`;
   e.style.setProperty("--ec",col);const swp=typeof sub==="object"&&sub;e.innerHTML=swp?`<div class="er s3">${av(src)}<div class="swm"><div class="ei">${ico}</div>${swapHTML(src,dst,swp.taken,swp.given)}</div>${av(dst)}</div><div class="et">${title}</div>`:`<div class="er${dst!=null?" s4":""}">${av(src)}<div class="ei">${ico}</div>${dst!=null?`<div class="ear">➜</div>${av(dst)}`:""}</div><div class="et">${title}</div>${sub&&!swp?`<div class="es">${sub}</div>`:""}`;
