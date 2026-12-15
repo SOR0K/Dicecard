@@ -724,6 +724,14 @@ html,body,:root:fullscreen,body:fullscreen{background:#05060f!important}::backdr
 .onc .oni{font-size:30px;line-height:1}.onc b{font-size:17px;color:var(--gold)}.onc small{font-size:12px;color:var(--dim);margin-top:-4px}
 .onc .btn{min-width:120px}.onc .frj{display:flex;gap:6px;width:100%}.onc .frj input{flex:1;min-width:0;letter-spacing:normal!important}.onc .frj .btn{min-width:0}
 .onc{justify-content:center}.onc>.btn{margin-top:4px}
+
+/* 위쪽 상대 차례 화살표는 이름 밑으로 */
+#s2.turn .cnt::after{content:none!important;display:none!important}
+#s2 .nm{position:relative!important}
+#s2.turn .nm::after{content:"▲";position:absolute;left:50%;top:100%;transform:translateX(-50%);color:#ffd75a;font-size:clamp(16px,2.6vh,24px);line-height:1;margin-top:3px;text-shadow:0 0 10px #ffb800,0 2px 0 #0008;animation:tBob .9s ease-in-out infinite}
+/* 양옆 상대 말풍선(싱글·페어·역공)은 캐릭터 머리 위 */
+#s1 .bub,#s3 .bub{left:0!important;right:auto!important;top:0!important;bottom:auto!important;transform:translate(0,calc(-100% - 6px))!important}
+@keyframes tBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,3px)}}
 </style>
 
 <script>
@@ -732,7 +740,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.15 11:23";
+const VER="2026.12.15 11:32";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
