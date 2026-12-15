@@ -767,7 +767,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.15 21:24";
+const VER="2026.12.15 23:40";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1552,13 +1552,14 @@ function endRound(){dropRound();
   const earn=Math.round(([0,30,20,10,5][me]+(boss&&!lost?30:0)+(last&&!dead&&!lost?100:0))*DL().c);META.coins+=earn;saveMeta();stRec('r');if(me===1)stRec('f');stRec('coin',earn);
   RUN.stage++;saveRun();render();
   const PL=plWho(G.plays),LF=[...G.P].sort((a,b)=>a.out-b.out).map(p=>({n:p.n,me:!!p.me,cards:p.hand.slice()}));
-  setTimeout(()=>recap(PL,LF,()=>{
+  const showRes=()=>{
     const b=openOv(`<h2>${me===1?"🏆 1등!":me+"등"}</h2><p>${lost?`목숨 -1 ${boss?"(보스전은 2등 안에 들어야 해)":""}`:boss?"보스를 이겨냈다!":me<=2?"잘했어!":"아슬아슬했다"}</p>
       <div class="rank">${order.map(p=>`<div class="${p.me?"me":""}">${p.out}등 <img class="px" src="${SPR[p.k]}" alt="">${p.n}</div>`).join("")}</div>
       <div class="res"><div>${"♥".repeat(Math.max(0,RUN.lives))||"0"}<small>남은 목숨</small></div><div>🪙 +${earn}<small>코인 ${META.coins}</small></div><div>${Math.min(RUN.stage,STAGES)}/${STAGES}<small>다음 스테이지</small></div></div>
-      <button class="btn gold" id="nx">${dead?"결과 보기":last?"엔딩 보기":"다음 판!"}</button>`);
+      <div class="row"><button class="btn" id="rcB">📜 판 정리</button><button class="btn gold" id="nx">${dead?"결과 보기":last?"엔딩 보기":"다음 판!"}</button></div>`);
+    b.querySelector("#rcB").onclick=()=>recap(PL,LF,showRes);
     b.querySelector("#nx").onclick=()=>{if(dead)return gameOver(false);if(last)return gameOver(true);closeOv();startRound()};
-  }),SPEED?900:0);
+  };setTimeout(showRes,SPEED?900:0);
 }
 function openShop(){
   show("table");const pool=Object.keys(RULES).filter(k=>!RUN.rules.includes(k));
@@ -1711,7 +1712,7 @@ function recap(plays,left,next){const L=(plays||[]).filter((e,k,a)=>!(e.k==="sep
   const T=[[]];for(const e of L){if(e.k==="sep"){if(T[T.length-1].length)T.push([])}else T[T.length-1].push(e)}if(!T[T.length-1].length)T.pop();
   left=(left||[]).filter(x=>x.cards&&x.cards.length);if(!T.length&&!left.length)return next();
   const nm=w=>w&&w.me?"나":(w&&w.n)||"";
-  const b=openOv(`<h2>판 정리</h2><div id="seenR">${left.length?`<div class="snh">남은 패</div><div class="snl ffl">${left.map((x,k)=>`<div class="snr"><span class="snw">${x.me?"나":x.n}</span><span class="snc lft" data-k="${k}"></span></div>`).join("")}</div>`:""}${T.length?`<div class="snh">나온 순서</div><div class="snl">${T.map(t=>`<div class="snt">${t.map(e=>`<div class="snr"><span class="snw">${nm(e.who)}</span><span class="snc"></span></div>`).join("")}</div>`).join("")}</div>`:""}</div><button class="btn gold" id="rcN">결과 보기</button>`);
+  const b=openOv(`<h2>판 정리</h2><div id="seenR">${left.length?`<div class="snh">남은 패</div><div class="snl ffl">${left.map((x,k)=>`<div class="snr"><span class="snw">${x.me?"나":x.n}</span><span class="snc lft" data-k="${k}"></span></div>`).join("")}</div>`:""}${T.length?`<div class="snh">나온 순서</div><div class="snl">${T.map(t=>`<div class="snt">${t.map(e=>`<div class="snr"><span class="snw">${nm(e.who)}</span><span class="snc"></span></div>`).join("")}</div>`).join("")}</div>`:""}</div><button class="btn gold" id="rcN">◀ 돌아가기</button>`);
   b.classList.add("rcpBox");b.querySelectorAll(".lft").forEach(x=>{for(const c of left[+x.dataset.k].cards)x.appendChild(cardEl(c))});
   const rows=b.querySelectorAll(".snl:not(.ffl) .snc");let r=0;for(const e of T.flat()){const box=rows[r++];for(const c of e.cards)box.appendChild(cardEl(c))}
   b.querySelector("#rcN").onclick=()=>{closeOv();next()}}
@@ -1918,12 +1919,15 @@ function friendEnd(){const O=ONLINE;const rest=G.P.filter(p=>!p.out).sort((a,b)=
 function friendResult(res,mySeat){const O=ONLINE;if(!O)return;const me=res.order.find(x=>x.i===mySeat);
   const NN=res.order.filter(x=>!x.x).length;if(O.paid!==res.round){O.paid=res.round;let e=me.o>=NN?2:([0,15,10,5][me.o]||0);if(O.midR===res.round)e=Math.max(e,5);META.coins+=e;saveMeta();O.earn=e}
   me.o<=Math.floor(NN/2)?SFX.win():SFX.lose();
-  setTimeout(()=>{if(!ONLINE)return;recap((res.pl||[]).map(e=>e.who?{...e,who:{n:e.who.n,me:e.w===mySeat}}:e),(res.lf||[]).map(x=>({n:x.i===mySeat?"나":x.n,me:x.i===mySeat,cards:x.cards})),()=>{if(!ONLINE)return;const ord=res.order.filter(x=>!x.x).sort((a,b)=>a.o-b.o);
+  const PL=(res.pl||[]).map(e=>e.who?{...e,who:{n:e.who.n,me:e.w===mySeat}}:e),LF=(res.lf||[]).map(x=>({n:x.i===mySeat?"나":x.n,me:x.i===mySeat,cards:x.cards}));
+  const showRes=()=>{if(!ONLINE)return;const ord=res.order.filter(x=>!x.x).sort((a,b)=>a.o-b.o);
     const b=openOv(`<h2>${me.o===1?"🏆 1등!":me.o+"등"}</h2><div class="rank">${ord.map(x=>`<div class="${x.i===mySeat?"me":""}">${x.o}등 <img class="px" src="${SPR[x.k]||SPR.knight}" alt="">${x.n}<small class="fpt">${res.scores[x.i]}점</small></div>`).join("")}</div>
       <div class="res"><div>🪙 +${O.earn||0}<small>코인 ${META.coins}</small></div><div>${res.round}<small>스테이지</small></div></div>
       ${O.host?`<div class="row"><button class="btn gold" id="fAgain">한 판 더</button><button class="btn" id="fLobby">대기실로</button><button class="btn" id="fOut">나가기</button></div>`:`<p class="fwait">방장이 다음 판을 고르는 중…</p><button class="btn" id="fOut">나가기</button>`}`);
     const a=b.querySelector("#fAgain");if(a)a.onclick=()=>hostStartRound();const l=b.querySelector("#fLobby");if(l)l.onclick=()=>{ONLINE.inLobby=true;NET.update(`rooms/${O.code}/meta`,{st:"lobby"});lobby()};
-    b.querySelector("#fOut").onclick=()=>leaveRoom()})},SPEED?900:0)}
+    b.querySelector("#fOut").onclick=()=>leaveRoom();
+    const rb=document.createElement("button");rb.className="btn";rb.id="rcB";rb.textContent="📜 판 정리";rb.onclick=()=>recap(PL,LF,showRes);const rw=document.createElement("div");rw.className="row";rw.style.marginTop="8px";rw.appendChild(rb);b.appendChild(rw)};
+  setTimeout(showRes,SPEED?900:0)}
 
 /* ───── 방장 이어받기 ───── */
 function hostLost(){const O=ONLINE;const hs=Object.entries(O.players).filter(([u,x])=>x.on!==false&&u!==(O.meta&&O.meta.host)).sort((a,b)=>a[1].seat-b[1].seat);
