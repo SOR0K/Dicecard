@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "372333598980",
+    "firebase_url": "https://dicecard-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "dicecard",
+    "storage_bucket": "dicecard.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:372333598980:android:f3362199a37cf7ce10d851",
+        "android_client_info": {
+          "package_name": "com.soroma.dicecard"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "372333598980-nsc48h4nqtndlgdilddi9h5661294aje.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.soroma.dicecard",
+            "certificate_hash": "4e16881a33daaa481ba95e7763ce864e4115ce4d"
+          }
+        },
+        {
+          "client_id": "372333598980-u38p0ot96p4a17rn6rs58a51jet6mdvm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgZ3jKiDYjrsRTHLkdMqsNQ99FzB2jlII"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "372333598980-u38p0ot96p4a17rn6rs58a51jet6mdvm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
