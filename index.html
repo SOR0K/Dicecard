@@ -751,6 +751,9 @@ body.fsJust #top{transform:translateY(34px);transition:transform .3s}#top{transi
 .shd{display:flex;align-items:center;justify-content:center;gap:12px}.shd h2{margin:0}.shd .scoin{margin:0}
 @media (max-height:500px){#ov .box:has(.sgrid){padding:10px 14px!important;max-height:94vh}.shd h2{font-size:18px}.shd .scoin{font-size:15px}.stabs{margin:6px 0!important}.stab{padding:4px 11px;font-size:12.5px}
  .sgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:7px!important;max-height:calc(94vh - 92px)!important;margin-bottom:0}#sX{display:none}.sgh{font-size:12px;padding:2px 4px 0}}
+.seat .bk.ffh{opacity:1!important;cursor:pointer;max-width:min(30vw,260px)}.seat .bk.ffh img{height:100%;border-radius:4px;box-shadow:0 1px 3px #000a;flex:none}.seat .bk.ffh img+img{margin-left:calc(clamp(26px,6vh,40px) * -.45)}
+#seen .sev{display:flex;gap:10px;justify-content:center;font:900 13px "Noto Sans KR",sans-serif;color:#fff;padding:2px 0 6px;border-bottom:1px solid #e9c46a33;margin-bottom:4px}#seen .sev .z{opacity:.35}#seen .sev b{color:var(--dim);font-size:11px;align-self:center}
+#seen .ffl{padding-bottom:4px;border-bottom:1px solid #e9c46a33;margin-bottom:4px}
 </style>
 
 <script>
@@ -759,7 +762,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.15 12:14";
+const VER="2026.12.15 12:30";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1169,9 +1172,9 @@ function newRun(dl=1){dropRound();RUN={stage:1,lives:DIFF[dl].lv,coins:0,rules:[
 function startRound(){
   const st=RUN.stage,boss=BOSS[st],foes=shuffle([...FOES]).slice(0,boss?2:3);if(boss)foes.splice(1,0,{k:boss.k,n:boss.n,boss:boss.id});
   const P=[{me:1,n:"나",k:META.eq.char||"knight",hand:[]},...foes.map(f=>({n:f.n,k:f.k,boss:f.boss,hand:[]}))];
-  deal(P);
+  const HID=deal(P);
   for(const p of P){p.out=0;p.passed=false;sortHand(p.hand,false)}
-  G={P,cur:null,curBy:-1,curBonus:0,rev:false,turn:0,place:0,busy:false,sel:new Set(),trash:2,diff:Math.max(0,Math.min(1,.15+st*.1+DL().ai)),over:false,log:"",hints:3,past:[]};
+  G={hid:HID,P,cur:null,curBy:-1,curBonus:0,rev:false,turn:0,place:0,busy:false,sel:new Set(),trash:2,diff:Math.max(0,Math.min(1,.15+st*.1+DL().ai)),over:false,log:"",hints:3,past:[]};
   if(has("clean")){for(let k=0;k<2;k++){const w=weakest(P[0].hand,false);if(w)P[0].hand.splice(P[0].hand.indexOf(w),1)}}
   // 선: 선공권이 있거나, ♣3을 가진 사람
   G.turn=has("first")?0:Math.max(0,P.findIndex(p=>p.hand.some(c=>c.r===3&&c.s==="♣")));
@@ -1202,6 +1205,7 @@ function deal(P){
   const jSeats=shuffle([0,1,2,3]).slice(0,2);js.forEach((c,k)=>P[jSeats[k]].hand.push(c));
   for(let s=0;s<4;s++)while(P[s].hand.length<quota[s])P[s].hand.push(hi.pop());
   for(let s=0;s<4;s++)while(P[s].hand.length<17)P[s].hand.push(rest.pop());
+  return rest.filter(c=>c.act).map(c=>c.act);
 }
 function sortHand(h,rev){const k=c=>c.act?200+Object.keys(ACT).indexOf(c.act):c.j?99:(rev?18-c.r:c.r);h.sort((a,b)=>k(a)-k(b)||SUITS.indexOf(a.s)-SUITS.indexOf(b.s))}
 function weakest(h,rev){let w=null,wp=1e9;for(const c of h){if(c.j||c.act)continue;const p=rev?18-c.r:c.r;if(p<wp){wp=p;w=c}}return w}
@@ -1417,8 +1421,8 @@ function buildSeats(){
 function seatEl(i){return i===0?$("#mySeat"):$("#s"+i)}
 function render(){if(G&&G.P&&G.P[0]){const h=document.getElementById("me");if(h)h.classList.toggle("iOut",!!(G.P[0].ff))}requestAnimationFrame(()=>{const T=$("#table");if(T&&G)T.classList.toggle("hasPile",!!G.cur);placeEmb()});
   for(let i=1;i<4;i++){const p=G.P[i],el=$("#s"+i);{const im=el.querySelector("img");if(im.getAttribute("src")!==SPR[p.k])im.src=SPR[p.k]}el.querySelector("img").style.transform=p.k==="wolf"?"scaleX(-1)":"";
-    el.querySelector(".nm").textContent=p.n+(p.boss?" 👑":"");el.querySelector(".bk").innerHTML="<i></i>".repeat(Math.min(p.hand.length,8));
-    el.querySelector(".cnt").textContent=p.out?"":`${p.hand.length}장`;el.classList.toggle("out",!!p.out);el.classList.toggle("gone",!!p.x);
+    el.querySelector(".nm").textContent=p.n+(p.boss?" 👑":"");{const bk=el.querySelector(".bk"),fh=p.ff&&p.hand.length&&(p.hand[0].r!=null||p.hand[0].act);bk.classList.toggle("ffh",!!fh);if(fh){const k=p.hand.map(c=>c.id).join();if(bk.dataset.k!==k){bk.dataset.k=k;bk.innerHTML=p.hand.map(c=>`<img src="${cardImg(c)}">`).join("")}}else{bk.dataset.k="";bk.innerHTML="<i></i>".repeat(Math.min(p.hand.length,8))}}
+    el.querySelector(".cnt").textContent=p.ff?"🏳️ 공개":p.out?"":`${p.hand.length}장`;el.classList.toggle("out",!!p.out);el.classList.toggle("gone",!!p.x);
     let pl=el.querySelector(".place");if(p.out){if(!pl){pl=document.createElement("div");pl.className="place";el.appendChild(pl)}pl.textContent=p.out+"등"}else if(pl)pl.remove()}
   {const im=$("#mySeat img"),u=SPR[G.P[0].k]||SPR.knight;if(im.getAttribute("src")!==u)im.src=u}
   for(let i=0;i<4;i++){const el=seatEl(i),n=+G.P[i].sealed||0;let st=el.querySelector(".stx");
@@ -1675,15 +1679,17 @@ $("#histBtn").onclick=()=>{const all=(G&&G.hist)||[],h=all.slice(-12).reverse(),
   const b=openOv(`<h2>📜 최근 기록</h2><div class="hist">${h.length?h.map((e,k)=>row(e).replace(/<\/div>$/,(k===0?`<span class="htag">최신</span>`:"")+(k===h.length-1&&k>0?`<span class="htag">처음</span>`:"")+"</div>")).join(""):"<div class='hr dim'>아직 기록이 없어</div>"}</div><button class="btn gold">닫기</button>`);b.querySelector("button").onclick=closeOv};
 function hist(e){if(!G)return;(G.hist=G.hist||[]).push(e);if(G.hist.length>40)G.hist.shift();if(e.k==="play"||e.k==="sep")(G.plays=G.plays||[]).push(e)}
 /* 가운데 카드 꾹 → 이번 판에 나온 카드 순서대로 */
-addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#mid")&&G&&!$("#table").classList.contains("hide")){showSeen(true);const off=()=>{showSeen(false);removeEventListener("pointerup",off);removeEventListener("pointercancel",off)};addEventListener("pointerup",off);addEventListener("pointercancel",off)}});
+addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#mid,.bk.ffh")&&G&&!$("#table").classList.contains("hide")){showSeen(true);const off=()=>{showSeen(false);removeEventListener("pointerup",off);removeEventListener("pointercancel",off)};addEventListener("pointerup",off);addEventListener("pointercancel",off)}});
 addEventListener("click",e=>{const st=e.target.closest&&e.target.closest(".seat");if(!st||!G||ONLINE||typeof RUN==="undefined"||!RUN||!/^s[123]$/.test(st.id))return;const i=+st.id.slice(1);const p=G.P[i];if(!p||!p.boss)return;const b=BOSS[RUN.stage];if(!b)return;
   const m=openOv(`<h2>👑 ${b.n}</h2><p class="bossR">${b.rule}</p><p class="hwx">보스전은 3등부터 목숨 -1</p><button class="btn gold">확인</button>`);m.querySelector("button").onclick=closeOv});
+function liveActs(){const m={};for(const a of (G.hid||[]))m[a]=(m[a]||0)+1;for(const p of G.P)if(!p.ff)for(const c of p.hand)if(c.act)m[c.act]=(m[c.act]||0)+1;return m}
+function evLeft(){const m={...((ONLINE&&!ONLINE.host)?(G.lv||{}):liveActs())};if(!G.P[0].ff)for(const c of G.P[0].hand)if(c.act)m[c.act]=(m[c.act]||0)-1;return Object.keys(ACT).map(a=>[a,Math.max(0,m[a]||0)])}
 function showSeen(on){let el=document.getElementById("seen");if(!on){if(el)el.remove();return}if(!G)return;
-  const L=(G.plays||[]).filter((e,k,a)=>!(e.k==="sep"&&(k===0||a[k-1].k==="sep")));if(!L.length)return;
+  const L=(G.plays||[]).filter((e,k,a)=>!(e.k==="sep"&&(k===0||a[k-1].k==="sep")));const FF=G.P.map((p,i)=>i).filter(i=>i>0&&G.P[i].ff&&G.P[i].hand.length&&(G.P[i].hand[0].r!=null||G.P[i].hand[0].act));
   el=document.createElement("div");el.id="seen";
   const T=[[]];for(const e of L){if(e.k==="sep"){if(T[T.length-1].length)T.push([])}else T[T.length-1].push(e)}if(!T[T.length-1].length)T.pop();
-  el.innerHTML=`<div class="snh">이번 판에 나온 카드</div><div class="snl">${T.map(t=>`<div class="snt">${t.map(e=>`<div class="snr"><span class="snw">${G.P[e.w].me?"나":G.P[e.w].n}</span><span class="snc"></span></div>`).join("")}</div>`).join("")}</div>`;
-  const rows=el.querySelectorAll(".snc");let r=0;for(const e of T.flat()){const box=rows[r++];for(const c of e.cards)box.appendChild(cardEl(c))}
+  el.innerHTML=`<div class="sev"><b>남은</b>${evLeft().map(([a,n])=>`<span class="${n?"":"z"}">${ACT[a].e}${n}</span>`).join("")}</div>${FF.length?`<div class="snh">🏳️ 포기한 패</div><div class="snl ffl">${FF.map(i=>`<div class="snr"><span class="snw">${G.P[i].n}</span><span class="snc ffc" data-i="${i}"></span></div>`).join("")}</div>`:""}${T.length?`<div class="snh">이번 판에 나온 카드</div>`:""}<div class="snl">${T.map(t=>`<div class="snt">${t.map(e=>`<div class="snr"><span class="snw">${G.P[e.w].me?"나":G.P[e.w].n}</span><span class="snc"></span></div>`).join("")}</div>`).join("")}</div>`;
+  el.querySelectorAll(".ffc").forEach(b=>{for(const c of G.P[+b.dataset.i].hand)b.appendChild(cardEl(c))});const rows=el.querySelectorAll(".snc:not(.ffc)");let r=0;for(const e of T.flat()){const box=rows[r++];for(const c of e.cards)box.appendChild(cardEl(c))}
   $("#table").appendChild(el);const l=el.querySelector(".snl");l.scrollTop=l.scrollHeight}
 const cn=c=>c.act?ACT[c.act].n:c.j?"조커":face(c.r)+c.s;
 const pn=i=>G.P[i].me?"<b class=me>나</b>":G.P[i].n;
@@ -1838,8 +1844,8 @@ function hostStartRound(){const O=ONLINE;O.inLobby=false;O.round=(O.round||0)+1;
   const P=[];const foes=shuffle([...FOES]);
   for(let s=0;s<4;s++){const e=Object.entries(O.players).find(([u,x])=>x.seat===s&&x.on!==false);
     if(s===0)P.push({me:1,n:META.name||"나",k:myChar(),hand:[]});else if(e)P.push({n:e[1].n,k:e[1].k||"knight",rh:e[0],hand:[]});else if(O.noAI)P.push({n:"",k:"knight",hand:[],x:1});else{const f=foes.pop();P.push({n:f.n,k:f.k,hand:[]})}}
-  deal(P);for(const p of P){p.out=0;p.passed=false;if(p.x){p.hand=[];p.out=9}sortHand(p.hand,false)}
-  G={P,cur:null,curBy:-1,curBonus:0,rev:false,turn:0,place:0,busy:false,sel:new Set(),trash:0,diff:.7,over:false,log:"",hints:3,past:[],hist:[]};
+  const HID=deal(P);for(const p of P){p.out=0;p.passed=false;if(p.x){HID.push(...p.hand.filter(c=>c.act).map(c=>c.act));p.hand=[];p.out=9}sortHand(p.hand,false)}
+  G={hid:HID,P,cur:null,curBy:-1,curBonus:0,rev:false,turn:0,place:0,busy:false,sel:new Set(),trash:0,diff:.7,over:false,log:"",hints:3,past:[],hist:[]};
   G.turn=Math.max(0,P.findIndex(p=>p.hand.some(c=>c.r===3&&c.s==="♣")));
   const B=`rooms/${O.code}`;NET.remove(B+"/fx");NET.remove(B+"/act");NET.remove(B+"/ask");NET.remove(B+"/ans");NET.remove(B+"/res");
   if(!O.actOff)O.actOff=NET.on(B+"/act",v=>{O.act=v||{};const w=O.wait;if(w){const a=O.act[w.seat];if(a&&a.q!==O.lastAct[w.seat]){O.lastAct[w.seat]=a.q;w.res(a)}}}),O.offs.push(O.actOff);
@@ -1848,7 +1854,7 @@ function hostStartRound(){const O=ONLINE;O.inLobby=false;O.round=(O.round||0)+1;
   setTimeout(async()=>{if(await perfects())return;step()},SPEED?1200:0)}
 let pubT=null;function pubSoon(){if(pubT)return;pubT=setTimeout(()=>{pubT=null;publish()},30)}
 function publish(){const O=ONLINE;if(!O||!O.host||!G)return;const B=`rooms/${O.code}`;
-  const snap={round:O.round,v:Date.now(),P:G.P.map(p=>({n:p.n,k:p.k,c:p.hand.length,o:p.out||0,ps:!!p.passed,h:!!(p.me||p.rh),sl:+p.sealed||0,x:p.x?1:0})),cur:G.cur?{type:G.cur.type,n:G.cur.n,r:G.cur.r,cards:G.cur.cards}:null,
+  const snap={round:O.round,v:Date.now(),P:G.P.map(p=>({n:p.n,k:p.k,c:p.hand.length,o:p.out||0,ps:!!p.passed,h:!!(p.me||p.rh),sl:+p.sealed||0,x:p.x?1:0,ff:p.ff?1:0,fh:p.ff?p.hand:null})),lv:liveActs(),cur:G.cur?{type:G.cur.type,n:G.cur.n,r:G.cur.r,cards:G.cur.cards}:null,
     curBy:G.curBy,rev:G.rev,turn:G.turn,busy:!!G.busy,over:G.over,past:G.past,hist:(G.hist||[]).slice(-14),scores:O.scores};
   NET.set(B+"/snap",JSON.parse(JSON.stringify(snap)));
   NET.set(B+"/full",JSON.parse(JSON.stringify({round:O.round,P:G.P.map(p=>({n:p.n,k:p.k,hand:p.hand,out:p.out||0,passed:!!p.passed,sealed:+p.sealed||0,x:p.x?1:0,rh:p.me?NET.uid:(p.rh||null)})),cur:G.cur,curBy:G.curBy,curBonus:G.curBonus||0,rev:G.rev,turn:G.turn,place:G.place,past:G.past,hist:(G.hist||[]).slice(-30),over:G.over,scores:O.scores})));
@@ -1918,11 +1924,11 @@ function clientStartRound(round,keep){const O=ONLINE;O.round=round;if(!keep)setT
   O.offs.push(...O.goffs)}
 const vIdx=h=>(h-ONLINE.seat+4)%4,hIdx=v=>(v+ONLINE.seat)%4;
 function applySnap(){const O=ONLINE,S=O&&O.snap;if(!S||!G)return;if(FXLOCK){PEND_SNAP=true;return}PEND_SNAP=false;
-  const P=[];for(let v=0;v<4;v++){const h=hIdx(v),q=S.P[h];P.push({n:v===0?(META.name||"나"):q.n,k:q.k,me:v===0?1:0,hand:v===0?(O.hand||[]).slice():Array.from({length:q.c},()=>({})),out:q.o,passed:q.ps,h:q.h,sealed:q.sl||0,x:q.x?1:0})}
+  const P=[];for(let v=0;v<4;v++){const h=hIdx(v),q=S.P[h];P.push({n:v===0?(META.name||"나"):q.n,k:q.k,me:v===0?1:0,hand:v===0?(O.hand||[]).slice():q.fh?q.fh.slice():Array.from({length:q.c},()=>({})),ff:!!q.ff,out:q.o,passed:q.ps,h:q.h,sealed:q.sl||0,x:q.x?1:0})}
   const mv=(e)=>{const x={...e};if(x.w!=null)x.w=vIdx(x.w);if(x.to!=null)x.to=vIdx(x.to);return x};
   const ids=new Set(P[0].hand.map(c=>c.id));for(const id of [...G.sel])if(!ids.has(id))G.sel.delete(id);
   const turn=S.turn>=0?vIdx(S.turn):-1;if(turn!==G.turn||S.v!==G.v)G.pending=false;
-  Object.assign(G,{P,cur:S.cur,curBy:S.curBy>=0?vIdx(S.curBy):-1,curBonus:0,rev:!!S.rev,turn,past:S.past||[],hist:(S.hist||[]).map(mv),over:!!S.over,v:S.v});
+  Object.assign(G,{P,cur:S.cur,curBy:S.curBy>=0?vIdx(S.curBy):-1,curBonus:0,rev:!!S.rev,turn,past:S.past||[],hist:(S.hist||[]).map(mv),over:!!S.over,v:S.v,lv:S.lv||null});
   G.busy=G.pending||turn!==0||!!S.over||!!P[0].out||S.busy===false&&false;
   if(turn===0&&S.busy)G.busy=G.pending;render()}
 async function playFx(x){const a=x.a||[];FXREPLAY=true;try{
@@ -1985,6 +1991,7 @@ setTimeout(()=>{netReady().then(()=>{syncAcc();presence();if(isGoogle())cloudPul
 /* ───────── 테스트용 ───────── */
 window.__dc={
   seen(o){showSeen(o)},
+  ff(i){const p=G.P[i];p.ff=true;p.out=4;render()},
   rr(){G.P.forEach((p,i)=>{p.out=[2,1,3,4][i]});G.place=4;endRound()},
   fx(k){return fxDemo(k)},gs(){return G?`turn${G.turn} busy${G.busy} over${G.over} ${G.P.map(q=>q.hand.length).join(",")}`:"noG"},
   skin(a,f){META.eq.felt=a;META.eq.face=f;applySkin();if(G)render()},
