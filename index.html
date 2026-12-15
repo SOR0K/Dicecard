@@ -302,7 +302,7 @@ img.px{image-rendering:pixelated}
 .dex{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(640px,100%);margin:0 auto 12px;text-align:left}
 .dxi{display:flex;gap:10px;align-items:center;background:#ffffff0d;border:1px solid #e9c46a33;border-radius:12px;padding:6px 10px}
 .dxi img{width:46px;flex:none;border-radius:5px;box-shadow:0 2px 6px #0008}.dxi b{font-size:14px;margin-left:4px}
-.dxt{font:900 10.5px "Noto Sans KR",sans-serif;padding:1px 7px;border-radius:8px;color:#fff;background:#666}.dxt.ev{background:#c2410c}.dxt.st{background:#475569}.dxt.df{background:#0369a1}.dxt.nm{background:#15803d}.dxt.jk{background:#7c3aed}
+.dxt{font:900 10.5px "Noto Sans KR",sans-serif;padding:1px 7px;border-radius:8px;color:#fff;background:#666}.dxt.ev{background:#c2410c}.dxt.st{background:#475569}.dxt.df{background:#0369a1}.dxt.nm{background:#15803d}.dxt.jk{background:#7c3aed}.dxt.sp{background:#be185d}.dxk{margin-left:6px;font:700 11px "Noto Sans KR",sans-serif;color:var(--dim);background:#ffffff12;padding:1px 6px;border-radius:6px}.dexn{font-size:12px;color:var(--dim);margin:-2px 0 8px;line-height:1.5}
 @media (max-height:500px) and (min-width:700px){.dex{grid-template-columns:1fr 1fr 1fr;width:min(820px,100%)}.dxi img{width:36px}}
 .hwg{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:10px auto 14px;text-align:left;width:min(640px,100%)}
 .hwc{display:block!important;background:#ffffff0d;border:1px solid #e9c46a33;border-radius:14px;padding:10px 13px}
@@ -732,7 +732,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.15 11:13";
+const VER="2026.12.15 11:23";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1543,19 +1543,19 @@ function howTo(){
   <div class="hwc"><div class="hwt">❤️ 목숨</div><div class="hwd"><b>꼴찌(4등)</b>면 목숨 -1<br>목숨 3개로 <b>8스테이지</b> 버티기<br><span class="hwx">힌트는 판마다 3번</span></div></div>
   <div class="hwc boss"><div class="hwt">👑 보스</div><div class="hwd">${Object.entries(BOSS).map(([st,b])=>`<div class="bl${typeof RUN!=="undefined"&&RUN&&+st===RUN.stage&&G&&!G.over?' now':""}"><b>${st}스테이지 ${b.n}</b><br><span class="hwx">${b.rule}</span></div>`).join("")}<div class="hwx">보스전은 <b>3등부터</b> 목숨 -1</div></div></div>
   </div>
-  <h3 class="dexh">🃏 카드 도감</h3><div class="dex">${DEX.map(([c,tag,cls,n,d])=>`<div class="dxi"><img src="${cardImg(c)}" alt=""><div><span class="dxt ${cls}">${tag}</span><b>${n}</b><div class="hwx">${d}</div></div></div>`).join("")}</div>
+  <h3 class="dexh">🃏 카드 도감</h3><p class="dexn">덱 70장 · 한 사람당 17장 · 남는 2장은 안 씀<br>"제일 약한 카드" = 숫자 카드 중 제일 낮은 것 (혁명 중엔 반대). 조커랑 맥이기 카드는 안 넘어감</p><div class="dex">${DEX.map(([c,tag,cls,n,k,d])=>`<div class="dxi"><img src="${cardImg(c)}" alt=""><div><span class="dxt ${cls}">${tag}</span><b>${n}</b><span class="dxk">덱에 ${k}장</span><div class="hwx">${d}</div></div></div>`).join("")}</div>
   <button class="btn gold">알겠어!</button>`);b.querySelector("button.btn.gold").onclick=closeOv}
 const DEX=[
- [{act:"bomb"},"이벤트","ev","💣 폭탄","상대 1명 골라서 내 약한 카드 2장 떠넘기기"],
- [{act:"steal"},"이벤트","ev","🕵️ 강탈","상대 패를 보고 1장 뺏고, 내 제일 약한 카드 1장 주기"],
- [{act:"sweep"},"이벤트","ev","🧹 판 쓸기","바닥 카드를 치우고 내가 새로 시작"],
- [{act:"chaos"},"이벤트","ev","🌀 대혼란","모두의 카드를 섞어서 다시 나눠주기 (덱에 1장)"],
- [{act:"seal"},"상태이상","st","🚫 봉인","상대 1명이 한 턴 쉼. 최대 2번까지 쌓임"],
- [{act:"mirror"},"방어","df","🪞 반사","들고만 있으면 자동 발동. 나한테 온 폭탄·봉인·강탈·K 뺏기·7 건너뛰기를 되돌림"],
- [{r:7,s:"♠"},"특수 숫자","nm","7","내면 다음 사람 건너뛰기"],
- [{r:13,s:"♥"},"특수 숫자","nm","K","내면 상대 1장 뺏고 내 약한 카드 1장 주기"],
- [{r:15,s:"♠"},"제일 센 숫자","nm","2","숫자 중에 제일 셈"],
- [{j:1,r:0},"조커","jk","조커","아무 숫자로 쓸 수 있음. 1장만 내면 최강"]];
+ [{act:"bomb"},"이벤트","ev","💣 폭탄",3,"상대 1명한테 내 숫자 카드 중 제일 약한 2장 넘김. 숫자 카드가 없으면 아무것도 안 넘어감"],
+ [{act:"steal"},"이벤트","ev","🕵️ 강탈",3,"상대 패 보고 1장 골라 가져옴. 대신 내 제일 약한 숫자 카드 1장 줌. 대혼란은 못 가져옴"],
+ [{act:"sweep"},"이벤트","ev","🧹 판 쓸기",3,"바닥 카드 치우고 내가 새로 시작"],
+ [{act:"chaos"},"특수","sp","🌀 대혼란",1,"남은 사람들 카드를 전부 섞어서 원래 장수대로 다시 나눔. 강탈·K로 못 뺏음"],
+ [{act:"seal"},"상태이상","st","🚫 봉인",3,"상대 1명 한 턴 쉼. 2번까지 쌓임"],
+ [{act:"mirror"},"방어","df","🪞 반사",3,"들고만 있으면 자동 발동. 나한테 온 폭탄·봉인·강탈·K 뺏기·7 건너뛰기를 되돌림. 한 번 쓰면 없어짐"],
+ [{r:7,s:"♠"},"특수 숫자","nm","⏭ 7 건너뛰기",4,"7 내면 다음 사람 차례 건너뜀. 반사에 막힘"],
+ [{r:13,s:"♥"},"특수 숫자","nm","✋ K 뺏기",4,"K 내면 상대 1명 골라 무작위 1장 뺏고, 내 제일 약한 숫자 카드 1장 줌. 대혼란은 안 뺏김. 반사에 막힘"],
+ [{r:15,s:"♠"},"제일 센 숫자","nm","2",4,"숫자 중에 제일 셈. 혁명 중엔 제일 약함"],
+ [{j:1,r:0},"조커","jk","조커",2,"아무 숫자로 씀. 1장만 내면 최강. 넘겨주는 카드로는 안 나감"]];
 /* 테스트 모드: 연출 미리보기 — 진짜 게임엔 아무 영향 없음. 끝나면 원래 화면으로 */
 let FXD=null;
 async function fxDemo(k){closeOv();if(ONLINE)return toast("친구 대전 중엔 안 돼");if(FXD)return;
