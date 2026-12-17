@@ -811,6 +811,17 @@ body.lite .ver{color:#8a8e9c!important}
 #table.th-white::before{box-shadow:0 0 0 4px #e9c46a,0 0 0 7px #c9a24a,0 0 0 20px #8a6a4a,0 0 0 22px #5a4330,0 20px 50px #0004,inset 0 0 50px #0002}
 #table.th-white #deco .th,#table.th-white #deco .th2,#table.th-white #deco .scn{opacity:.28}
 #table.th-white #deco::before{opacity:.06!important}
+
+/* 폰: 로비·설정 창 작게 */
+@media (max-height:520px){
+ .setList{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important;width:min(560px,88vw)!important;margin:0 auto 8px!important}
+ .setRow{padding:7px 12px!important;font-size:13.5px!important;min-height:0!important;height:auto!important}
+ .setRow span{font-size:16px!important;width:auto!important;margin-right:8px!important}
+ #ov .box:has(.setList),#ov .box:has(#frQ){padding:12px 18px!important}
+ #ov .box:has(.setList) h2,#ov .box:has(#frQ) h2{font-size:20px!important;margin:0 0 8px!important}
+ #ov .box:has(#frQ){zoom:.86}
+ #title{zoom:.82}
+}
 </style>
 
 <script>
@@ -819,7 +830,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.17 23:32";
+const VER="2026.12.18 00:03";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
