@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#05060f">
 <meta name="color-scheme" content="dark">
 <meta name="darkreader-lock">
-<title>DICECARD</title>
+<title>DICECARD</title><link rel="icon" href="android/icon-512.png"><link rel="apple-touch-icon" href="android/icon-512.png">
 <meta name="claude:search" content="폰과 태블릿용 트럼프 카드 게임. 도트 그림 몬스터 AI 3명과 둘러앉아 앞사람보다 높은 카드를 내며 손패를 먼저 터는 게임. 7은 건너뛰기, 포카드는 혁명, K는 카드 뺏기, 조커는 만능. 판이 끝나면 코인으로 룰 카드를 사서 나만의 반칙 규칙을 모으고 8스테이지와 보스를 버틴다. 대통령 게임과 발라트로를 섞은 느낌.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -778,7 +778,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.16 12:39";
+const VER="2026.12.17 22:28";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 

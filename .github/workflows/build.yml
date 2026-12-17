@@ -37,6 +37,14 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: 앱 아이콘 · 시작 화면
+        run: |
+          cd app/android/app/src/main/res
+          cp -r ../../../../../../android/res/. .
+          rm -f drawable*/ic_launcher_background.xml drawable-v24/ic_launcher_foreground.xml
+          for f in $(find . -name splash.png); do s=$(identify -format "%wx%h" "$f"); convert ../../../../../../android/splash.png -resize "$s^" -gravity center -extent "$s" "$f"; done
+          ls mipmap-anydpi-v26 && grep -c bg mipmap-anydpi-v26/ic_launcher.xml
+
       - name: 구글 로그인 설정 (google-services.json)
         env:
           GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
