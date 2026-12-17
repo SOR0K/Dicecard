@@ -816,12 +816,19 @@ body.lite .ver{color:#8a8e9c!important}
 @media (max-height:520px){
  .setList{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important;width:min(560px,88vw)!important;margin:0 auto 8px!important}
  .setRow{padding:7px 12px!important;font-size:13.5px!important;min-height:0!important;height:auto!important}
- .setRow span{font-size:16px!important;width:auto!important;margin-right:8px!important}
+ .setRow span{font-size:16px!important;width:24px!important;flex:none;text-align:center;margin-right:8px!important}
  #ov .box:has(.setList),#ov .box:has(#frQ){padding:12px 18px!important}
  #ov .box:has(.setList) h2,#ov .box:has(#frQ) h2{font-size:20px!important;margin:0 0 8px!important}
  #ov .box:has(#frQ){zoom:.86}
  #title{zoom:.82}
 }
+
+.dxh{display:flex;align-items:center;flex-wrap:wrap;gap:3px 4px;margin-bottom:2px}.dxh>*{white-space:nowrap}.dxh b{margin-left:2px!important}.dxh .dxk{margin-left:auto}
+.dxi{align-items:flex-start}.dxi img{margin-top:2px}.hwx{line-height:1.45;word-break:keep-all}
+#ov .box:has(.setList){width:min(560px,92vw)!important;max-width:560px!important}
+.setList{width:100%!important}
+@media (max-height:520px){.setList{width:100%!important}.si b,.si .sn{font-size:13px!important}}
+body.lite .dxk{background:#0000000d!important}body.lite .dxi{background:#faf7f1!important;border-color:#e9c46a55!important}body.lite .hwx{color:#4a4e60!important}
 </style>
 
 <script>
@@ -830,7 +837,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.18 00:03";
+const VER="2026.12.18 00:48";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1659,7 +1666,7 @@ function howTo(){
   <div class="hwc"><div class="hwt">❤️ 목숨</div><div class="hwd"><b>꼴찌(4등)</b>면 목숨 -1<br>목숨 3개로 <b>8스테이지</b> 버티기<br><span class="hwx">힌트는 판마다 3번</span></div></div>
   <div class="hwc boss"><div class="hwt">👑 보스</div><div class="hwd">${Object.entries(BOSS).map(([st,b])=>`<div class="bl${typeof RUN!=="undefined"&&RUN&&+st===RUN.stage&&G&&!G.over?' now':""}"><b>${st}스테이지 ${b.n}</b><br><span class="hwx">${b.rule}</span></div>`).join("")}<div class="hwx">보스전은 <b>3등부터</b> 목숨 -1</div></div></div>
   </div>
-  <h3 class="dexh">🃏 카드 도감</h3><p class="dexn">덱 70장 · 한 사람당 17장 · 남는 2장은 안 씀<br>"제일 약한 카드" = 숫자 카드 중 제일 낮은 것 (혁명 중엔 반대). 조커랑 맥이기 카드는 안 넘어감</p><div class="dex">${DEX.map(([c,tag,cls,n,k,d])=>`<div class="dxi"><img src="${cardImg(c)}" alt=""><div><span class="dxt ${cls}">${tag}</span><b>${n}</b><span class="dxk">덱에 ${k}장</span><div class="hwx">${d}</div></div></div>`).join("")}</div>
+  <h3 class="dexh">🃏 카드 도감</h3><p class="dexn">덱 70장 · 한 사람당 17장 · 남는 2장은 안 씀<br>"제일 약한 카드" = 숫자 카드 중 제일 낮은 것 (혁명 중엔 반대). 조커랑 맥이기 카드는 안 넘어감</p><div class="dex">${DEX.map(([c,tag,cls,n,k,d])=>`<div class="dxi"><img src="${cardImg(c)}" alt=""><div><div class="dxh"><span class="dxt ${cls}">${tag}</span><b>${n}</b><span class="dxk">덱에 ${k}장</span></div><div class="hwx">${d}</div></div></div>`).join("")}</div>
   <button class="btn gold">알겠어!</button>`);b.querySelector("button.btn.gold").onclick=closeOv}
 const DEX=[
  [{act:"bomb"},"이벤트","ev","💣 폭탄",3,"상대 1명한테 내 숫자 카드 중 제일 약한 2장 넘김. 숫자 카드가 없으면 아무것도 안 넘어감"],
