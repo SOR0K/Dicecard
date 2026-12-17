@@ -42,7 +42,15 @@ jobs:
           cd app/android/app/src/main/res
           cp -r ../../../../../../android/res/. .
           rm -f drawable*/ic_launcher_background.xml drawable-v24/ic_launcher_foreground.xml
-          for f in $(find . -name splash.png); do s=$(identify -format "%wx%h" "$f"); convert ../../../../../../android/splash.png -resize "$s^" -gravity center -extent "$s" "$f"; done
+          python3 -m pip install -q pillow
+          python3 - <<'PY'
+          import glob
+          from PIL import Image
+          src=Image.open('../../../../../../android/splash.png').convert('RGB')
+          for f in glob.glob('**/splash.png',recursive=True):
+              w,h=Image.open(f).size;k=max(w/src.width,h/src.height);im=src.resize((round(src.width*k),round(src.height*k)),Image.LANCZOS)
+              l,t=(im.width-w)//2,(im.height-h)//2;im.crop((l,t,l+w,t+h)).save(f);print(f,w,h)
+          PY
           ls mipmap-anydpi-v26 && grep -c bg mipmap-anydpi-v26/ic_launcher.xml
 
       - name: 구글 로그인 설정 (google-services.json)
