@@ -770,6 +770,13 @@ body.fsJust #top{transform:translateY(34px);transition:transform .3s}#top{transi
 @keyframes stO{50%{opacity:1}}
 #chx .vx{will-change:transform}#fx>*{will-change:transform}
 #table .sx{display:none!important}
+
+/* 폰: 전체적으로 한 단계 작게 (여유 공간) */
+@media (max-height:520px){
+ #s1,#s3{zoom:.8}#s2{zoom:.9}#mySeat{zoom:.84}#acts{zoom:.84}#evt{zoom:.85}
+ #hand{--cw:clamp(30px,min(4.5vw,11.2vh),50px)!important}
+ #pile{zoom:.9}
+}
 </style>
 
 <script>
@@ -778,7 +785,7 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.17 22:32";
+const VER="2026.12.17 23:13";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
