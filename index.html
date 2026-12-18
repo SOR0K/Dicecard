@@ -841,8 +841,8 @@ body.lite .dxk{background:#0000000d!important}body.lite .dxi{background:#faf7f1!
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let DEV=false;try{DEV=localStorage.getItem("dc_dev")==="1"}catch(e){}
-const VER="2026.12.18 11:12";
+let DEV=false;try{localStorage.removeItem("dc_dev");DEV=sessionStorage.getItem("dc_dev")==="1"}catch(e){}
+const VER="2026.12.18 11:17";
 const SPEEDS={slow:[1.6,"🐢 느리게"],normal:[1.25,"🚶 보통"],fast:[.8,"🐇 빠르게"]};let SPD="normal";try{SPD=localStorage.getItem("dc_spd")||"normal"}catch(e){}if(!SPEEDS[SPD])SPD="normal";
 let SPEED=SPEEDS[SPD][0];const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 
@@ -1755,7 +1755,7 @@ function openStore(tab){const T={felt:"🏟️ 아레나",face:"🃏 카드",bac
     return `<div class="sst char"><div class="spot"></div><img class="spc px" src="${SPR[k]}"></div>`};
   const ord=v=>v.lock?3:v.arena===2?2:v.arena?1:0;const ent=Object.entries(SKIN[tab]).sort((a,b)=>tab==='felt'?ord(a[1])-ord(b[1])||a[1].p-b[1].p:0);let lastBase=null;
   const items=ent.map(([k,v])=>{const grp=tab==="felt"?(v.lock?"🎁 한정":v.arena?"🏟️ 아레나":"🎨 테이블 색"):null;const hb=tab==="char"&&!v.base?`<div class="sgh">${v.n}</div>`:grp&&grp!==lastBase?(lastBase=grp,`<div class="sgh">${grp}</div>`):"";const own=META.own[tab].includes(k),eq=META.eq[tab]===k,[rn,rc]=RAR(v.p);
-    return hb+`<div class="si ${rc}${eq?" eq":""}${own?" own":""}">${eq?`<div class="srib">장착 중</div>`:own?`<div class="sown">✓ 보유</div>`:""}<div class="srar">${rn}</div>${prev(tab,k)}<b>${tab==="char"&&!v.base?"기본":v.n}</b><button class="sb ${eq?"on":own?"eqb":v.lock?"lock":"buy"}" data-k="${k}" ${eq||(v.lock&&!own&&!DEV)?"disabled":""}>${eq?"✔ 사용 중":own?"장착하기":v.lock?`🔒 클리어 ${META.wins||0}/${v.lock}`:DEV?"🧪 무료":`<i>🪙</i>${v.p}`}</button></div>`}).join("");
+    return hb+`<div class="si ${rc}${eq?" eq":""}${own?" own":""}">${eq?`<div class="srib">장착 중</div>`:own?`<div class="sown">✓ 보유</div>`:""}<div class="srar">${rn}</div>${prev(tab,k)}<b>${tab==="char"&&!v.base?"기본":v.n}</b><button class="sb ${eq?"on":own?"eqb":v.lock&&!DEV?"lock":"buy"}" data-k="${k}" ${eq||(v.lock&&!own&&!DEV)?"disabled":""}>${eq?"✔ 사용 중":own?"장착하기":DEV?"🧪 무료":v.lock?`🔒 클리어 ${META.wins||0}/${v.lock}`:`<i>🪙</i>${v.p}`}</button></div>`}).join("");
   const b=openOv(`<button class="sX2" id="sX2">✕</button><div class="shd"><h2>🛒 상점</h2><div class="scoin">🪙 ${DEV?"∞ (테스트)":META.coins}</div></div><div class="stabs">${Object.entries(T).map(([k,n])=>`<button class="stab${k===tab?" on":""}" data-t="${k}">${n}</button>`).join("")}</div><div class="sgrid">${items}</div><button class="btn" id="sX">닫기</button>`);
   b.querySelectorAll(".stab").forEach(x=>x.onclick=()=>openStore(x.dataset.t));
   b.querySelectorAll(".sb").forEach(x=>x.onclick=()=>{const k=x.dataset.k,it=SKIN[tab][k];
@@ -1808,7 +1808,7 @@ function liteFix(root){if(!LITE||!root)return;for(const e of root.querySelectorA
 let _lfT=0;new MutationObserver(()=>{if(!LITE||_lfT)return;_lfT=requestAnimationFrame(()=>{_lfT=0;for(const id of["ov","seen","tip","toast","evt","title","top"])liteFix(document.getElementById(id))})}).observe(document.body,{childList:true,subtree:true});
 function openSet(){const row=(id,ic,t)=>`<button class="setRow" id="${id}"><span>${ic}</span>${t}</button>`;
   const b=openOv(`<h2>설정</h2><div class="setList">${row("sRule","📖","규칙 보기")}${row("sSnd",MUTE?"🔇":"🔊","소리 "+(MUTE?"꺼짐":"켜짐"))}${row("sLite",LITE?"☀️":"🌙","화면: "+(LITE?"밝게":"어둡게"))}${ONLINE&&!ONLINE.host?"":row("sSpd",SPEEDS[SPD][1].split(" ")[0],"게임 속도: "+SPEEDS[SPD][1].split(" ")[1]+(ONLINE?" (방 전체)":""))}${row("sG",isGoogle()||gCache()?"✅":"👤","계정: "+(isGoogle()||gCache()?"구글 로그인됨":"게스트"))}${DEV?row("sFx","🎬","연출 보기 (테스트)"):""}${canFS&&!IS_APP?row("sFs","⛶",fsEl()?"창 모드로":"전체화면"):""}</div><button class="btn gold" id="sClose">닫기</button><div class="ver" id="verT">버전 ${VER}${IS_APP?" · 앱":" · 웹"}${DEV?" · 🧪 테스트 모드":""}</div>`);
-  {const v=b.querySelector("#verT");let n=0,t=null;v.onclick=()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,1500);if(n>=5){n=0;DEV=!DEV;try{localStorage.setItem("dc_dev",DEV?"1":"")}catch(e){}openSet();toast(DEV?"🧪 테스트 모드 켜짐: 상점 무료":"테스트 모드 꺼짐",2000)}}}
+  {const v=b.querySelector("#verT");let n=0,t=null;v.onclick=()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,1500);if(n>=5){n=0;DEV=!DEV;try{sessionStorage.setItem("dc_dev",DEV?"1":"")}catch(e){}openSet();toast(DEV?"🧪 테스트 모드 켜짐: 상점 무료":"테스트 모드 꺼짐",2000)}}}
   b.querySelector("#sRule").onclick=howTo;{const fx=b.querySelector("#sFx");if(fx)fx.onclick=openFx}b.querySelector("#sG").onclick=openAcc;b.querySelector("#sClose").onclick=()=>{closeOv();if(!$("#title").classList.contains("hide"))openTitle()};
   {const sp=b.querySelector("#sSpd");if(sp)sp.onclick=()=>{const ks=Object.keys(SPEEDS);SPD=ks[(ks.indexOf(SPD)+1)%ks.length];try{localStorage.setItem("dc_spd",SPD)}catch(e){}if(!(G&&G.watch))SPEED=SPEEDS[SPD][0];else G.prevSpeed=SPEEDS[SPD][0];openSet()};
   }b.querySelector("#sLite").onclick=()=>{setLite(!LITE);openSet()};b.querySelector("#sSnd").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem("dc_mute",MUTE?"1":"0")}catch(e){}openSet()};
